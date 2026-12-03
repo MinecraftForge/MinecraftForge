@@ -16,12 +16,15 @@
  
        try {
           this.m_129498_(ConnectionProtocol.HANDSHAKING);
-@@ -111,8 +_,10 @@
+@@ -111,8 +_,13 @@
     public void m_129498_(ConnectionProtocol p_129499_) {
        this.f_129468_.attr(f_129461_).set(p_129499_);
        this.f_129468_.attr(BundlerInfo.f_263730_).set(p_129499_);
 +      this.f_129468_.eventLoop().execute(()-> {
        this.f_129468_.config().setAutoRead(true);
++      if (this.f_129468_.isOpen() && this.f_129468_.config().isAutoRead()) {
++         this.f_129468_.read();
++      }
        f_129465_.debug("Enabled auto read");
 +      });
     }
