@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "undersized_texture_test:block/test_undersized_resource"
+    }
+  }
+}
