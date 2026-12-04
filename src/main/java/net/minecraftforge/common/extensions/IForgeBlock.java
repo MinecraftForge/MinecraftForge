@@ -12,6 +12,7 @@ import java.util.function.BiConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.attribute.BedRule;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
@@ -193,7 +194,7 @@ public interface IForgeBlock {
      * @return True to treat this as a bed
      */
     default boolean isBed(BlockState state, BlockGetter level, BlockPos pos, @Nullable Entity player) {
-        return self() instanceof BedBlock; //TODO: Forge: Keep isBed function?
+        return self() instanceof AbstractBedBlock; //TODO: Forge: Keep isBed function?
     }
 
     /**
@@ -209,8 +210,13 @@ public interface IForgeBlock {
      * @return The spawn position or the empty optional if respawning here is not possible
      */
     default Optional<Vec3> getRespawnPosition(BlockState state, EntityType<?> type, LevelReader levelReader, BlockPos pos, float orientation, @Nullable LivingEntity entity) {
-        if (isBed(state, levelReader, pos, entity) && levelReader instanceof Level level && level.environmentAttributes().getValue(EnvironmentAttributes.BED_RULE, pos).canSetSpawn(level)) {
-            return BedBlock.findStandUpPosition(type, levelReader, pos, state.getValue(BedBlock.FACING), orientation);
+        if (isBed(state, levelReader, pos, entity) && levelReader instanceof Level level) {
+            BedRule rule = self() instanceof AbstractBedBlock bed
+                ? bed.getBedRule(level, pos)
+                : level.environmentAttributes().getValue(EnvironmentAttributes.BED_RULE, pos);
+            if (rule.canSetSpawn(level)) {
+                return BedBlock.findStandUpPosition(type, levelReader, pos, state.getValue(BedBlock.FACING), orientation);
+            }
         }
         return Optional.empty();
     }
