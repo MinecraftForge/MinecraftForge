@@ -20,6 +20,8 @@ import net.minecraftforge.test.BaseTestMod;
 @Mod(UndersizedTextureClientHelperTest.MODID)
 public class UndersizedTextureClientHelperTest extends BaseTestMod {
     public static final String MODID = "undersized_texture_client_helper_test";
+    public static final Identifier id = Identifier.fromNamespaceAndPath(UndersizedTextureTest.MODID, "test_undersized_resource");
+
     public UndersizedTextureClientHelperTest(FMLJavaModLoadingContext context) {
         super(context, false, false);
     }
@@ -28,11 +30,13 @@ public class UndersizedTextureClientHelperTest extends BaseTestMod {
     public static void check_resource_size(GameTestHelper helper) {
         Minecraft mc = Minecraft.getInstance();
         var sprite = mc.getAtlasManager()
-                .getAtlasOrThrow(AtlasIds.BLOCKS)// Deprecated, wrong?
-                .getSprite(Identifier.fromNamespaceAndPath(UndersizedTextureTest.MODID, "test_undersized_resource"));
+                .getAtlasOrThrow(AtlasIds.BLOCKS)
+                .getSprite(id.withPrefix("block/"));
         int mips = mc.options.mipmapLevels().get();
-        boolean inspect = Integer.lowestOneBit(sprite.getX()) >= mips && Integer.lowestOneBit(sprite.getY()) >= mips;
-        helper.assertTrue(inspect, "At least one dimension of the modified sprite was incorrect ");
+        helper.assertTrue(sprite.contents().name().equals(id.withPrefix("block/")), "Received wrong target sprite when trying to test upscaled resource.");
+        helper.assertTrue(sprite.contents().height() == sprite.contents().width(), "Dimensions of modified output sprite were not identical. They should be");
+        boolean inspect = sprite.contents().width() == Math.powExact(2, mips);
+        helper.assertTrue(inspect, "Resized texture should be exactly large enough for mipmaps. It was not.");
         helper.succeed();
     }
 }

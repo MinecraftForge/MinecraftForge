@@ -176,22 +176,7 @@ final EXTRA_TXTS = [
         changelog.task.flatMap(task -> task.outputFile)
 ]
 forgedev.runs {
-    configureEach {
-        options {
-            workingDir = layout.projectDirectory.dir("runs/$name")
 
-            mainClass = 'net.minecraftforge.bootstrap.ForgeBootstrap'
-            args '--gameDir', '.'
-            jvmArgs '-Djava.net.preferIPv6Addresses=system', '-XX:+UseCompactObjectHeaders'
-
-            systemProperty 'bsl.debug', 'true'
-            systemProperty 'terminal.jline', 'true'
-            with(sourceSets.test) {
-                systemProperty 'forge.enableGameTest', 'true'
-                systemProperty 'forgedev.enableTestMods', 'true'
-            }
-        }
-    }
 
     create('client') {
         options {
@@ -206,12 +191,22 @@ forgedev.runs {
                  '--versionType', 'release',
                  '--assetsDir', '{assets_root}',
                  '--assetIndex', '{asset_index}'
+
+            with(sourceSets.test) {
+                systemProperty 'forge.enableGameTest', 'true'
+                systemProperty 'forgedev.enableTestMods', 'true'
+            }
         }
     }
 
     create('server') {
         options {
             args '--launchTarget', 'forge_dev_server'
+
+            with(sourceSets.test) {
+                systemProperty 'forge.enableGameTest', 'true'
+                systemProperty 'forgedev.enableTestMods', 'true'
+            }
         }
     }
 
@@ -219,6 +214,11 @@ forgedev.runs {
         options {
             args '--launchTarget', 'forge_dev_server_gametest'
             args '--uniqueWorld' // Unique world is used so that the world regenerates, as well as the world config isn't influenced by other runs
+
+            with(sourceSets.test) {
+                systemProperty 'forge.enableGameTest', 'true'
+                systemProperty 'forgedev.enableTestMods', 'true'
+            }
         }
     }
 
@@ -239,6 +239,8 @@ forgedev.runs {
                 args '--mod', '.+',
                      '--existing', sourceSets.test.resources.srcDirs[0],
                      '--output', rootProject.file('src/test/generated/')
+                systemProperty 'forge.enableGameTest', 'true'
+                systemProperty 'forgedev.enableTestMods', 'true'
             }
         }
     }
@@ -264,7 +266,22 @@ forgedev.runs {
                      '--mod', '.+',
                      '--existing', sourceSets.test.resources.srcDirs[0],
                      '--output', rootProject.file('src/test/generated/')
+                systemProperty 'forge.enableGameTest', 'true'
+                systemProperty 'forgedev.enableTestMods', 'true'
             }
+        }
+    }
+
+    configureEach {
+        options {
+            workingDir = layout.projectDirectory.dir("runs/$name")
+
+            mainClass = 'net.minecraftforge.bootstrap.ForgeBootstrap'
+            args '--gameDir', '.'
+            jvmArgs '-Djava.net.preferIPv6Addresses=system', '-XX:+UseCompactObjectHeaders'
+
+            systemProperty 'bsl.debug', 'true'
+            systemProperty 'terminal.jline', 'true'
         }
     }
 }
