@@ -18,6 +18,19 @@
          this.gameEvent(GameEvent.ENTITY_DIE);
          boolean showDeathMessage = this.level().getGameRules().get(GameRules.SHOW_DEATH_MESSAGES);
          if (showDeathMessage) {
+@@ -1111,8 +_,10 @@
+             }
+ 
+             return standUpPosition.map(p -> ServerPlayer.RespawnPosAngle.of(p, pos, 0.0F));
+-        } else if (block instanceof AbstractBedBlock abstractBedBlock && abstractBedBlock.getBedRule(level, pos).canSetSpawn(level)) {
+-            return AbstractBedBlock.findStandUpPosition(EntityTypes.PLAYER, level, pos, blockState.getValue(AbstractBedBlock.FACING), yaw)
++        }
++        var spawn = blockState.getRespawnPosition(EntityTypes.PLAYER, level, pos, yaw, null);
++        if (spawn.isPresent()) {
++            return spawn
+                 .map(p -> ServerPlayer.RespawnPosAngle.of(p, pos, 0.0F));
+         } else {
+             if (!forced) {
 @@ -1139,6 +_,7 @@
      }
  

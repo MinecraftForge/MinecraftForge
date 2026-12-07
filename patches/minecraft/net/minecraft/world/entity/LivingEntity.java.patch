@@ -646,15 +646,14 @@
      }
  
      private void setPosToBed(final double sleepHeight, final BlockPos bedPosition) {
-@@ -3847,19 +_,15 @@
-     }
+@@ -3848,18 +_,16 @@
  
      private boolean checkBedExists() {
--        return this.getSleepingPos().map(bedPosition -> {
+         return this.getSleepingPos().map(bedPosition -> {
 -            BlockState state = this.level().getBlockState(bedPosition);
 -            return state.getBlock() instanceof AbstractBedBlock bedBlock && bedBlock.getSleepHeight(state, this.level(), bedPosition).isPresent();
--        }).orElse(false);
-+        return this.getSleepingPos().map(bedPosition -> net.minecraftforge.event.ForgeEventFactory.fireSleepingLocationCheck(this, bedPosition)).orElse(false);
++            return net.minecraftforge.event.ForgeEventFactory.fireSleepingLocationCheck(this, bedPosition);
+         }).orElse(false);
      }
  
      public void stopSleeping() {
