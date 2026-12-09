@@ -53,22 +53,18 @@
                  BlockPos.MutableBlockPos testPos = new BlockPos.MutableBlockPos();
  
                  for (int xx = -1; xx <= 1; xx++) {
-@@ -214,33 +_,31 @@
+@@ -214,29 +_,27 @@
              || level.isRainingAt(testPos.south());
      }
  
 +    @Deprecated //Forge: Use IForgeBlockState.getFlammability, Public for default implementation only.
      public int getBurnOdds(final BlockState state) {
-         return state.hasProperty(BlockStateProperties.WATERLOGGED) && state.getValue(BlockStateProperties.WATERLOGGED)
-             ? 0
-             : this.burnOdds.getInt(state.getBlock());
+         return state.getValueOrElse(BlockStateProperties.WATERLOGGED, false) ? 0 : this.burnOdds.getInt(state.getBlock());
      }
  
 +    @Deprecated //Forge: Use IForgeBlockState.getFireSpreadSpeed
      public int getIgniteOdds(final BlockState state) {
-         return state.hasProperty(BlockStateProperties.WATERLOGGED) && state.getValue(BlockStateProperties.WATERLOGGED)
-             ? 0
-             : this.igniteOdds.getInt(state.getBlock());
+         return state.getValueOrElse(BlockStateProperties.WATERLOGGED, false) ? 0 : this.igniteOdds.getInt(state.getBlock());
      }
  
 -    private void checkBurnOut(final Level level, final BlockPos pos, final int chance, final RandomSource random, final int age) {
@@ -92,7 +88,7 @@
          }
      }
  
-@@ -251,7 +_,7 @@
+@@ -247,7 +_,7 @@
  
      private boolean isValidFireLocation(final BlockGetter level, final BlockPos pos) {
          for (Direction direction : Direction.values()) {
@@ -101,7 +97,7 @@
                  return true;
              }
          }
-@@ -268,12 +_,13 @@
+@@ -264,12 +_,13 @@
  
          for (Direction direction : Direction.values()) {
              BlockState blockState = level.getBlockState(pos.relative(direction));
@@ -116,7 +112,7 @@
      @Override
      protected boolean canBurn(final BlockState state) {
          return this.getIgniteOdds(state) > 0;
-@@ -295,8 +_,21 @@
+@@ -291,8 +_,21 @@
      }
  
      private void setFlammable(final Block block, final int igniteOdds, final int burnOdds) {

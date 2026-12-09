@@ -30,13 +30,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.common.IPlantable;
 
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -379,14 +380,25 @@ public interface IForgeBlockState {
     }
 
     /**
-     * Sensitive version of getSoundType
+     * Sensitive version of getSoundsAsHolder
      * @param level The level
      * @param pos The position. Note that the level may not necessarily have {@code state} here!
      * @param entity The entity that is breaking/stepping on/placing/hitting/falling on this block, or null if no entity is in this context
-     * @return A SoundType to use
+     * @return A BlockSoundSet to use
      */
-    default SoundType getSoundType(LevelReader level, BlockPos pos, @Nullable Entity entity) {
-        return self().getBlock().getSoundType(self(), level, pos, entity);
+    default Optional<Holder<BlockSoundSet>> getSoundsAsHolder(final LevelReader level, final BlockPos pos, final @Nullable Entity entity) {
+        return self().getBlock().getSoundsAsHolder(self(), level, pos, entity);
+    }
+
+    /**
+     * Sensitive version of getSounds
+     * @param level The level
+     * @param pos The position. Note that the level may not necessarily have {@code state} here!
+     * @param entity The entity that is breaking/stepping on/placing/hitting/falling on this block, or null if no entity is in this context
+     * @return A BlockSoundSet to use
+     */
+    default BlockSoundSet getSounds(LevelReader level, BlockPos pos, @Nullable Entity entity) {
+        return self().getBlock().getSounds(self(), level, pos, entity);
     }
 
     /**

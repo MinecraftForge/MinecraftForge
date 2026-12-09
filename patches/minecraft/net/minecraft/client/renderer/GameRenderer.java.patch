@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/renderer/GameRenderer.java
 +++ b/net/minecraft/client/renderer/GameRenderer.java
-@@ -240,6 +_,9 @@
+@@ -238,6 +_,9 @@
              case null:
              default:
                  this.clearSpectatedEntityPostEffect();
@@ -10,7 +10,7 @@
          }
      }
  
-@@ -430,6 +_,8 @@
+@@ -426,6 +_,8 @@
          ProfilerFiller profiler = Profiler.get();
          profiler.push("camera");
          this.mainCamera.update(deltaTracker);
@@ -19,7 +19,7 @@
          profiler.pop();
          this.requestedPostEffects.clear();
          this.requestedPostEffects.add(END_OF_FRAME_POST_EFFECT);
-@@ -628,6 +_,10 @@
+@@ -627,6 +_,10 @@
                      BlockInWorld blockInWorld = new BlockInWorld(this.minecraft.level, pos, false);
                      renderOutline = !itemStack.isEmpty()
                          && (itemStack.canBreakBlockInAdventureMode(blockInWorld) || itemStack.canPlaceOnBlockInAdventureMode(blockInWorld));
@@ -30,12 +30,12 @@
                  }
              }
          }
-@@ -780,6 +_,8 @@
+@@ -746,6 +_,8 @@
  
      private void extractCamera(final DeltaTracker deltaTracker, final float worldPartialTicks) {
          CameraRenderState cameraState = this.gameRenderState.levelRenderState.cameraRenderState;
 +        var cameraSetup = net.minecraftforge.client.event.ForgeEventFactoryClient.fireComputeCameraAngles(this, this.mainCamera, worldPartialTicks);
 +        this.mainCamera.setRotation(cameraSetup.getYaw(), cameraSetup.getPitch(), cameraSetup.getRoll());
          this.mainCamera.extractRenderState(cameraState, deltaTracker);
-         cameraState.fogType = this.mainCamera.getFluidInCamera();
-         cameraState.fogData = this.fogRenderer
+         cameraState.fogType = this.mainCamera.getFogType();
+         boolean shouldCreateBossFog = this.minecraft.gui.hud.getBossOverlay().shouldCreateWorldFog();

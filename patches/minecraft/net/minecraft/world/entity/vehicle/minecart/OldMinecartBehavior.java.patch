@@ -52,7 +52,7 @@
 -        double maxSpeed = this.minecart.getMaxSpeed(level);
 -        movement = this.getDeltaMovement();
 -        this.minecart
--            .move(MoverType.SELF, new Vec3(Mth.clamp(scale * movement.x, -maxSpeed, maxSpeed), 0.0, Mth.clamp(scale * movement.z, -maxSpeed, maxSpeed)));
+-            .move(MoverType.SELF, new Vec3(Math.clamp(scale * movement.x, -maxSpeed, maxSpeed), 0.0, Math.clamp(scale * movement.z, -maxSpeed, maxSpeed)));
 +        this.moveMinecartOnRail(level);
          if (exit0.getY() != 0 && Mth.floor(this.minecart.getX()) - pos.getX() == exit0.getX() && Mth.floor(this.minecart.getZ()) - pos.getZ() == exit0.getZ()) {
              this.setPos(this.minecart.getX(), this.minecart.getY() + exit0.getY(), this.minecart.getZ());
@@ -103,9 +103,9 @@
 +    }
 +
 +    protected void moveMinecartOnRail(ServerLevel level) {
-+        double d23 = this.minecart.isVehicle() ? 0.75 : 1.0;
-+        double d24 = this.minecart.getMaxSpeed(level);
-+        var vec31 = this.getDeltaMovement();
-+        this.minecart.move(MoverType.SELF, new Vec3(Mth.clamp(d23 * vec31.x, -d24, d24), 0.0, Mth.clamp(d23 * vec31.z, -d24, d24)));
++        double scale = this.minecart.isVehicle() ? 0.75 : 1.0;
++        double maxSpeed = this.minecart.getMaxSpeed(level);
++        var movement = this.getDeltaMovement();
++        this.minecart.move(MoverType.SELF, new Vec3(Math.clamp(scale * movement.x, -maxSpeed, maxSpeed), 0.0, Math.clamp(scale * movement.z, -maxSpeed, maxSpeed)));
      }
  }

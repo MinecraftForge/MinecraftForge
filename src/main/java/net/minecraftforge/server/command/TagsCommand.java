@@ -5,21 +5,20 @@
 
 package net.minecraftforge.server.command;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.arguments.ResourceKeyArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
@@ -31,7 +30,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -73,21 +71,21 @@ class TagsCommand {
          * /forge tags <registry> query <element> [page]
          */
         return Commands.literal("tags")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(Commands.argument("registry", ResourceKeyArgument.key(ROOT_REGISTRY_KEY))
-                        .suggests(TagsCommand::suggestRegistries)
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                .then(Commands.argument("registry", IdentifierArgument.id())
+                        .suggests(TagsCommand.suggestRegistries())
                         .then(Commands.literal("list")
                                 .executes(ctx -> listTags(ctx, 1))
-                                .then(Commands.argument("page", IntegerArgumentType.integer(1))
-                                        .executes(ctx -> listTags(ctx, IntegerArgumentType.getInteger(ctx, "page")))
+                                .then(Commands.argument("page", IntegerArgument.integer(1))
+                                        .executes(ctx -> listTags(ctx, IntegerArgument.getInteger(ctx, "page")))
                                 )
                         )
                         .then(Commands.literal("get")
                                 .then(Commands.argument("tag", IdentifierArgument.id())
                                         .suggests(suggestFromRegistry(r -> r.getTags().map(t -> t.key().location())::iterator))
                                         .executes(ctx -> listTagElements(ctx, 1))
-                                        .then(Commands.argument("page", IntegerArgumentType.integer(1))
-                                                .executes(ctx -> listTagElements(ctx, IntegerArgumentType.getInteger(ctx, "page")))
+                                        .then(Commands.argument("page", IntegerArgument.integer(1))
+                                                .executes(ctx -> listTagElements(ctx, IntegerArgument.getInteger(ctx, "page")))
                                         )
                                 )
                         )
@@ -95,8 +93,8 @@ class TagsCommand {
                                 .then(Commands.argument("element", IdentifierArgument.id())
                                         .suggests(suggestFromRegistry(Registry::keySet))
                                         .executes(ctx -> queryElementTags(ctx, 1))
-                                        .then(Commands.argument("page", IntegerArgumentType.integer(1))
-                                                .executes(ctx -> queryElementTags(ctx, IntegerArgumentType.getInteger(ctx, "page")))
+                                        .then(Commands.argument("page", IntegerArgument.integer(1))
+                                                .executes(ctx -> queryElementTags(ctx, IntegerArgument.getInteger(ctx, "page")))
                                         )
                                 )
                         )
@@ -192,7 +190,7 @@ class TagsCommand {
     ) {
         final String allElementNames = names.get().sorted().collect(Collectors.joining("\n"));
         final long totalPages = (count - 1) / PAGE_SIZE + 1;
-        final long actualPage = (long) Mth.clamp(currentPage, 1, totalPages);
+        final long actualPage = (long) Math.clamp(currentPage, 1, totalPages);
 
         MutableComponent containsComponent = Component.translatable(containsText, count);
         if (count > 0) { // Highlight the count text, make it clickable, and append page counters
@@ -217,41 +215,42 @@ class TagsCommand {
         return header.append("\n").append(tagElements);
     }
 
-    private static CompletableFuture<Suggestions> suggestRegistries(
-        final CommandContext<CommandSourceStack> ctx,
-        final SuggestionsBuilder builder
-    ) {
-        ctx.getSource().registryAccess().registries()
-                .map(RegistryAccess.RegistryEntry::key)
-                .map(ResourceKey::identifier)
-                .map(Identifier::toString)
-                .forEach(builder::suggest);
-        return builder.buildFuture();
+    private static SuggestionProvider<CommandSourceStack> suggestRegistries() {
+        ServerOnlyCustomSuggestion provider = (server, context, builder) -> {
+            server.registryAccess().registries()
+                    .map(RegistryAccess.RegistryEntry::key)
+                    .map(ResourceKey::identifier)
+                    .map(Identifier::toString)
+                    .forEach(builder::suggest);
+            return builder.buildFuture();
+        };
+        return provider.toBrigadier();
     }
 
     private static SuggestionProvider<CommandSourceStack> suggestFromRegistry(final Function<Registry<?>, Iterable<Identifier>> namesFunction) {
-        return (ctx, builder) -> {
-            var key = getResourceKey(ctx, "registry", ROOT_REGISTRY_KEY).orElse(null);
+        ServerOnlyCustomSuggestion provider = (server, context, builder) -> {
+            var key = getResourceKey(context, "registry", ROOT_REGISTRY_KEY).orElse(null);
             if (key == null)
                 return builder.buildFuture();
 
-            var reg = ctx.getSource().registryAccess().lookup(key).orElse(null);
+            var reg = server.registryAccess().lookup(key).orElse(null);
             if (reg == null)
                 return builder.buildFuture();
 
-            SharedSuggestionProvider.suggestResource(namesFunction.apply(reg), builder);
+            SuggestionContext.suggestResource(namesFunction.apply(reg), builder);
             return builder.buildFuture();
         };
+        return provider.toBrigadier();
     }
 
     private static <T> Optional<ResourceKey<T>> getResourceKey(
-        final CommandContext<CommandSourceStack> ctx,
+        final CommandContext<?> ctx,
         final String name,
         final ResourceKey<Registry<T>> registryKey
     ) {
         // Don't inline to avoid an unchecked cast warning due to raw types
-        final ResourceKey<?> key = ctx.getArgument(name, ResourceKey.class);
-        return key.cast(registryKey);
+        final Identifier location = IdentifierArgument.getId(ctx, name);
+        return Optional.of(ResourceKey.create(registryKey, location));
     }
 
     @SuppressWarnings("unchecked")

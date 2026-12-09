@@ -1,21 +1,21 @@
 --- a/net/minecraft/network/protocol/status/ServerStatus.java
 +++ b/net/minecraft/network/protocol/status/ServerStatus.java
-@@ -19,7 +_,8 @@
-     Optional<ServerStatus.Players> players,
+@@ -20,7 +_,8 @@
      Optional<ServerStatus.Version> version,
      Optional<ServerStatus.Favicon> favicon,
--    boolean enforcesSecureChat
-+    boolean enforcesSecureChat,
+     boolean enforcesSecureChat,
+-    Optional<String> contact
++    Optional<String> contact,
 +    Optional<net.minecraftforge.network.ServerStatusPing> forgeData
  ) {
      public static final Codec<ServerStatus> CODEC = RecordCodecBuilder.create(
          i -> i.group(
-@@ -27,7 +_,8 @@
-                 ServerStatus.Players.CODEC.lenientOptionalFieldOf("players").forGetter(ServerStatus::players),
+@@ -29,7 +_,8 @@
                  ServerStatus.Version.CODEC.lenientOptionalFieldOf("version").forGetter(ServerStatus::version),
                  ServerStatus.Favicon.CODEC.lenientOptionalFieldOf("favicon").forGetter(ServerStatus::favicon),
--                Codec.BOOL.lenientOptionalFieldOf("enforcesSecureChat", false).forGetter(ServerStatus::enforcesSecureChat)
-+                Codec.BOOL.lenientOptionalFieldOf("enforcesSecureChat", false).forGetter(ServerStatus::enforcesSecureChat),
+                 Codec.BOOL.lenientOptionalFieldOf("enforcesSecureChat", false).forGetter(ServerStatus::enforcesSecureChat),
+-                Codec.STRING.lenientOptionalFieldOf("contact").forGetter(ServerStatus::contact)
++                Codec.STRING.lenientOptionalFieldOf("contact").forGetter(ServerStatus::contact),
 +                net.minecraftforge.network.ServerStatusPing.CODEC.optionalFieldOf("forgeData").forGetter(ServerStatus::forgeData)
              )
              .apply(i, ServerStatus::new)

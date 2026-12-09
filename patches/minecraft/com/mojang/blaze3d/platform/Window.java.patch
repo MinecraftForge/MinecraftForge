@@ -1,18 +1,21 @@
 --- a/com/mojang/blaze3d/platform/Window.java
 +++ b/com/mojang/blaze3d/platform/Window.java
-@@ -114,9 +_,10 @@
-         Monitor initialMonitor = monitorManager.getMonitor(SDLVideo.SDL_GetPrimaryDisplay());
-         this.windowedWidth = this.width = allowedWindowMinSize(displayData.width(), 320);
-         this.windowedHeight = this.height = allowedWindowMinSize(displayData.height(), 240);
+@@ -105,12 +_,13 @@
+         this.width = Math.max(displayData.width(), 320);
+         this.height = Math.max(displayData.height(), 240);
+         this.setWindowedSize(this.width, this.height);
 -        this.handle = this.createWindow(backend, this.width, this.height, title);
 +        this.handle = net.minecraftforge.fml.loading.ImmediateWindowHandler.setupMinecraftWindow(this.width, this.height, title, () -> backend);
          this.setWindowMaxSize(maximumSize, maximumSize);
+         String videoDriver = SDLVideo.SDL_GetCurrentVideoDriver();
+         this.wayland = "wayland".equals(videoDriver);
+         LOGGER.info("Created window using SDL video driver: {}", videoDriver);
          MacosUtil.disableCloseWindowMenuItem();
 +        if (!net.minecraftforge.fml.loading.ImmediateWindowHandler.positionWindow(Optional.ofNullable(initialMonitor), w->this.width = this.windowedWidth = w, h->this.height = this.windowedHeight = h, x->this.x = this.windowedX = x, y->this.y = this.windowedY = y)) {
          if (initialMonitor != null) {
              this.windowedX = this.x = initialMonitor.x() + (initialMonitor.w() - this.width) / 2;
              this.windowedY = this.y = initialMonitor.y() + (initialMonitor.h() - this.height) / 2;
-@@ -132,6 +_,7 @@
+@@ -126,6 +_,7 @@
                  this.windowedY = this.y = actualY.get(0);
              }
          }
@@ -20,7 +23,7 @@
  
          this.setMode();
          this.refreshFramebufferSize();
-@@ -148,6 +_,10 @@
+@@ -141,6 +_,10 @@
      }
  
      private long createWindow(final GpuBackend backend, final int width, final int height, final String title) {
@@ -28,6 +31,6 @@
 +    }
 +
 +    public static long createWindowStatic(final GpuBackend backend, final int width, final int height, final String title) {
-         long flags = 8224L;
-         long windowHandle = backend.createWindow(title, width, height, 8224L);
+         long flags = 8232L;
+         long windowHandle = backend.createWindow(title, width, height, 8232L);
          if (windowHandle == 0L) {

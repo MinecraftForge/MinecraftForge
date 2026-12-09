@@ -1,0 +1,14 @@
+--- a/net/minecraft/commands/SuggestionBox.java
++++ b/net/minecraft/commands/SuggestionBox.java
+@@ -102,7 +_,10 @@
+         Map<CommandNode<SuggestionContext>, CommandNode<SuggestionContext>> playerCommands = new HashMap<>();
+         RootCommandNode<SuggestionContext> root = new RootCommandNode<>();
+         playerCommands.put(this.dispatcher.getRoot(), root);
+-        fillUsableCommands(this.dispatcher.getRoot(), root, new ServerPlayerSuggestionContext(player), playerCommands);
++        // FORGE: Use our own command node merging method to handle redirect nodes properly, see issue #7551
++        net.minecraftforge.server.command.CommandHelper.mergeCommandNode(this.dispatcher.getRoot(), root, playerCommands, new ServerPlayerSuggestionContext(player), ctx -> 0, suggest -> suggest);
++        // FORGE: Clean any modded command content if the client is vanilla
++        root = net.minecraftforge.server.command.CommandHelper.filterCommandList(player.connection.getConnection(), root);
+         return new ClientboundCommandsPacket(root, COMMAND_NODE_INSPECTOR);
+     }
+ 

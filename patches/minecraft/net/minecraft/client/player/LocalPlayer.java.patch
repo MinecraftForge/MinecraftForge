@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/player/LocalPlayer.java
 +++ b/net/minecraft/client/player/LocalPlayer.java
-@@ -560,7 +_,10 @@
+@@ -575,7 +_,10 @@
  
      @Override
      public void playSound(final SoundEvent sound, final float volume, final float pitch) {
@@ -12,7 +12,7 @@
      }
  
      @Override
-@@ -803,6 +_,7 @@
+@@ -824,6 +_,7 @@
              && this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.CROUCHING)
              && (this.isShiftKeyDown() || !this.isSleeping() && !this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.STANDING));
          this.input.tick();
@@ -20,7 +20,7 @@
          this.minecraft.getTutorial().onInput(this.input);
          boolean wasAutoJump = false;
          if (this.autoJumpTime > 0) {
-@@ -875,8 +_,9 @@
+@@ -896,8 +_,9 @@
          }
  
          this.wasFallFlying = this.isFallFlying();
@@ -32,16 +32,7 @@
          }
  
          if (this.isEyeInFluid(FluidTags.WATER)) {
-@@ -944,7 +_,7 @@
-     }
- 
-     private boolean shouldStopSwimSprinting() {
--        return !this.isSprintingPossible(true) || !this.isInWater() || !this.input.hasForwardImpulse() && !this.onGround() && !this.input.keyPresses.shift();
-+        return !this.isSprintingPossible(true) || !this.isInWaterOrSwimmable() || !this.input.hasForwardImpulse() && !this.onGround() && !this.input.keyPresses.shift();
-     }
- 
-     public Portal.Transition getActivePortalLocalTransition() {
-@@ -1004,6 +_,8 @@
+@@ -1026,6 +_,8 @@
      @Override
      public void rideTick() {
          super.rideTick();
@@ -50,16 +41,16 @@
          this.handsBusy = false;
          if (this.getControlledVehicle() instanceof AbstractBoat boat) {
              boat.setInput(this.input.keyPresses.left(), this.input.keyPresses.right(), this.input.keyPresses.forward(), this.input.keyPresses.backward());
-@@ -1178,7 +_,7 @@
+@@ -1200,7 +_,7 @@
              && this.isSprintingPossible(this.getAbilities().flying)
              && !this.isSlowDueToUsingItem()
-             && (!this.isFallFlying() || this.isUnderWater())
--            && (!this.isMovingSlowly() || this.isUnderWater());
+             && (!this.isFallFlying() || this.isEyeInFluid(FluidTags.SWIMMABLE))
+-            && (!this.isMovingSlowly() || this.isEyeInFluid(FluidTags.SWIMMABLE));
 +            && (!this.isMovingSlowly() || this.isUnderWater() || this.canStartSwimming());
      }
  
      private boolean vehicleCanSprint(final Entity vehicle) {
-@@ -1253,6 +_,17 @@
+@@ -1275,6 +_,17 @@
      @Override
      public float getVisualRotationYInDegrees() {
          return this.getYRot();

@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/animal/equine/AbstractHorse.java
 +++ b/net/minecraft/world/entity/animal/equine/AbstractHorse.java
-@@ -143,6 +_,7 @@
+@@ -145,6 +_,7 @@
          }
  
          this.addBehaviourGoals();
@@ -8,7 +8,7 @@
      }
  
      protected void addBehaviourGoals() {
-@@ -278,17 +_,20 @@
+@@ -280,17 +_,20 @@
  
      @Override
      public boolean causeFallDamage(final double fallDistance, final float damageModifier, final DamageSource damageSource) {
@@ -32,27 +32,24 @@
          this.playBlockFallSound();
          return true;
      }
-@@ -343,9 +_,9 @@
-     protected void playStepSound(final BlockPos pos, final BlockState blockState) {
+@@ -346,7 +_,7 @@
          if (!blockState.liquid()) {
              BlockState aboveState = this.level().getBlockState(pos.above());
--            SoundType soundType = blockState.getSoundType();
-+            SoundType soundType = blockState.getSoundType(level(), pos, this);
-             if (aboveState.is(Blocks.SNOW)) {
--                soundType = aboveState.getSoundType();
-+                soundType = aboveState.getSoundType(level(), pos.above(), this);
-             }
- 
+             BlockState stepSoundBlockState = aboveState.is(Blocks.SNOW) ? aboveState : blockState;
+-            Optional<Holder<BlockSoundSet>> blockSoundSetHolder = stepSoundBlockState.getSoundsAsHolder(this.level());
++            Optional<Holder<BlockSoundSet>> blockSoundSetHolder = stepSoundBlockState.getSoundsAsHolder(this.level(), pos, this);
+             BlockSoundSet blockSoundSet = blockSoundSetHolder.map(Holder::value).orElse(BlockSoundSet.EMPTY);
              if (this.isVehicle() && this.canGallop) {
-@@ -779,6 +_,7 @@
+                 this.gallopSoundCounter++;
+@@ -769,6 +_,7 @@
              float cos = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0));
-             this.setDeltaMovement(this.getDeltaMovement().add(-0.4F * sin * amount, 0.0, 0.4F * cos * amount));
+             this.addDeltaMovement(-0.4F * sin * amount, 0.0, 0.4F * cos * amount);
          }
 +        net.minecraftforge.common.ForgeHooks.onLivingJump(this);
      }
  
      protected void playJumpSound() {
-@@ -1029,6 +_,26 @@
+@@ -1019,6 +_,26 @@
  
      public boolean hasInventoryChanged(final Container oldInventory) {
          return this.inventory != oldInventory;

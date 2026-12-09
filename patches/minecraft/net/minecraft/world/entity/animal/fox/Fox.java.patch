@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/animal/fox/Fox.java
 +++ b/net/minecraft/world/entity/animal/fox/Fox.java
-@@ -872,6 +_,17 @@
+@@ -871,6 +_,17 @@
          @Override
          protected void breed() {
              Fox offspring = (Fox)this.animal.getBreedOffspring(this.level, this.partner);
@@ -18,7 +18,7 @@
              if (offspring != null) {
                  ServerPlayer animalLoveCause = this.animal.getLoveCause();
                  ServerPlayer partnerLoveCause = this.partner.getLoveCause();
-@@ -949,7 +_,7 @@
+@@ -948,7 +_,7 @@
          }
  
          protected void onReachedTarget() {
@@ -27,12 +27,12 @@
                  BlockState state = Fox.this.level().getBlockState(this.blockPos);
                  if (state.is(Blocks.SWEET_BERRY_BUSH)) {
                      this.pickSweetBerries(state);
-@@ -1008,7 +_,7 @@
+@@ -1007,7 +_,7 @@
  
          @Override
          public boolean canUse() {
--            return Fox.this.isInFluidDeeperThan(0.25, this.fluid) || Fox.this.isInLava();
-+            return Fox.this.isInFluidDeeperThan(0.25, this.fluid) || Fox.this.isInLava() || Fox.this.isInFluidType((fluidType, height) -> Fox.this.canSwimInFluidType(fluidType) && height > 0.25D);
+-            return Fox.this.getFluidHeight(this.fluid) > 0.25 || Fox.this.isInLava();
++            return Fox.this.getFluidHeight(this.fluid) > 0.25 || Fox.this.isInLava() || Fox.this.isInFluidType((fluidType, height) -> Fox.this.canSwimInFluidType(fluidType) && height > 0.25);
          }
      }
  

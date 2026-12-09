@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/gui/screens/inventory/EffectsInInventory.java
 +++ b/net/minecraft/client/gui/screens/inventory/EffectsInInventory.java
-@@ -47,12 +_,16 @@
+@@ -49,12 +_,16 @@
          int availableWidth = this.screen.width - xo;
          Collection<MobEffectInstance> activeEffects = this.minecraft.player.getActiveEffects();
          if (!activeEffects.isEmpty() && availableWidth >= 32) {
@@ -15,10 +15,10 @@
              }
  
 +            Iterable<MobEffectInstance> iterable = activeEffects.stream().filter(net.minecraftforge.client.ForgeHooksClient::shouldRenderEffect).sorted().toList();
-             this.extractEffects(graphics, activeEffects, xo, yStep, mouseX, mouseY, maxWidth);
+             this.extractEffects(graphics, activeEffects, xo, yStep, maxWidth);
          }
      }
-@@ -72,6 +_,11 @@
+@@ -68,6 +_,11 @@
  
          for (MobEffectInstance effect : sortedEffects) {
              boolean isAmbient = effect.isAmbient();
@@ -30,7 +30,7 @@
              Component effectText = this.getEffectName(effect);
              Component duration = MobEffectUtil.formatDuration(effect, 1.0F, this.minecraft.level.tickRateManager().tickrate());
              int textureWidth = this.extractBackground(graphics, font, effectText, duration, x0, y0, isAmbient, maxWidth);
-@@ -136,5 +_,9 @@
+@@ -130,5 +_,9 @@
          }
  
          return name;

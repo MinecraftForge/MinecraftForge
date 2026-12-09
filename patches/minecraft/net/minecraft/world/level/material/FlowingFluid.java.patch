@@ -1,15 +1,15 @@
 --- a/net/minecraft/world/level/material/FlowingFluid.java
 +++ b/net/minecraft/world/level/material/FlowingFluid.java
-@@ -167,7 +_,7 @@
+@@ -177,7 +_,7 @@
              BlockState blockState = level.getBlockState(relativePos);
              FluidState fluidState = blockState.getFluidState();
-             if (fluidState.getType().isSame(this) && canPassThroughWall(direction, level, pos, state, relativePos, blockState)) {
+             if (fluidState.is(this) && canPassThroughWall(direction, level, pos, state, relativePos, blockState)) {
 -                if (fluidState.isSource()) {
 +                if (fluidState.isSource() && net.minecraftforge.event.ForgeEventFactory.canCreateFluidSource(level, relativePos, blockState, fluidState.canConvertToSource(level, relativePos))) {
                      neighbourSources++;
                  }
  
-@@ -175,7 +_,7 @@
+@@ -185,7 +_,7 @@
              }
          }
  
@@ -18,8 +18,8 @@
              BlockState belowState = level.getBlockState(mutablePos.setWithOffset(pos, Direction.DOWN));
              FluidState belowFluid = belowState.getFluidState();
              if (belowState.isSolid() || this.isSourceBlockOfThisType(belowFluid)) {
-@@ -262,6 +_,15 @@
-         return this.getSource().defaultFluidState().setValue(FALLING, falling);
+@@ -278,6 +_,15 @@
+         return !fluidState.getValue(SOURCE) && fluidState.getAmount() == 8;
      }
  
 +    @Override

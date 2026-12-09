@@ -15,6 +15,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.Connection;
+import net.minecraft.network.ServerConnectionDetails;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.handshake.ClientIntent;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
@@ -150,8 +151,9 @@ public class ServerLifecycleHooks {
     }
 
     public static boolean handleServerLogin(final ClientIntentionPacket packet, final Connection connection) {
+        var details = ServerConnectionDetails.fromIntentPacket(packet);
         var ctx = NetworkContext.get(connection);
-        ctx.processIntention(packet.hostName());
+        ctx.processIntention(details);
 
         if (!allowLogins.get())
             return rejectConnection(connection, ctx.getType(), "Server is still starting! Please wait before reconnecting.");

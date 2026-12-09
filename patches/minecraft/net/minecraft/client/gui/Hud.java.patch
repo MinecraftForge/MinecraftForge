@@ -17,27 +17,30 @@
      }
  
      public void registerReloadListeners(final ReloadableResourceManager resourceManager) {
-@@ -222,6 +_,10 @@
-     public void extractRenderState(final GuiGraphicsExtractor graphics, final DeltaTracker deltaTracker) {
+@@ -233,6 +_,10 @@
+     public void extractRenderState(final GuiGraphicsExtractor graphics) {
          this.minecraft.gameRenderer.gameRenderState().guiRenderState.isHudHidden = this.isHidden;
          if (!(this.minecraft.gui.screen() instanceof LevelLoadingScreen)) {
 +            if (Boolean.valueOf(true)) {
-+                net.minecraftforge.client.gui.overlay.ForgeLayeredDraw.extractRenderState(graphics, deltaTracker);
++                net.minecraftforge.client.gui.overlay.ForgeLayeredDraw.extractRenderState(graphics, graphics.deltaTracker());
 +                return;
 +            }
              if (!this.isHidden) {
-                 this.extractCameraOverlays(graphics, deltaTracker);
-                 this.extractCrosshair(graphics, deltaTracker);
-@@ -405,7 +_,7 @@
-             int mouseX = Mth.floor(this.minecraft.mouseHandler.getScaledXPos(window));
-             int mouseY = Mth.floor(this.minecraft.mouseHandler.getScaledYPos(window));
+                 this.extractCameraOverlays(graphics);
+                 this.extractCrosshair(graphics);
+@@ -409,7 +_,10 @@
+     public void extractChat(final GuiGraphicsExtractor graphics) {
+         if (this.minecraft.player != null && !this.chat.isChatFocused()) {
              graphics.nextStratum();
--            this.chat.extractRenderState(graphics, this.getFont(), this.tickCount, mouseX, mouseY, ChatComponent.DisplayMode.BACKGROUND, false);
+-            this.chat.extractRenderState(graphics, this.getFont(), this.tickCount, ChatComponent.DisplayMode.BACKGROUND, false);
++            var window = this.minecraft.getWindow();
++            int mouseX = Mth.floor(this.minecraft.mouseHandler.getScaledXPos(window));
++            int mouseY = Mth.floor(this.minecraft.mouseHandler.getScaledYPos(window));
 +            net.minecraftforge.client.ForgeHooksClient.onCustomizeChatEvent(graphics, this.chat, window, mouseX, mouseY, this.tickCount, this.getFont());
          }
      }
  
-@@ -500,6 +_,8 @@
+@@ -491,6 +_,8 @@
  
              for (MobEffectInstance instance : Ordering.natural().reverse().sortedCopy(activeEffects)) {
                  Holder<MobEffect> effect = instance.getEffect();
@@ -46,15 +49,15 @@
                  if (instance.showIcon()) {
                      int x = graphics.guiWidth();
                      int y = 1;
-@@ -530,6 +_,7 @@
+@@ -521,6 +_,7 @@
                          }
                      }
  
 +                    if (renderer.extractGuiIcon(instance, this, graphics, x, y, 0, alpha)) continue;
-                     graphics.blitSprite(RenderPipelines.GUI_TEXTURED, getMobEffectSprite(effect), x + 3, y + 3, 18, 18, ARGB.white(alpha));
+                     graphics.blitSprite(GuiPipeline.TEXTURED, getMobEffectSprite(effect), x + 3, y + 3, 18, 18, ARGB.white(alpha));
                  }
              }
-@@ -632,15 +_,37 @@
+@@ -618,15 +_,37 @@
      }
  
      public void extractSelectedItemName(final GuiGraphicsExtractor graphics) {
@@ -68,11 +71,11 @@
 +            this.contextualInfoBar = Pair.of(nextContextualInfo, this.contextualInfoBars.get(nextContextualInfo).get());
 +        }
 +
-+        this.contextualInfoBar.getSecond().extractBackground(graphics, deltaTracker);
++        this.contextualInfoBar.getSecond().extractBackground(graphics);
 +    }
 +    // Forge: Same as above but for FLD#CONTEXTUAL_INFO
 +    public final void extractContextualInfoState(final GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
-+        this.contextualInfoBar.getSecond().extractRenderState(graphics, deltaTracker);
++        this.contextualInfoBar.getSecond().extractRenderState(graphics);
 +    }
 +
 +    public void renderSelectedItemName(final GuiGraphicsExtractor graphics, int yShift) {
@@ -94,7 +97,7 @@
              if (!this.minecraft.gameMode.canHurtPlayer()) {
                  y += 14;
              }
-@@ -651,7 +_,7 @@
+@@ -637,7 +_,7 @@
              }
  
              if (alpha > 0) {
@@ -103,7 +106,7 @@
              }
          }
      }
-@@ -1219,7 +_,9 @@
+@@ -1173,7 +_,9 @@
                  this.toolHighlightTimer = 0;
              } else if (this.lastToolHighlight.isEmpty()
                  || !selected.is(this.lastToolHighlight.getItem())

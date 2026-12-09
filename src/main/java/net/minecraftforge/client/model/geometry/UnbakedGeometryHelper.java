@@ -146,7 +146,7 @@ public class UnbakedGeometryHelper {
         }
 
         // Re-use vanilla code to create the side geometry
-        ItemModelGenerator.bakeSideFaces(builder, interner, state, texture, template);
+        ItemModelGenerator.bakeSideFaces(builder, interner, state, texture, template, 0);
     }
 
     @SuppressWarnings("deprecation")

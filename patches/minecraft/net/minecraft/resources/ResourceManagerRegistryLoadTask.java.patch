@@ -1,22 +1,28 @@
 --- a/net/minecraft/resources/ResourceManagerRegistryLoadTask.java
 +++ b/net/minecraft/resources/ResourceManagerRegistryLoadTask.java
-@@ -21,6 +_,7 @@
+@@ -22,6 +_,7 @@
  import net.minecraft.util.thread.ParallelMapTransform;
  
  public class ResourceManagerRegistryLoadTask<T> extends RegistryLoadTask<T> {
 +    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
      private static final Function<Optional<KnownPack>, RegistrationInfo> REGISTRATION_INFO_CACHE = Util.memoize(knownPack -> {
-         Lifecycle lifecycle = knownPack.map(KnownPack::isVanilla).map(info -> Lifecycle.stable()).orElse(Lifecycle.experimental());
+         Lifecycle lifecycle = knownPack.map(KnownPack::isVanilla).map(var0x -> Lifecycle.stable()).orElse(Lifecycle.experimental());
          return new RegistrationInfo(knownPack, lifecycle);
-@@ -40,6 +_,7 @@
+@@ -41,18 +_,33 @@
      @Override
-     public CompletableFuture<?> load(final RegistryOps.RegistryInfoLookup context, final Executor executor) {
+     public CompletableFuture<?> load(final HolderGetter.Provider context, final Executor executor) {
          FileToIdConverter lister = FileToIdConverter.registry(this.registryKey());
 +        var optionalCodec = net.minecraftforge.common.crafting.conditions.ConditionCodec.wrap(this.data.elementCodec());
          return CompletableFuture.<Map<Identifier, Resource>>supplyAsync(() -> lister.listMatchingResources(this.resourceManager), executor)
              .thenCompose(
                  registryResources -> {
-@@ -49,9 +_,19 @@
+                     RegistryOps<JsonElement> ops = context.createSerializationContext(JsonOps.INSTANCE);
++                    // Forge: attach the condition context so tag-based conditions (e.g. forge:tag_empty) can see staged tags
++                    var conditionContext = net.minecraftforge.common.crafting.conditions.ConditionContextHolder.get();
++                    if (conditionContext != null)
++                        ops.withContext(net.minecraftforge.common.crafting.conditions.ICondition.IContext.KEY, conditionContext);
+                     return ParallelMapTransform.schedule(
+                         (Map<Identifier, Resource>)registryResources,
                          (resourceId, thunk) -> {
                              ResourceKey<T> elementKey = ResourceKey.create(this.registryKey(), lister.fileToId(resourceId));
                              RegistrationInfo registrationInfo = REGISTRATION_INFO_CACHE.apply(thunk.knownPackInfo());

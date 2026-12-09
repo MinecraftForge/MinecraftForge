@@ -1,29 +1,30 @@
 --- a/net/minecraft/world/level/biome/Biome.java
 +++ b/net/minecraft/world/level/biome/Biome.java
-@@ -71,10 +_,10 @@
+@@ -81,11 +_,11 @@
      @Deprecated(forRemoval = true)
      public static final Noise BIOME_INFO_NOISE = new SimplexNoise(new WorldgenRandom(new LegacyRandomSource(2345L)), true);
      private static final int TEMPERATURE_CACHE_SIZE = 1024;
 -    private final Biome.ClimateSettings climateSettings;
 -    private final BiomeGenerationSettings generationSettings;
--    private final EnvironmentAttributeMap attributes;
--    private final BiomeSpecialEffects specialEffects;
 +    private Biome.ClimateSettings climateSettings;
 +    private BiomeGenerationSettings generationSettings;
+     private static final InclusiveRange<Integer> ALLOWED_FEATURE_DOMAIN_XZ = new InclusiveRange<>(-16, 31);
+-    private final EnvironmentAttributeMap attributes;
+-    private final BiomeSpecialEffects specialEffects;
 +    private EnvironmentAttributeMap attributes;
 +    private BiomeSpecialEffects specialEffects;
      private final ThreadLocal<Long2FloatLinkedOpenHashMap> temperatureCache = ThreadLocal.withInitial(() -> {
          Long2FloatLinkedOpenHashMap map = new Long2FloatLinkedOpenHashMap(1024, 0.25F) {
              @Override
-@@ -84,6 +_,7 @@
+@@ -95,6 +_,7 @@
          map.defaultReturnValue(Float.NaN);
          return map;
      });
 +    private final net.minecraftforge.common.world.ModifiableBiomeInfo modifiableBiomeInfo;
  
-     private Biome(
-         final Biome.ClimateSettings climateSettings,
-@@ -95,6 +_,15 @@
+     public static void validateRegistry(final Registry<Biome> registry, final Map<ResourceKey<?>, Exception> loadingErrors) {
+         record PlacementError(Holder<PlacedFeature> feature, int stepIndex, int featureIndex, InclusiveRange<Integer> domain) {
+@@ -168,6 +_,15 @@
          this.attributes = attributes;
          this.specialEffects = specialEffects;
          this.generationSettings = generationSettings;
@@ -39,7 +40,7 @@
      }
  
      public boolean hasPrecipitation() {
-@@ -196,7 +_,7 @@
+@@ -269,7 +_,7 @@
      }
  
      public BiomeGenerationSettings getGenerationSettings() {
@@ -48,7 +49,7 @@
      }
  
      public int getGrassColor(final double x, final double z) {
-@@ -249,6 +_,31 @@
+@@ -322,6 +_,31 @@
  
      public int getWaterColor() {
          return this.specialEffects.waterColor();

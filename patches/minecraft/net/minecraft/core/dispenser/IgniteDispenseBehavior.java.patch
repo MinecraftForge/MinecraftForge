@@ -1,0 +1,15 @@
+--- a/net/minecraft/core/dispenser/IgniteDispenseBehavior.java
++++ b/net/minecraft/core/dispenser/IgniteDispenseBehavior.java
+@@ -59,8 +_,10 @@
+             level.setBlockAndUpdate(targetPos, target.setValue(BlockStateProperties.LIT, true));
+             level.gameEvent(null, GameEvent.BLOCK_CHANGE, targetPos);
+             return true;
+-        } else if (target.getBlock() instanceof TntBlock && TntBlock.prime(level, targetPos, null, dispensed)) {
+-            level.removeBlock(targetPos, false);
++        } else if (target.isFlammable(level, targetPos, facing.getOpposite()) && target.onCaughtFire(level, targetPos, facing.getOpposite(), null)) { /* Forge: flammable hooks */
++            if (target.getBlock() instanceof TntBlock) {
++                level.removeBlock(targetPos, false);
++            }
+             return true;
+         } else {
+             return false;

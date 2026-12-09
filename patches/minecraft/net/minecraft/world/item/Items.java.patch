@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/item/Items.java
 +++ b/net/minecraft/world/item/Items.java
-@@ -2972,7 +_,25 @@
+@@ -3037,7 +_,25 @@
      }
  
      private static Item registerBlock(final BlockItemId id, final Block block, final Block... alternatives) {
@@ -27,7 +27,7 @@
  
          for (Block alternative : alternatives) {
              Item.BY_BLOCK.put(alternative, item);
-@@ -3027,10 +_,6 @@
+@@ -3092,10 +_,6 @@
  
      private static Item registerItem(final ResourceKey<Item> id, final Function<Item.Properties, Item> itemFactory, final Item.Properties properties) {
          Item item = itemFactory.apply(properties.setId(id));

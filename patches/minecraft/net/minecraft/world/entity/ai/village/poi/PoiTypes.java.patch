@@ -1,19 +1,19 @@
 --- a/net/minecraft/world/entity/ai/village/poi/PoiTypes.java
 +++ b/net/minecraft/world/entity/ai/village/poi/PoiTypes.java
-@@ -56,7 +_,7 @@
-         .stream()
-         .flatMap(block -> block.getStateDefinition().getPossibleStates().stream())
-         .collect(ImmutableSet.toImmutableSet());
--    private static final Map<BlockState, Holder<PoiType>> TYPE_BY_STATE = Maps.newHashMap();
-+    private static final Map<BlockState, Holder<PoiType>> TYPE_BY_STATE = net.minecraftforge.registries.GameData.PoiTypeCallbacks.getStateToPoi();
+@@ -19,7 +_,7 @@
+ import net.minecraft.world.level.block.state.properties.BedPart;
  
-     private static Set<BlockState> getBlockStates(final Block block) {
-         return ImmutableSet.copyOf(block.getStateDefinition().getPossibleStates());
-@@ -71,7 +_,6 @@
-     ) {
-         PoiType value = new PoiType(matchingStates, maxTickets, validRange);
-         Registry.register(registry, id, value);
--        registerBlockStates(registry.getOrThrow(id), matchingStates);
+ public class PoiTypes {
+-    private static final Map<BlockState, Holder<PoiType>> TYPE_BY_STATE = new HashMap<>();
++    private static final Map<BlockState, Holder<PoiType>> TYPE_BY_STATE = net.minecraftforge.registries.GameData.PoiTypeCallbacks.getStateToPoi();
+     private static final Set<BlockState> BEDS = Blocks.BED
+         .asList()
+         .stream()
+@@ -64,7 +_,6 @@
+     private static Holder<PoiType> register(final ResourceKey<PoiType> key, final Set<BlockState> matchingStates, final int maxTickets, final int validRange) {
+         PoiType poiType = new PoiType(matchingStates, maxTickets, validRange);
+         Holder.Reference<PoiType> value = Registry.registerForHolder(BuiltInRegistries.POINT_OF_INTEREST_TYPE, key, poiType);
+-        registerBlockStates(value, matchingStates);
          return value;
      }
  

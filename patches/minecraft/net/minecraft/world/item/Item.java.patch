@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/item/Item.java
 +++ b/net/minecraft/world/item/Item.java
-@@ -109,7 +_,7 @@
+@@ -111,7 +_,7 @@
  import org.jspecify.annotations.Nullable;
  import org.slf4j.Logger;
  
@@ -9,11 +9,11 @@
      public static final Codec<Holder<Item>> CODEC = BuiltInRegistries.ITEM
          .holderByNameCodec()
          .validate(item -> item.is(Items.AIR.builtInRegistryHolder()) ? DataResult.error(() -> "Item must not be minecraft:air") : DataResult.success(item));
-@@ -120,7 +_,7 @@
+@@ -122,7 +_,7 @@
              : DataResult.success(item)
      );
      private static final Logger LOGGER = LogUtils.getLogger();
--    public static final Map<Block, Item> BY_BLOCK = Maps.newHashMap();
+-    public static final Map<Block, Item> BY_BLOCK = new HashMap<>();
 +    public static final Map<Block, Item> BY_BLOCK = net.minecraftforge.registries.GameData.ItemCallbacks.getBlockItemMap();
      public static final Identifier BASE_ATTACK_DAMAGE_ID = Identifier.withDefaultNamespace("base_attack_damage");
      public static final Identifier BASE_ATTACK_SPEED_ID = Identifier.withDefaultNamespace("base_attack_speed");
@@ -91,7 +91,7 @@
      public static class Properties {
          private static final DependantName<Item, String> BLOCK_DESCRIPTION_ID = id -> Util.makeDescriptionId("block", id.identifier());
          private static final DependantName<Item, String> ITEM_DESCRIPTION_ID = id -> Util.makeDescriptionId("item", id.identifier());
-@@ -773,6 +_,11 @@
+@@ -778,6 +_,11 @@
  
          boolean isPeaceful();
  
@@ -103,7 +103,7 @@
          static Item.TooltipContext of(final @Nullable Level level) {
              return level == null ? EMPTY : new Item.TooltipContext() {
                  @Override
-@@ -793,6 +_,11 @@
+@@ -798,6 +_,11 @@
                  @Override
                  public boolean isPeaceful() {
                      return level.getDifficulty() == Difficulty.PEACEFUL;

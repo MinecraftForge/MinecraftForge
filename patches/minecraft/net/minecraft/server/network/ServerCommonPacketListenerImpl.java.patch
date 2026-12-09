@@ -1,17 +1,17 @@
 --- a/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
-@@ -93,6 +_,7 @@
+@@ -104,6 +_,7 @@
  
      @Override
      public void handleCustomPayload(final ServerboundCustomPayloadPacket packet) {
-+        net.minecraftforge.common.ForgeHooks.onCustomPayload(packet.payload(), this.connection);
-     }
- 
-     @Override
-@@ -201,5 +_,9 @@
++        if (net.minecraftforge.common.ForgeHooks.onCustomPayload(packet.payload(), this.connection)) return;
+         PacketUtils.ensureRunningOnSameThread(packet, this, this.server.packetProcessor());
+         switch (packet.payload()) {
+             case BrandPayload(String brand):
+@@ -231,5 +_,9 @@
  
      protected CommonListenerCookie createCookie(final ClientInformation clientInformation) {
-         return new CommonListenerCookie(this.playerProfile(), this.latency, clientInformation, this.transferred);
+         return new CommonListenerCookie(this.playerProfile(), this.latency, clientInformation, this.transferred, this.debugInfo);
 +    }
 +
 +    public Connection getConnection() {

@@ -1,6 +1,6 @@
 [versions]
 java = "25"
-minecraft = "26.3"
-minecraft-next = "26.4"
-mcp = "20260918.230105"
-changelog-base = "66.0"
+minecraft = "26.4"
+minecraft-next = "27.1"
+mcp = "20261208.100910"
+changelog-base = "67.0"

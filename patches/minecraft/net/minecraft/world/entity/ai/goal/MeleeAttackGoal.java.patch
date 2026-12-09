@@ -1,15 +1,15 @@
 --- a/net/minecraft/world/entity/ai/goal/MeleeAttackGoal.java
 +++ b/net/minecraft/world/entity/ai/goal/MeleeAttackGoal.java
 @@ -21,6 +_,8 @@
-     private final int attackInterval = 20;
+     private final int attackInterval;
      private long lastCanUseCheck;
      private static final long COOLDOWN_BETWEEN_CAN_USE_CHECKS = 20L;
 +    private int failedPathFindingPenalty = 0;
 +    private boolean canPenalize = false;
  
      public MeleeAttackGoal(final PathfinderMob mob, final double speedModifier, final boolean followingTargetEvenIfNotSeen) {
-         this.mob = mob;
-@@ -46,6 +_,16 @@
+         this(mob, speedModifier, followingTargetEvenIfNotSeen, 20);
+@@ -51,6 +_,16 @@
              return false;
          }
  
@@ -26,7 +26,7 @@
          this.path = this.mob.getNavigation().createPath(target, 0);
          return this.path != null ? true : this.mob.isWithinMeleeAttackRange(target);
      }
-@@ -106,6 +_,18 @@
+@@ -111,6 +_,18 @@
                  this.pathedTargetZ = target.getZ();
                  this.ticksUntilNextPathRecalculation = 4 + this.mob.getRandom().nextInt(7);
                  double targetDistanceSqr = this.mob.distanceToSqr(target);

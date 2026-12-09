@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.gui.widget.ModListWidget;
 import net.minecraftforge.client.gui.widget.ScrollPanel;
@@ -35,7 +36,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.StringWidget;
 
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 
 import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -203,12 +205,8 @@ public class ModListScreen extends Screen {
         }
 
         @Override
-        public NarrationPriority narrationPriority() {
+        public NarrationPriority narrationPriority(NarrationTrigger trigger) {
             return NarrationPriority.NONE;
-        }
-
-        @Override
-        public void updateNarration(NarrationElementOutput p_169152_) {
         }
     }
 
@@ -349,11 +347,11 @@ public class ModListScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         if (this.modInfo != null)
-            this.modInfo.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+            this.modInfo.extractRenderState(guiGraphics);
 
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
     }
 
     public Minecraft getMinecraftInstance() {
@@ -406,20 +404,9 @@ public class ModListScreen extends Screen {
 
                 if (logo != null) {
 
-                    var texture = new DynamicTexture(() -> logoFile, logo); /* {
-                        @Override
-                        public void upload() {
-                            var pixels = this.getPixels();
-                            if (pixels != null) {
-                                this.bind();
-                                // Use custom "blur" value which controls texture filtering (nearest-neighbor vs linear)
-                                pixels.upload(0, 0, 0, selectedMod.getLogoBlur());
-                            }
-                        }
-                    };
-                    */
+                    var texture = TextureResources.from2dImage(() -> logoFile, logo);
 
-                    tm.register(LOGO, texture);
+                    tm.registerProvider(LOGO, new ExternalTextureProvider(texture));
                     var size = new Size2i(logo.getWidth(), logo.getHeight());
 
                     logoData = new Logo(LOGO, size);

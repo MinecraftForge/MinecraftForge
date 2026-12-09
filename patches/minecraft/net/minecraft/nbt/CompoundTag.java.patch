@@ -1,6 +1,6 @@
 --- a/net/minecraft/nbt/CompoundTag.java
 +++ b/net/minecraft/nbt/CompoundTag.java
-@@ -25,6 +_,10 @@
+@@ -24,6 +_,10 @@
  
  public final class CompoundTag implements Tag {
      private static final Logger LOGGER = LogUtils.getLogger();

@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/multiplayer/SessionSearchTrees.java
 +++ b/net/minecraft/client/multiplayer/SessionSearchTrees.java
-@@ -33,8 +_,8 @@
+@@ -30,8 +_,8 @@
      private static final SessionSearchTrees.Key RECIPE_COLLECTIONS = new SessionSearchTrees.Key();
      public static final SessionSearchTrees.Key CREATIVE_NAMES = new SessionSearchTrees.Key();
      public static final SessionSearchTrees.Key CREATIVE_TAGS = new SessionSearchTrees.Key();
@@ -11,7 +11,7 @@
      private CompletableFuture<SearchTree<RecipeCollection>> recipeSearch = CompletableFuture.completedFuture(SearchTree.empty());
      private final Map<SessionSearchTrees.Key, Runnable> reloaders = new IdentityHashMap<>();
  
-@@ -89,44 +_,52 @@
+@@ -86,44 +_,52 @@
      }
  
      public void updateCreativeTags(final List<ItemStack> items) {

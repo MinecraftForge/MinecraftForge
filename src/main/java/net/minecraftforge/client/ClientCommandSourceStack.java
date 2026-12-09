@@ -9,7 +9,6 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
@@ -22,10 +21,8 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Scoreboard;
 
-import java.util.Collection;
 import java.util.Set;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 /**
  * overrides for {@link CommandSourceStack} so that the methods will run successfully client side
@@ -45,36 +42,11 @@ public class ClientCommandSourceStack extends CommandSourceStack {
     }
 
     /**
-     * {@return the list of teams from the client side}
-     */
-    @SuppressWarnings("resource")
-    @Override
-    public Collection<String> getAllTeams() {
-        return Minecraft.getInstance().level.getScoreboard().getTeamNames();
-    }
-
-    /**
-     * {@return the list of online player names from the client side}
-     */
-    @Override
-    public Collection<String> getOnlinePlayerNames() {
-        return Minecraft.getInstance().getConnection().getOnlinePlayers().stream().map((player) -> player.getProfile().name()).collect(Collectors.toList());
-    }
-
-    /**
      * {@return a set of {@link ResourceKey} for levels from the client side}
      */
     @Override
     public Set<ResourceKey<Level>> levels() {
         return Minecraft.getInstance().getConnection().levels();
-    }
-
-    /**
-     * {@return the {@link RegistryAccess} from the client side}
-     */
-    @Override
-    public RegistryAccess registryAccess() {
-        return Minecraft.getInstance().getConnection().registryAccess();
     }
 
     /**

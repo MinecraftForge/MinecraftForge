@@ -8,7 +8,7 @@
 +public class Gui extends net.minecraftforge.client.gui.overlay.ForgeLayerInstance {
      private static final Logger LOGGER = LogUtils.getLogger();
      private static final SectionCategory TRACY_CURRENT_SCREEN = TracyClient.createSectionCategory("Current Screen");
-     private static final Component SOCIAL_INTERACTIONS_NOT_AVAILABLE = Component.translatable("multiplayer.socialInteractions.not_available");
+     private static final Component OTHER_PLAYERS_NOT_AVAILABLE = Component.translatable("multiplayer.other_players.not_available");
 @@ -85,6 +_,7 @@
      private @Nullable TutorialToast socialInteractionsToast;
  
@@ -17,56 +17,61 @@
          this.minecraft = minecraft;
          this.hud = hud;
          this.splashManager = new SplashManager(minecraft.getUser());
-@@ -174,7 +_,7 @@
+@@ -200,7 +_,7 @@
              profiler.push("screen");
  
              try {
--                this.screen.extractRenderStateWithTooltipAndSubtitles(graphics, xMouse, yMouse, deltaTracker.getGameTimeDeltaTicks());
+-                this.screen.extractRenderStateWithTooltipAndSubtitles(graphics);
 +                drawScreen(graphics, xMouse, yMouse, deltaTracker.getRealtimeDeltaTicks());
              } catch (Throwable t) {
                  CrashReport report = CrashReport.forThrowable(t, "Rendering screen");
                  CrashReportCategory category = report.addCategory("Screen render details");
-@@ -228,14 +_,6 @@
+@@ -256,17 +_,6 @@
              this.screenTracySection = null;
          }
  
--        if (this.screen != null) {
--            this.screen.clearFocus();
+-        if (hadScreenOpen) {
+-            if (oldScreen.isInputCaptured()) {
+-                oldScreen.clearFocus();
+-            }
+-
 -            this.minecraft.textInputManager().stopTextInput();
--            this.screen.removed();
+-            oldScreen.removed();
 -        } else {
--            this.minecraft.setLastInputType(InputType.NONE);
+-            this.minecraft.setLastInputType(InputType.MOUSE);
 -        }
 -
-         if (screen == null) {
+         if (newScreen == null) {
              if (this.clientLevelTeardownInProgress) {
                  throw new IllegalStateException("Trying to return to in-game GUI during disconnection");
-@@ -254,6 +_,24 @@
-             }
+@@ -287,6 +_,26 @@
+             this.minecraft.gameMode.stopDestroyBlock();
          }
  
 +        clearLayers();
-+        Screen old = this.screen;
 +        if (screen != null) {
-+           var event = net.minecraftforge.client.event.ForgeEventFactoryClient.onScreenOpening(old, screen);
++           var event = net.minecraftforge.client.event.ForgeEventFactoryClient.onScreenOpening(oldScreen, screen);
 +           if (event == null) return;
 +           screen = event;
 +        }
 +
-+        if (screen != old) {
-+            if (old != null) {
-+                net.minecraftforge.client.event.ForgeEventFactoryClient.onScreenClose(old);
-+                this.screen.clearFocus();
++        if (screen != oldScreen) {
++            if (hadScreenOpen) {
++                net.minecraftforge.client.event.ForgeEventFactoryClient.onScreenClose(oldScreen);
++                if (oldScreen.isInputCaptured()) {
++                	oldScreen.clearFocus();
++                }
 +                this.minecraft.textInputManager().stopTextInput();
-+                old.removed();
++                oldScreen.removed();
 +            } else {
-+                this.minecraft.setLastInputType(InputType.NONE);
++                this.minecraft.setLastInputType(InputType.MOUSE);
 +            }
 +        }
-         this.screen = screen;
-         if (this.screen != null) {
-             this.screen.added();
-@@ -474,5 +_,10 @@
++
+         this.screen = newScreen;
+         if (newScreen != null) {
+             newScreen.added();
+@@ -514,5 +_,10 @@
                          }
                      )
              );

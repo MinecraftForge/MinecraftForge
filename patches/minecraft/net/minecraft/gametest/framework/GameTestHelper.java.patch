@@ -1,6 +1,6 @@
 --- a/net/minecraft/gametest/framework/GameTestHelper.java
 +++ b/net/minecraft/gametest/framework/GameTestHelper.java
-@@ -78,7 +_,7 @@
+@@ -80,7 +_,7 @@
  import net.minecraft.world.phys.Vec3;
  import org.jspecify.annotations.Nullable;
  
@@ -9,7 +9,7 @@
      private final GameTestInfo testInfo;
      private boolean finalCheckAdded;
  
-@@ -1130,6 +_,12 @@
+@@ -1152,6 +_,12 @@
          return this.testInfo.getTick();
      }
  
@@ -22,7 +22,7 @@
      public AABB getBounds() {
          return this.testInfo.getStructureBounds();
      }
-@@ -1167,6 +_,26 @@
+@@ -1189,6 +_,26 @@
          if (result.right().isPresent() && result.right().get().getType() != FillBiomeCommand.ERROR_NO_BIOMES_SET) {
              throw this.assertionException("test.error.set_biome");
          }

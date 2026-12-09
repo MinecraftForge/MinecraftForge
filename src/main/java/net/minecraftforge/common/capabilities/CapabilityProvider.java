@@ -183,9 +183,9 @@ public abstract class CapabilityProvider<B extends ICapabilityProviderImpl<B>> i
         if (isLazy && !initialized)
             return lazyData;
         var disp = getCapabilities();
-        if (disp == null || !(output instanceof TagValueOutput tagOutput) || tagOutput.lookup == null)
+        if (disp == null || !(output instanceof TagValueOutput tagOutput) || !(tagOutput.lookup instanceof HolderLookup.Provider lookup))
             return null;
-        return disp.serializeNBT(tagOutput.lookup);
+        return disp.serializeNBT(lookup);
     }
 
     protected final @Nullable CompoundTag serializeCaps(HolderLookup.Provider registryAccess) {

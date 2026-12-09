@@ -92,7 +92,7 @@
      }
  
      @Override
-@@ -407,6 +_,35 @@
+@@ -409,6 +_,35 @@
          for (ItemStack itemStack : this.items) {
              contents.accountStack(itemStack);
          }

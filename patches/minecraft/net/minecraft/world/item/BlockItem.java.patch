@@ -1,32 +1,32 @@
 --- a/net/minecraft/world/item/BlockItem.java
 +++ b/net/minecraft/world/item/BlockItem.java
-@@ -92,17 +_,23 @@
-             }
+@@ -94,7 +_,7 @@
          }
  
--        SoundType soundType = placedState.getSoundType();
--        level.playSound(player, pos, this.getPlaceSound(placedState), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
-+        SoundType soundType = placedState.getSoundType(level, pos, placeContext.getPlayer());
-+        level.playSound(player, pos, this.getPlaceSound(placedState, level, pos, placeContext.getPlayer()), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
-         level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(player, placedState));
-         itemStack.consume(1, player);
+         BlockSoundSet blockSoundSet = placedState.getSounds(level);
+-        Holder<SoundEvent> placeSound = this.getPlaceSound(blockSoundSet);
++        Holder<SoundEvent> placeSound = this.getPlaceSound(placedState, level, pos, placeContext.getPlayer(), blockSoundSet);
+         if (placeSound != null) {
+             level.playSound(player, pos, placeSound, SoundSource.BLOCKS, (blockSoundSet.volume() + 1.0F) / 2.0F, blockSoundSet.pitch() * 0.8F);
+         }
+@@ -104,10 +_,16 @@
          return InteractionResult.SUCCESS;
      }
  
 +    @Deprecated //Forge: Use more sensitive version {@link BlockItem#getPlaceSound(BlockState, IBlockReader, BlockPos, Entity) }
-     protected SoundEvent getPlaceSound(final BlockState blockState) {
-         return blockState.getSoundType().getPlaceSound();
+     protected @Nullable Holder<SoundEvent> getPlaceSound(final BlockSoundSet blockSoundSet) {
+         return blockSoundSet.placeSound().orElse(null);
      }
  
 +    //Forge: Sensitive version of BlockItem#getPlaceSound
-+    protected SoundEvent getPlaceSound(BlockState state, Level world, BlockPos pos, Player entity) {
-+        return state.getSoundType(world, pos, entity).getPlaceSound();
++    protected @Nullable Holder<SoundEvent> getPlaceSound(BlockState state, Level world, BlockPos pos, Player entity, BlockSoundSet blockSoundSet) {
++        return blockSoundSet.placeSound().orElse(null);
 +    }
 +
      public @Nullable BlockPlaceContext updatePlacementContext(final BlockPlaceContext context) {
          return context;
      }
-@@ -191,6 +_,10 @@
+@@ -196,6 +_,10 @@
  
      public void registerBlocks(final Map<Block, Item> map, final Item item) {
          map.put(this.getBlock(), item);

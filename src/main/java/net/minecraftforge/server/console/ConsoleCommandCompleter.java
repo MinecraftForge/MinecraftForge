@@ -6,11 +6,11 @@
 package net.minecraftforge.server.console;
 
 import com.google.common.base.Preconditions;
-import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
-import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.SuggestionBox;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.server.dedicated.DedicatedServer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -55,8 +55,9 @@ final class ConsoleCommandCompleter implements Completer
 
         try
         {
-            ParseResults<CommandSourceStack> results = this.server.getCommands().getDispatcher().parse(stringReader, this.server.createCommandSourceStack());
-            Suggestions tabComplete = this.server.getCommands().getDispatcher().getCompletionSuggestions(results).get();
+            SuggestionContext context = new ConsoleSuggestionContext(this.server);
+            SuggestionBox.Result results = this.server.getCommands().suggestionBox().parse(stringReader, context);
+            Suggestions tabComplete = results.computeSuggestions().get();
             for (Suggestion suggestion : tabComplete.getList())
             {
                 String completion = suggestion.getText();

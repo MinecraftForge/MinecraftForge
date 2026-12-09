@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/entity/TransientEntitySectionManager.java
 +++ b/net/minecraft/world/level/entity/TransientEntitySectionManager.java
-@@ -82,11 +_,13 @@
+@@ -87,11 +_,13 @@
  
      private class Callback implements EntityInLevelCallback {
          private final T entity;
@@ -14,7 +14,7 @@
              this.currentSectionKey = currentSectionKey;
              this.currentSection = currentSection;
          }
-@@ -105,6 +_,7 @@
+@@ -110,6 +_,7 @@
                  TransientEntitySectionManager.this.removeSectionIfEmpty(this.currentSectionKey, this.currentSection);
                  EntitySection<T> newSection = TransientEntitySectionManager.this.sectionStorage.getOrCreateSection(newSectionPos);
                  newSection.add(this.entity);
@@ -22,7 +22,7 @@
                  this.currentSection = newSection;
                  this.currentSectionKey = newSectionPos;
                  TransientEntitySectionManager.this.callbacks.onSectionChange(this.entity);
-@@ -116,6 +_,9 @@
+@@ -121,6 +_,9 @@
                      } else if (!wasTicking && isTicking) {
                          TransientEntitySectionManager.this.callbacks.onTickingStart(this.entity);
                      }

@@ -5,7 +5,6 @@
 
 package net.minecraftforge.event.entity.living;
 
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -68,7 +67,7 @@ public final class ShieldBlockEvent extends MutableEvent implements Cancellable,
      * <p>Note that initially the blocked amount is the entire attack.</p>
      */
     public void setBlockedDamage(float blocked) {
-        this.dmgBlocked = Mth.clamp(blocked, 0, this.originalBlocked);
+        this.dmgBlocked = Math.clamp(blocked, 0f, this.originalBlocked);
     }
 
     /** Sets if the shield will take durability damage or not. */

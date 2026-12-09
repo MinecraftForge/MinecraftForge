@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/multiplayer/MultiPlayerGameMode.java
 +++ b/net/minecraft/client/multiplayer/MultiPlayerGameMode.java
-@@ -120,6 +_,7 @@
+@@ -118,6 +_,7 @@
      }
  
      public boolean destroyBlock(final BlockPos pos) {
@@ -8,7 +8,7 @@
          if (this.minecraft.player.blockActionRestricted(this.minecraft.level, pos, this.localPlayerMode)) {
              return false;
          }
-@@ -139,9 +_,8 @@
+@@ -137,9 +_,8 @@
              return false;
          }
  
@@ -19,7 +19,7 @@
          if (changed) {
              oldBlock.destroy(level, pos, oldState);
          }
-@@ -170,6 +_,7 @@
+@@ -168,6 +_,7 @@
              }
  
              this.startPrediction(this.minecraft.level, sequence -> {
@@ -27,7 +27,7 @@
                  this.destroyBlock(pos);
                  return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, pos, direction, sequence);
              });
-@@ -183,6 +_,7 @@
+@@ -181,6 +_,7 @@
                  this.connection
                      .send(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK, this.destroyBlockPos, direction));
              }
@@ -35,7 +35,7 @@
  
              BlockState state = this.minecraft.level.getBlockState(pos);
              this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, pos, state, 0.0F);
-@@ -193,9 +_,11 @@
+@@ -191,9 +_,11 @@
              this.startPrediction(this.minecraft.level, sequence -> {
                  boolean notAir = !state.isAir();
                  if (notAir && this.destroyProgress == 0.0F) {
@@ -47,7 +47,7 @@
                  if (notAir && state.getDestroyProgress(this.minecraft.player, this.minecraft.player.level(), pos) >= 1.0F) {
                      this.destroyBlock(pos);
                  } else {
-@@ -208,6 +_,7 @@
+@@ -205,6 +_,7 @@
                      this.minecraft.level.destroyBlockProgress(this.minecraft.player.getId(), this.destroyBlockPos, this.getDestroyStage());
                      this.minecraft.level.addBreakingBlockEffects(this.destroyBlockPos, this.destroyDirection, true);
                  }
@@ -55,7 +55,7 @@
  
                  return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, pos, direction, sequence);
              });
-@@ -249,6 +_,7 @@
+@@ -246,6 +_,7 @@
              }
  
              this.startPrediction(this.minecraft.level, sequence -> {
@@ -63,15 +63,15 @@
                  this.destroyBlock(pos);
                  return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, pos, direction, sequence);
              });
-@@ -263,6 +_,7 @@
+@@ -259,6 +_,7 @@
+ 
              this.destroyProgress = this.destroyProgress + state.getDestroyProgress(this.minecraft.player, this.minecraft.player.level(), pos);
-             this.destroyTicks++;
-             this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, pos, state, Mth.clamp(this.destroyProgress, 0.0F, 1.0F));
+             this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, pos, state, Math.clamp(this.destroyProgress, 0.0F, 1.0F));
 +            if (net.minecraftforge.event.ForgeEventFactory.onLeftClickBlockHold(this.minecraft.player, pos, direction).getUseItem().isDenied()) return true;
              if (this.destroyProgress >= 1.0F) {
                  this.isDestroying = false;
                  if (SharedConstants.DEBUG_BLOCK_BREAK) {
-@@ -270,6 +_,7 @@
+@@ -266,6 +_,7 @@
                  }
  
                  this.startPrediction(this.minecraft.level, sequence -> {
@@ -79,7 +79,7 @@
                      this.destroyBlock(pos);
                      return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, pos, direction, sequence);
                  });
-@@ -308,7 +_,7 @@
+@@ -303,7 +_,7 @@
  
      private boolean sameDestroyTarget(final BlockPos pos) {
          ItemStack selected = this.minecraft.player.getMainHandItem();
@@ -88,7 +88,7 @@
      }
  
      private void ensureHasSentCarriedItem() {
-@@ -336,13 +_,24 @@
+@@ -331,13 +_,24 @@
      private InteractionResult performUseItemOn(final LocalPlayer player, final InteractionHand hand, final BlockHitResult blockHit) {
          BlockPos pos = blockHit.getBlockPos();
          ItemStack itemStack = player.getItemInHand(hand);
@@ -115,7 +115,7 @@
              BlockState blockState = this.minecraft.level.getBlockState(pos);
              if (!this.connection.isFeatureEnabled(blockState.getBlock().requiredFeatures())) {
                  return InteractionResult.FAIL;
-@@ -361,8 +_,10 @@
+@@ -356,8 +_,10 @@
              }
          }
  
@@ -128,7 +128,7 @@
              InteractionResult result;
              if (player.hasInfiniteMaterials()) {
                  int count = itemStack.getCount();
-@@ -399,6 +_,12 @@
+@@ -394,6 +_,12 @@
                  return packet;
              }
  
@@ -141,7 +141,7 @@
              InteractionResult resultHolder = itemStack.use(this.minecraft.level, player, hand);
              ItemStack result;
              if (resultHolder instanceof InteractionResult.Success success) {
-@@ -409,6 +_,9 @@
+@@ -404,6 +_,9 @@
  
              if (result != itemStack) {
                  player.setItemInHand(hand, result);
@@ -151,7 +151,7 @@
              }
  
              interactionResult.setValue(resultHolder);
-@@ -456,6 +_,10 @@
+@@ -451,6 +_,10 @@
          this.ensureHasSentCarriedItem();
          Vec3 location = hitResult.getLocation().subtract(entity.getX(), entity.getY(), entity.getZ());
          this.connection.send(new ServerboundInteractPacket(entity.getId(), hand, location, player.isShiftKeyDown()));
@@ -159,6 +159,6 @@
 +            var event = new net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific(player, hand, entity, location);
 +            if (net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific.BUS.post(event)) return event.getCancellationResult();
 +        }
-         return this.localPlayerMode == GameType.SPECTATOR ? InteractionResult.PASS : player.interactOn(entity, hand, location);
-     }
- 
+         return this.localPlayerMode != GameType.SPECTATOR && !player.getCooldowns().isOnCooldown(player.getItemInHand(hand))
+             ? player.interactOn(entity, hand, location)
+             : InteractionResult.PASS;

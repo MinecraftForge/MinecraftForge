@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/RedstoneWireBlock.java
 +++ b/net/minecraft/world/level/block/RedstoneWireBlock.java
-@@ -235,7 +_,7 @@
+@@ -232,7 +_,7 @@
          BlockState relativeState = level.getBlockState(relativePos);
          if (canConnectUp) {
              boolean isPlaceableAbove = relativeState.getBlock() instanceof TrapDoorBlock || this.canSurviveOn(level, relativePos, relativeState);
@@ -9,7 +9,7 @@
                  if (relativeState.isFaceSturdy(level, relativePos, direction.getOpposite())) {
                      return RedstoneSide.UP;
                  }
-@@ -244,10 +_,14 @@
+@@ -241,10 +_,14 @@
              }
          }
  

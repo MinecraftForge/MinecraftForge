@@ -3,7 +3,7 @@
 @@ -26,11 +_,17 @@
      private final RandomSource random;
      private final HolderGetter.Provider lootDataResolver;
-     private final Set<LootContext.VisitedEntry<?>> visitedElements = Sets.newLinkedHashSet();
+     private final Set<LootContext.VisitedEntry<?>> visitedElements = new LinkedHashSet<>();
 +    private Identifier queriedLootTableId;
  
      private LootContext(final LootParams params, final RandomSource random, final HolderGetter.Provider lootDataResolver) {

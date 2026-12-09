@@ -21,7 +21,9 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
+import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.entity.ClientMannequin;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -107,7 +109,8 @@ public final class ForgeEventFactoryClient {
     }
 
     public static boolean onMouseScroll(MouseHandler mouseHelper, double deltaX, double deltaY) {
-        return InputEvent.MouseScrollingEvent.BUS.post(new InputEvent.MouseScrollingEvent(deltaX, deltaY, mouseHelper.isLeftPressed(), mouseHelper.isMiddlePressed(), mouseHelper.isRightPressed(), mouseHelper.xpos(), mouseHelper.ypos()));
+        Window window = Minecraft.getInstance().getWindow();
+        return InputEvent.MouseScrollingEvent.BUS.post(new InputEvent.MouseScrollingEvent(deltaX, deltaY, false, false, false, mouseHelper.getScaledXPos(window), mouseHelper.getScaledYPos(window)));
     }
 
     public static boolean onScreenMouseDragPre(Screen guiScreen, double mouseX, double mouseY, int mouseButton, double dragX, double dragY) {

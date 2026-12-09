@@ -1,24 +1,21 @@
 --- a/net/minecraft/world/item/DyeColor.java
 +++ b/net/minecraft/world/item/DyeColor.java
-@@ -60,6 +_,8 @@
-     private final int textureDiffuseColor;
-     private final int fireworkColor;
-     private final int textColor;
+@@ -44,10 +_,14 @@
+     public static final Codec<DyeColor> LEGACY_ID_CODEC = Codec.BYTE.xmap(DyeColor::byId, color -> (byte)color.id);
+     private final int id;
+     private final String name;
 +    private final net.minecraft.tags.TagKey<Item> dyesTag;
 +    private final net.minecraft.tags.TagKey<Item> dyedTag;
  
-     DyeColor(
-         final int id,
-@@ -77,6 +_,8 @@
-         this.textColor = ARGB.opaque(textColor);
-         this.textureDiffuseColor = ARGB.opaque(textureDiffuseColor);
-         this.fireworkColor = fireworkColor;
+     DyeColor(final int id, final String name) {
+         this.id = id;
+         this.name = name;
 +        this.dyesTag = net.minecraft.tags.ItemTags.create("c", "dyes/" + name);
 +        this.dyedTag = net.minecraft.tags.ItemTags.create("c", "dyed/" + name);
      }
  
      public int getId() {
-@@ -129,6 +_,27 @@
+@@ -76,6 +_,27 @@
      @Override
      public String getSerializedName() {
          return this.name;

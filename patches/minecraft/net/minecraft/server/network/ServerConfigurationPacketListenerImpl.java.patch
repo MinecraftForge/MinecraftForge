@@ -51,7 +51,7 @@
          this.addOptionalTasks();
          this.returnToWorld();
      }
-@@ -213,7 +_,7 @@
+@@ -214,7 +_,7 @@
                  this.currentTask = task;
  
                  try {

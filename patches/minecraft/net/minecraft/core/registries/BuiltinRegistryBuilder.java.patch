@@ -1,0 +1,17 @@
+--- a/net/minecraft/core/registries/BuiltinRegistryBuilder.java
++++ b/net/minecraft/core/registries/BuiltinRegistryBuilder.java
+@@ -46,10 +_,12 @@
+     }
+ 
+     private <T, R extends WritableRegistry<T>> R internalRegister(
+-        final ResourceKey<? extends Registry<T>> name, final R registry, final BuiltinRegistryBuilder.RegistryBootstrap<T> loader
++        final ResourceKey<? extends Registry<T>> name, R registry, final BuiltinRegistryBuilder.RegistryBootstrap<T> loader
+     ) {
+         Bootstrap.checkBootstrapCalled(() -> "registry " + name.identifier());
+-        this.loaders.add(() -> loader.run(registry));
++        var maybeWrapped = net.minecraftforge.registries.GameData.getWrapper(name, registry);
++        registry = maybeWrapped;
++        this.loaders.add(() -> loader.run(maybeWrapped));
+         this.registry.register((ResourceKey)name, registry, RegistrationInfo.BUILT_IN);
+         return registry;
+     }

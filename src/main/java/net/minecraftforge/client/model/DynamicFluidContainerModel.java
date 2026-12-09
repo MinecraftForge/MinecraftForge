@@ -120,8 +120,10 @@ public class DynamicFluidContainerModel implements UnbakedGeometry {
 
         var buf = new QuadCollection.Builder();
 
-        if (baseMaterial != null)
-            ItemModelGenerator.bakeExtrudedSprite(buf, baker.interner(), state, info(baker, baseMaterial, 0));
+        if (baseMaterial != null) {
+            var baseInfo = info(baker, baseMaterial, 0);
+            ItemModelGenerator.bakeExtrudedSprite(buf, baker.interner(), state, baseInfo, baseInfo, 0);
+        }
 
         // Fluid layer
         if (fluidMaskLocation != null && fluidMaterial != null) {

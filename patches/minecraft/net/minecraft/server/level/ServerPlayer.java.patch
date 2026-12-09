@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
-@@ -209,7 +_,8 @@
+@@ -213,7 +_,8 @@
  import org.jspecify.annotations.Nullable;
  import org.slf4j.Logger;
  
@@ -10,7 +10,7 @@
      private static final Logger LOGGER = LogUtils.getLogger();
      private static final int NEUTRAL_MOB_DEATH_NOTIFICATION_RADII_XZ = 32;
      private static final int NEUTRAL_MOB_DEATH_NOTIFICATION_RADII_Y = 10;
-@@ -891,6 +_,7 @@
+@@ -938,6 +_,7 @@
  
      @Override
      public void die(final DamageSource source) {
@@ -18,7 +18,7 @@
          this.gameEvent(GameEvent.ENTITY_DIE);
          boolean showDeathMessage = this.level().getGameRules().get(GameRules.SHOW_DEATH_MESSAGES);
          if (showDeathMessage) {
-@@ -1111,8 +_,10 @@
+@@ -1158,8 +_,10 @@
              }
  
              return standUpPosition.map(p -> ServerPlayer.RespawnPosAngle.of(p, pos, 0.0F));
@@ -31,7 +31,7 @@
                  .map(p -> ServerPlayer.RespawnPosAngle.of(p, pos, 0.0F));
          } else {
              if (!forced) {
-@@ -1139,6 +_,7 @@
+@@ -1186,6 +_,7 @@
      }
  
      public @Nullable ServerPlayer teleport(final TeleportTransition transition) {
@@ -39,7 +39,7 @@
          if (this.isRemoved()) {
              return null;
          }
-@@ -1168,7 +_,7 @@
+@@ -1215,7 +_,7 @@
          PlayerList playerList = this.server.getPlayerList();
          playerList.sendPlayerPermissionLevel(this);
          oldLevel.removePlayerImmediately(this, Entity.RemovalReason.CHANGED_DIMENSION);
@@ -48,7 +48,7 @@
          ProfilerFiller profiler = Profiler.get();
          profiler.push("moving");
          if (lastDimension == Level.OVERWORLD && newLevel.dimension() == Level.NETHER) {
-@@ -1194,6 +_,7 @@
+@@ -1241,6 +_,7 @@
          this.lastSentHealth = -1.0F;
          this.lastSentFood = -1;
          this.teleportSpectators(transition, oldLevel);
@@ -56,7 +56,7 @@
          return this;
      }
  
-@@ -1235,9 +_,12 @@
+@@ -1282,9 +_,12 @@
      public Either<Player.BedSleepingProblem, Unit> startSleepInBed(
          final AbstractBedBlock bedBlock, final BlockState bedBlockState, final BedRule rule, final BlockPos pos
      ) {
@@ -70,7 +70,7 @@
              boolean canSetSpawn = rule.canSetSpawn(this.level());
              if (!this.bedInRange(pos, direction)) {
                  return Either.left(Player.BedSleepingProblem.TOO_FAR_AWAY);
-@@ -1304,6 +_,7 @@
+@@ -1351,6 +_,7 @@
      }
  
      private boolean bedInRange(final BlockPos pos, final Direction direction) {
@@ -78,7 +78,7 @@
          return this.isReachableBedBlock(pos) || this.isReachableBedBlock(pos.relative(direction.getOpposite()));
      }
  
-@@ -1408,6 +_,7 @@
+@@ -1455,6 +_,7 @@
              this.connection.send(new ClientboundOpenScreenPacket(menu.containerId, menu.getType(), provider.getDisplayName()));
              this.initMenu(menu);
              this.containerMenu = menu;
@@ -86,7 +86,7 @@
              return OptionalInt.of(this.containerCounter);
          }
      }
-@@ -1476,6 +_,7 @@
+@@ -1523,6 +_,7 @@
      public void doCloseContainer() {
          this.containerMenu.removed(this);
          this.inventoryMenu.transferState(this.containerMenu);
@@ -94,7 +94,7 @@
          this.containerMenu = this.inventoryMenu;
      }
  
-@@ -1693,6 +_,15 @@
+@@ -1740,6 +_,15 @@
          this.setShoulderEntityRight(oldPlayer.getShoulderEntityRight());
          this.setLastDeathLocation(oldPlayer.getLastDeathLocation());
          this.waypointIcon().copyFrom(oldPlayer.waypointIcon());
@@ -110,7 +110,7 @@
      }
  
      private void transferInventoryXpAndScore(final Player oldPlayer) {
-@@ -1802,8 +_,9 @@
+@@ -1849,8 +_,9 @@
          return (ServerLevel)super.level();
      }
  
@@ -121,7 +121,7 @@
          if (!this.gameMode.changeGameModeForPlayer(mode)) {
              return false;
          }
-@@ -1977,6 +_,9 @@
+@@ -2035,6 +_,9 @@
      public void setCamera(final @Nullable Entity newCamera) {
          Entity oldCamera = this.getCamera();
          this.camera = newCamera == null ? this : newCamera;
@@ -131,7 +131,7 @@
          if (oldCamera != this.camera) {
              if (this.camera.level() instanceof ServerLevel level) {
                  this.teleportTo(level, this.camera.getX(), this.camera.getY(), this.camera.getZ(), Set.of(), this.getYRot(), this.getXRot(), false);
-@@ -2003,7 +_,11 @@
+@@ -2061,7 +_,11 @@
      }
  
      public @Nullable Component getTabListDisplayName() {
@@ -144,7 +144,7 @@
      }
  
      public int getTabListOrder() {
-@@ -2031,6 +_,7 @@
+@@ -2089,6 +_,7 @@
      }
  
      public void setRespawnPosition(final ServerPlayer.@Nullable RespawnConfig respawnConfig, final boolean showMessage) {
@@ -152,7 +152,7 @@
          if (showMessage && respawnConfig != null && !respawnConfig.isSamePosition(this.respawnConfig)) {
              this.sendSystemMessage(SPAWN_SET_MESSAGE);
          }
-@@ -2119,6 +_,9 @@
+@@ -2177,6 +_,9 @@
  
      public void drop(final boolean all) {
          Inventory inventory = this.getInventory();
@@ -162,7 +162,7 @@
          ItemStack removed = inventory.removeFromSelected(all);
          this.containerMenu
              .findSlot(inventory, inventory.getSelectedSlot())
-@@ -2229,6 +_,75 @@
+@@ -2285,6 +_,75 @@
  
      public @Nullable BlockPos getRaidOmenPosition() {
          return this.raidOmenPosition;

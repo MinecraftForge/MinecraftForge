@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/sounds/SoundEngine.java
 +++ b/net/minecraft/client/sounds/SoundEngine.java
-@@ -83,6 +_,7 @@
+@@ -80,6 +_,7 @@
          this.options = options;
          this.soundBuffers = new SoundBufferLibrary(resourceProvider);
          this.lastSeenDevices = this.deviceTracker.currentDevices();
@@ -8,25 +8,21 @@
      }
  
      public void reload() {
-@@ -100,6 +_,7 @@
- 
+@@ -93,6 +_,7 @@
+         });
          this.destroy();
          this.loadLibrary();
 +        net.minecraftforge.client.event.sound.SoundEngineLoadEvent.BUS.post(new net.minecraftforge.client.event.sound.SoundEngineLoadEvent(this));
      }
  
      private synchronized void loadLibrary() {
-@@ -363,15 +_,18 @@
+@@ -350,11 +_,14 @@
          }
      }
  
 -    public SoundEngine.PlayResult play(final SoundInstance instance) {
-+    public SoundEngine.PlayResult play(final SoundInstance instanceArg) {
-         if (!this.loaded) {
-             return SoundEngine.PlayResult.NOT_STARTED;
-         }
- 
 -        if (!instance.canPlaySound()) {
++    public SoundEngine.PlayResult play(final SoundInstance instanceArg) {
 +        if (!instanceArg.canPlaySound()) {
              return SoundEngine.PlayResult.NOT_STARTED;
          }
@@ -34,10 +30,10 @@
 +        final var instance = net.minecraftforge.client.ForgeHooksClient.playSound(this, instanceArg);
 +        if (instance == null || !instance.canPlaySound())
 +            return SoundEngine.PlayResult.NOT_STARTED;
-         WeighedSoundEvents soundEvent = instance.getOrResolve(this.soundManager);
          Identifier eventLocation = instance.getIdentifier();
-         if (soundEvent == null) {
-@@ -447,15 +_,18 @@
+         if (!instance.resolveAndSelectSound(this.soundManager)) {
+             if (this.alreadyHadWarning.add(eventLocation)) {
+@@ -418,15 +_,18 @@
                      channel.setSelfPosition(position);
                      channel.setRelative(instance.isRelative());
                  });

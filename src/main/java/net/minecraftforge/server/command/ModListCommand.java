@@ -6,6 +6,7 @@
 package net.minecraftforge.server.command;
 
 import com.mojang.brigadier.builder.ArgumentBuilder;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -18,7 +19,7 @@ class ModListCommand {
     static ArgumentBuilder<CommandSourceStack, ?> register()
     {
         return Commands.literal("mods")
-                .requires(Commands.hasPermission(Commands.LEVEL_ALL))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL))
                 .executes(ctx -> {
                             ctx.getSource().sendSuccess(() -> Component.translatable("commands.forge.mods.list",
                                     ModList.applyForEachModFile(modFile ->

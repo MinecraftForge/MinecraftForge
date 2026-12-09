@@ -13,6 +13,6 @@
 +    }
 +
 +    @Override
-     public void extractRenderState(final GuiGraphicsExtractor graphics, final int xm, final int ym, final float a) {
-         super.extractRenderState(graphics, xm, ym, a);
+     public void extractRenderState(final GuiGraphicsExtractor graphics) {
+         super.extractRenderState(graphics);
          graphics.centeredText(this.font, this.title, this.width / 2, 80, -1);

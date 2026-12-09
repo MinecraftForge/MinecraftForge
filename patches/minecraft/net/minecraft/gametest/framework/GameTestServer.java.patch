@@ -9,7 +9,7 @@
          enabledPacks.remove("vanilla");
          enabledPacks.addFirst("vanilla");
          WorldDataConfiguration defaultTestConfig = new WorldDataConfiguration(new DataPackConfig(enabledPacks, List.of()), ENABLED_FEATURES);
-@@ -174,6 +_,7 @@
+@@ -175,6 +_,7 @@
  
      @Override
      protected boolean initServer() {

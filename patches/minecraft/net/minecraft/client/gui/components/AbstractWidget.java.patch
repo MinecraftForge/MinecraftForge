@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/gui/components/AbstractWidget.java
 +++ b/net/minecraft/client/gui/components/AbstractWidget.java
-@@ -225,6 +_,23 @@
+@@ -250,6 +_,23 @@
          this.focused = focused;
      }
  
@@ -22,5 +22,5 @@
 +    }
 +
      @Override
-     public NarratableEntry.NarrationPriority narrationPriority() {
-         if (this.isFocused()) {
+     public NarratableEntry.NarrationPriority narrationPriority(final NarrationTrigger narrationTrigger) {
+         return NarratableEntry.NarrationPriority.of(this.isFocused(), this.isHovered(), narrationTrigger);

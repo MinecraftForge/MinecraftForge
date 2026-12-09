@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/monster/zombie/Zombie.java
 +++ b/net/minecraft/world/entity/monster/zombie/Zombie.java
-@@ -231,6 +_,8 @@
+@@ -262,6 +_,8 @@
  
      @VisibleForTesting
      public boolean convertVillagerToZombieVillager(final ServerLevel level, final Villager villager) {
@@ -9,7 +9,7 @@
          ZombieVillager zombieVillager = villager.convertTo(
              EntityTypes.ZOMBIE_VILLAGER,
              ConversionParams.single(villager, true, true),
-@@ -243,6 +_,7 @@
+@@ -274,6 +_,7 @@
                  zombie.setGossips(villager.getGossips().copy());
                  zombie.setTradeOffers(villager.getOffers().copy());
                  zombie.setVillagerXp(villager.getVillagerXp());
@@ -17,7 +17,7 @@
                  if (!this.isSilent()) {
                      level.levelEvent(null, 1026, this.blockPosition(), 0);
                  }
-@@ -266,15 +_,26 @@
+@@ -297,15 +_,26 @@
              target = (LivingEntity)source.getEntity();
          }
  

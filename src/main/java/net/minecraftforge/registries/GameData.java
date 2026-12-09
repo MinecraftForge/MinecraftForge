@@ -121,7 +121,7 @@ public class GameData {
         makeRegistry(Keys.PAINTING_VARIANTS, "kebab").create();
         makeRegistry(Keys.RECIPE_TYPES).disableSaving().disableSync().create();
         makeRegistry(Keys.RECIPE_SERIALIZERS).disableSaving().create();
-        makeRegistry(Keys.ATTRIBUTES).onValidate(AttributeCallbacks.INSTANCE).disableSaving().disableSync().create();
+        makeRegistry(Keys.ATTRIBUTES).onValidate(AttributeCallbacks.INSTANCE).disableSaving().create();
         makeRegistry(Keys.STAT_TYPES).create();
         makeRegistry(Keys.COMMAND_ARGUMENT_TYPES).disableSaving().create();
         makeRegistry(Registries.DATA_COMPONENT_TYPE).disableSaving().create();
@@ -385,6 +385,17 @@ public class GameData {
         }
     }
 
+    /**
+     * Forge: resolves the block-state ID map while guaranteeing {@link GameData} is initialised first.
+     * Calling a static member of the outer {@code GameData} class forces {@code GameData.<clinit>}
+     * (which runs {@link #init()} and registers the block registry into {@code RegistryManager.ACTIVE})
+     * to complete before we read it. This keeps {@code Block.<clinit>} working even when bootstrap
+     * loads {@code Block} before the registries would otherwise be created (e.g. the game-test server).
+     */
+    public static IdMapper<BlockState> getBlockStateIDMap() {
+        return BlockCallbacks.getBlockStateIDMap();
+    }
+
     public static class BlockCallbacks implements AddCallback<Block>, ClearCallback<Block>, BakeCallback<Block>, CreateCallback<Block> {
         static final BlockCallbacks INSTANCE = new BlockCallbacks();
 
@@ -450,7 +461,6 @@ public class GameData {
 
                 block.getLootTable();
             }
-            DebugLevelSource.initValidStates();
         }
     }
 

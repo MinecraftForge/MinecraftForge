@@ -1,0 +1,10 @@
+--- a/net/minecraft/world/level/block/DispenserBlock.java
++++ b/net/minecraft/world/level/block/DispenserBlock.java
+@@ -76,6 +_,7 @@
+                 level.gameEvent(GameEvent.BLOCK_ACTIVATE, pos, GameEvent.Context.of(blockEntity.getBlockState()));
+             } else {
+                 ItemStack itemStack = blockEntity.getItem(slot);
++            	if (!net.minecraftforge.items.VanillaInventoryCodeHooks.dropperInsertHook(level, pos, blockEntity, slot, itemStack)) return;
+                 List<DispenseBehavior> behaviors = this.getDispenseMethods(level, itemStack);
+                 blockEntity.setItem(slot, DispenseBehavior.dispense(behaviors, source, itemStack));
+             }

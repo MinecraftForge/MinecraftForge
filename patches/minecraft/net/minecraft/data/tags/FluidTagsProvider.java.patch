@@ -10,4 +10,4 @@
 +
      @Override
      protected void addTags(final HolderLookup.Provider registries) {
-         this.tag(FluidTags.WATER).add(FluidIds.WATER, FluidIds.FLOWING_WATER);
+         this.tag(FluidTags.WATER).add(FluidIds.WATER);

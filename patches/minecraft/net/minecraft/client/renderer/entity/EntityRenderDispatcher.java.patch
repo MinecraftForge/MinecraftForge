@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/renderer/entity/EntityRenderDispatcher.java
 +++ b/net/minecraft/client/renderer/entity/EntityRenderDispatcher.java
-@@ -201,6 +_,14 @@
+@@ -207,6 +_,14 @@
          return this.camera.position().distanceToSqr(entity.position());
      }
  
@@ -15,7 +15,7 @@
      @Override
      public void onResourceManagerReload(final ResourceManager resourceManager) {
          EntityRendererProvider.Context context = new EntityRendererProvider.Context(
-@@ -219,5 +_,6 @@
+@@ -225,5 +_,6 @@
          this.renderers = EntityRenderers.createEntityRenderers(context);
          this.playerRenderers = EntityRenderers.createAvatarRenderers(context);
          this.mannequinRenderers = EntityRenderers.createAvatarRenderers(context);

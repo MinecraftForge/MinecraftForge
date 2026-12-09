@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/monster/Shulker.java
 +++ b/net/minecraft/world/entity/monster/Shulker.java
-@@ -405,6 +_,12 @@
+@@ -408,6 +_,12 @@
                      Direction attachmentDirection = this.findAttachableSurface(target);
                      if (attachmentDirection != null
                          && !this.level().getBlockState(target.relative(attachmentDirection)).is(BlockTags.SHULKER_DOES_NOT_TELEPORT_TO)) {
@@ -12,4 +12,4 @@
 +                    if (attachmentDirection != null) {
                          this.unRide();
                          this.setAttachFace(attachmentDirection);
-                         this.playSound(SoundEvents.SHULKER_TELEPORT, 1.0F, 1.0F);
+                         this.playSound(SoundEvents.SHULKER_TELEPORT);

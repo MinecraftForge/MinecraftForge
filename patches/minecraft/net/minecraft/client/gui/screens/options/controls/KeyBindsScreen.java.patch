@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/gui/screens/options/controls/KeyBindsScreen.java
 +++ b/net/minecraft/client/gui/screens/options/controls/KeyBindsScreen.java
-@@ -42,7 +_,7 @@
+@@ -41,7 +_,7 @@
      protected void addFooter() {
          this.resetButton = Button.builder(Component.translatable("controls.resetAll"), button -> {
              for (KeyMapping key : this.options.keyMappings) {
@@ -9,28 +9,10 @@
              }
  
              this.keyBindsList.resetMappingAndUpdateButtons();
-@@ -78,11 +_,12 @@
-     public boolean keyPressed(final KeyEvent event) {
-         if (this.selectedKey != null) {
-             if (event.isEscape()) {
--                this.selectedKey.setKey(InputConstants.UNKNOWN);
-+                this.selectedKey.setKeyModifierAndCode(null, InputConstants.UNKNOWN);
-             } else {
--                this.selectedKey.setKey(InputConstants.getKey(event));
-+                this.selectedKey.setKeyModifierAndCode(null, InputConstants.getKey(event));
-             }
+@@ -76,6 +_,19 @@
+     }
  
-+            if (event.isEscape() || !net.minecraftforge.client.settings.KeyModifier.isKeyCodeModifier(this.selectedKey.getKey()))
-             this.selectedKey = null;
-             this.lastKeySelection = Util.getMillis();
-             this.keyBindsList.resetMappingAndUpdateButtons();
-@@ -105,5 +_,18 @@
-         }
- 
-         this.resetButton.active = canReset;
-+    }
-+
-+    @Override
+     @Override
 +    public boolean keyReleased(KeyEvent event) {
 +        // Forge: We wait for a second key above if the first press is a modifier
 +        // but if they release the modifier then set it explicitly.
@@ -41,5 +23,29 @@
 +            this.keyBindsList.resetMappingAndUpdateButtons();
 +        }
 +        return super.keyReleased(event);
-     }
- }
++    }
++
++    @Override
+     public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+         if (this.selectedKey != null) {
+             this.selectedKey.setKey(InputConstants.Type.MOUSE.getOrCreate(event.button()));
+@@ -91,16 +_,17 @@
+     public boolean keyPressed(final KeyEvent event) {
+         if (this.selectedKey != null) {
+             if (event.isEscape()) {
+-                this.selectedKey.setKey(InputConstants.UNKNOWN);
++                this.selectedKey.setKeyModifierAndCode(null, InputConstants.UNKNOWN);
+             } else {
+                 InputConstants.Key key = InputConstants.getKey(event);
+                 if (key.equals(InputConstants.UNKNOWN)) {
+                     return true;
+                 }
+ 
+-                this.selectedKey.setKey(key);
++                this.selectedKey.setKeyModifierAndCode(null, InputConstants.getKey(event));
+             }
+ 
++            if (event.isEscape() || !net.minecraftforge.client.settings.KeyModifier.isKeyCodeModifier(this.selectedKey.getKey()))
+             this.selectedKey = null;
+             this.lastKeySelection = Util.getMillis();
+             this.keyBindsList.resetMappingAndUpdateButtons();

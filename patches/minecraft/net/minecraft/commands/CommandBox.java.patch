@@ -1,0 +1,14 @@
+--- a/net/minecraft/commands/CommandBox.java
++++ b/net/minecraft/commands/CommandBox.java
+@@ -40,6 +_,11 @@
+             Predicate<? extends PermissionSetSupplier> requirement = node.getRequirement();
+             if (requirement instanceof PermissionProviderCheck<?> check) {
+                 return check.test(context);
++            } else if (requirement == DEFAULT_ARGUMENT_PREDICATE) {
++                // No explicit permission requirement (brigadier no-requirement default): allowed for
++                // everyone, mirroring convertNodePermissionCheck below. 26.4's canNodeRun omitted this
++                // check and rejected such nodes (e.g. commands registered without a permission level).
++                return true;
+             } else {
+                 throw new UnsupportedOperationException("Unsupported predicate: " + requirement + ", use PermissionProviderCheck instead");
+             }

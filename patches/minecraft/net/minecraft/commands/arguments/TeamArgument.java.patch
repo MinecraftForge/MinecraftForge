@@ -1,6 +1,6 @@
 --- a/net/minecraft/commands/arguments/TeamArgument.java
 +++ b/net/minecraft/commands/arguments/TeamArgument.java
-@@ -28,7 +_,7 @@
+@@ -38,7 +_,7 @@
  
      public static PlayerTeam getTeam(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
          String id = context.getArgument(name, String.class);

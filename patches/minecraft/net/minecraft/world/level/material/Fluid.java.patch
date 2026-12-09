@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/material/Fluid.java
 +++ b/net/minecraft/world/level/material/Fluid.java
-@@ -24,7 +_,7 @@
+@@ -26,7 +_,7 @@
  import net.minecraft.world.phys.shapes.VoxelShape;
  import org.jspecify.annotations.Nullable;
  
@@ -8,8 +8,8 @@
 +public abstract class Fluid implements net.minecraftforge.common.extensions.IForgeFluid {
      public static final IdMapper<FluidState> FLUID_STATE_REGISTRY = new IdMapper<>();
      protected final StateDefinition<Fluid, FluidState> stateDefinition;
-     private FluidState defaultFluidState;
-@@ -64,6 +_,8 @@
+     private final ResourceKey<Item> bucketItem;
+@@ -98,6 +_,8 @@
      }
  
      protected void entityInside(final Level level, final BlockPos pos, final Entity entity, final InsideBlockEffectApplier effectApplier) {
@@ -18,7 +18,7 @@
      }
  
      protected @Nullable ParticleOptions getDripParticle() {
-@@ -123,5 +_,12 @@
+@@ -156,6 +_,13 @@
      @Deprecated
      public Holder.Reference<Fluid> builtInRegistryHolder() {
          return this.builtInRegistryHolder;
@@ -30,4 +30,5 @@
 +       if (forgeFluidType == null) forgeFluidType = net.minecraftforge.common.ForgeHooks.getVanillaFluidType(this);
 +       return forgeFluidType;
      }
- }
+ 
+     public float getDrag() {

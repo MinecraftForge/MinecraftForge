@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/gui/screens/ChatScreen.java
 +++ b/net/minecraft/client/gui/screens/ChatScreen.java
-@@ -141,6 +_,7 @@
+@@ -146,6 +_,7 @@
              this.handleChatInput(this.input.getValue(), true);
              if (this.closeOnSubmit) {
                  this.exitReason = ChatScreen.ExitReason.DONE;

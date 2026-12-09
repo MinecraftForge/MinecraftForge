@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/material/LavaFluid.java
 +++ b/net/minecraft/world/level/material/LavaFluid.java
-@@ -94,7 +_,7 @@
+@@ -78,7 +_,7 @@
                      BlockState blockState = level.getBlockState(testPos);
                      if (blockState.isAir()) {
                          if (this.hasFlammableNeighbours(level, testPos)) {
@@ -9,7 +9,7 @@
                              return;
                          }
                      } else if (blockState.is(BlockTags.BLOCKS_LAVA_FIRE_SPREAD)) {
-@@ -108,8 +_,8 @@
+@@ -92,8 +_,8 @@
                          return;
                      }
  
@@ -20,7 +20,7 @@
                      }
                  }
              }
-@@ -125,7 +_,7 @@
+@@ -114,7 +_,7 @@
  
      private boolean hasFlammableNeighbours(final LevelReader level, final BlockPos pos) {
          for (Direction direction : Direction.values()) {
@@ -29,7 +29,7 @@
                  return true;
              }
          }
-@@ -133,10 +_,17 @@
+@@ -122,10 +_,17 @@
          return false;
      }
  
@@ -45,11 +45,11 @@
 +     }
 +
      @Override
-     public @Nullable ParticleOptions getDripParticle() {
-         return ParticleTypes.DRIPPING_LAVA;
-@@ -207,7 +_,7 @@
+     protected void beforeDestroyingBlock(final LevelAccessor level, final BlockPos pos, final BlockState state) {
+         this.fizz(level, pos);
+@@ -186,7 +_,7 @@
              FluidState fluidState = level.getFluidState(pos);
-             if (this.is(FluidTags.LAVA) && fluidState.is(FluidTags.WATER)) {
+             if (fluidState.is(FluidTags.WATER)) {
                  if (state.getBlock() instanceof LiquidBlock) {
 -                    level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
 +                    level.setBlockAndUpdate(pos, net.minecraftforge.event.ForgeEventFactory.fireFluidPlaceBlockEvent(level, pos, pos, Blocks.STONE.defaultBlockState()));

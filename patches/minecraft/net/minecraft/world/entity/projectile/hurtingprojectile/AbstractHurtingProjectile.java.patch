@@ -1,11 +1,11 @@
 --- a/net/minecraft/world/entity/projectile/hurtingprojectile/AbstractHurtingProjectile.java
 +++ b/net/minecraft/world/entity/projectile/hurtingprojectile/AbstractHurtingProjectile.java
-@@ -91,7 +_,7 @@
-                 this.igniteForSeconds(1.0F);
-             }
+@@ -101,7 +_,7 @@
+             this.igniteForSeconds(1.0F);
+         }
  
--            if (hitResult.getType() != HitResult.Type.MISS && this.isAlive()) {
-+            if (hitResult.getType() != HitResult.Type.MISS && this.isAlive() && !net.minecraftforge.event.ForgeEventFactory.onProjectileImpact(this, hitResult)) {
-                 this.hitTargetOrDeflectSelf(hitResult);
-             }
+-        if (hitResult.getType() != HitResult.Type.MISS && this.isAlive()) {
++        if (hitResult.getType() != HitResult.Type.MISS && this.isAlive() && !net.minecraftforge.event.ForgeEventFactory.onProjectileImpact(this, hitResult)) {
+             this.hitTargetOrDeflectSelf(hitResult);
+         }
  

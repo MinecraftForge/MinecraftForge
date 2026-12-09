@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/inventory/BrewingStandMenu.java
 +++ b/net/minecraft/world/inventory/BrewingStandMenu.java
-@@ -186,6 +_,7 @@
+@@ -197,6 +_,7 @@
          public void onTake(final Player player, final ItemStack carried) {
              PotionContents potionContents = carried.get(DataComponents.POTION_CONTENTS);
              if (potionContents != null && player instanceof ServerPlayer serverPlayer) {

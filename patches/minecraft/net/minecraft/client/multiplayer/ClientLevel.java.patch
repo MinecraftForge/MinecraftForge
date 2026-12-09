@@ -1,14 +1,14 @@
 --- a/net/minecraft/client/multiplayer/ClientLevel.java
 +++ b/net/minecraft/client/multiplayer/ClientLevel.java
-@@ -168,6 +_,7 @@
+@@ -169,6 +_,7 @@
          cache.put(BiomeColors.FOLIAGE_COLOR_RESOLVER, new BlockTintCache(pos -> this.calculateBlockTint(pos, BiomeColors.FOLIAGE_COLOR_RESOLVER)));
          cache.put(BiomeColors.DRY_FOLIAGE_COLOR_RESOLVER, new BlockTintCache(pos -> this.calculateBlockTint(pos, BiomeColors.DRY_FOLIAGE_COLOR_RESOLVER)));
          cache.put(BiomeColors.WATER_COLOR_RESOLVER, new BlockTintCache(pos -> this.calculateBlockTint(pos, BiomeColors.WATER_COLOR_RESOLVER)));
 +        net.minecraftforge.client.ColorResolverManager.registerBlockTintCaches(ClientLevel.this, cache);
      });
      private final ClientChunkCache chunkSource;
-     private final Deque<Runnable> lightUpdateQueue = Queues.newArrayDeque();
-@@ -181,6 +_,8 @@
+     private final Deque<Runnable> lightUpdateQueue = new ArrayDeque<>();
+@@ -182,6 +_,8 @@
      private final Long2ObjectMap<SortedSet<BlockDestructionProgress>> destructionProgress = new Long2ObjectOpenHashMap<>();
      private final int seaLevel;
      private static final Set<Item> MARKER_PARTICLE_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
@@ -17,7 +17,7 @@
  
      public void handleBlockChangedAck(final int sequence) {
          if (SharedConstants.DEBUG_BLOCK_BREAK) {
-@@ -263,6 +_,8 @@
+@@ -262,6 +_,8 @@
          this.serverSimulationDistance = serverSimulationDistance;
          this.environmentAttributes = this.addEnvironmentAttributeLayers(EnvironmentAttributeSystem.builder()).build();
          this.updateSkyBrightness();
@@ -26,7 +26,7 @@
      }
  
      private EnvironmentAttributeSystem.Builder addEnvironmentAttributeLayers(final EnvironmentAttributeSystem.Builder environmentAttributes) {
-@@ -473,6 +_,7 @@
+@@ -472,6 +_,7 @@
      public void tickNonPassenger(final Entity entity) {
          Profiler.get().push(entity.typeHolder()::getRegisteredName);
          entity.commonTick();
@@ -34,7 +34,7 @@
          entity.tick();
          Profiler.get().pop();
  
-@@ -528,8 +_,10 @@
+@@ -527,8 +_,10 @@
      }
  
      public void addEntity(final Entity entity) {
@@ -45,7 +45,7 @@
      }
  
      public void removeEntity(final int id, final Entity.RemovalReason reason) {
-@@ -693,8 +_,10 @@
+@@ -691,8 +_,10 @@
          final float pitch,
          final long seed
      ) {
@@ -57,7 +57,7 @@
          }
      }
  
-@@ -708,8 +_,10 @@
+@@ -706,8 +_,10 @@
          final float pitch,
          final long seed
      ) {
@@ -69,7 +69,7 @@
          }
      }
  
-@@ -1095,7 +_,7 @@
+@@ -1092,7 +_,7 @@
  
      @Override
      public void addDestroyBlockEffect(final BlockPos pos, final BlockState blockState) {
@@ -78,7 +78,7 @@
              VoxelShape shape = blockState.getShape(this, pos);
              double density = 0.25;
              shape.forAllBoxes(
-@@ -1122,6 +_,7 @@
+@@ -1119,6 +_,7 @@
                                          new TerrainParticle(
                                              this, pos.getX() + x, pos.getY() + y, pos.getZ() + z, relX - 0.5, relY - 0.5, relZ - 0.5, blockState, pos
                                          )
@@ -86,7 +86,7 @@
                                      );
                              }
                          }
-@@ -1138,6 +_,7 @@
+@@ -1135,6 +_,7 @@
                  this.playBreakingSound(pos, blockState);
              }
  
@@ -94,7 +94,7 @@
              if (blockState.getRenderShape() != RenderShape.INVISIBLE && blockState.shouldSpawnTerrainParticles()) {
                  this.addBreakingParticles(pos, direction, blockState);
              }
-@@ -1177,11 +_,11 @@
+@@ -1174,11 +_,11 @@
              xp = x + shape.maxX + 0.1F;
          }
  
@@ -103,11 +103,11 @@
      }
  
      private void playBreakingSound(final BlockPos pos, final BlockState blockState) {
--        SoundType soundType = blockState.getSoundType();
-+        SoundType soundType = blockState.getSoundType(this, pos, this.minecraft.player);
-         this.minecraft
-             .getSoundManager()
-             .play(
+-        BlockSoundSet blockSoundSet = blockState.getSounds(this);
++        BlockSoundSet blockSoundSet = blockState.getSounds(this, pos, this.minecraft.player);
+         blockSoundSet.hitSound()
+             .ifPresent(
+                 hitSound -> this.minecraft
 @@ -1248,6 +_,16 @@
          this.explosionTracker.track(center, radius, blockCount, blockParticles);
      }
@@ -133,7 +133,7 @@
              this.difficulty = difficulty;
          }
  
-@@ -1345,6 +_,12 @@
+@@ -1341,6 +_,12 @@
                      break;
                  default:
              }
@@ -146,7 +146,7 @@
          }
  
          public void onTrackingEnd(final Entity entity) {
-@@ -1357,6 +_,15 @@
+@@ -1353,6 +_,15 @@
                      ClientLevel.this.dragonParts.removeAll(Arrays.asList(dragon.getSubEntities()));
                      break;
                  default:

@@ -12,6 +12,13 @@ import net.minecraft.tags.TagKey;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * A condition context that reads tag contents from a set of {@link Registry.PendingTags}.
+ * <p>
+ * {@code PendingTags} is the safe source for staged/updated tag contents during a registry
+ * reload: unlike the live registry lookups, whose tag sets are unbound (and throw) until the
+ * reload finishes, {@code PendingTags.getPending(key)} returns the pending contents directly.
+ */
 public class ConditionContext implements ICondition.IContext {
     private final List<Registry.PendingTags<?>> pendingTags;
 

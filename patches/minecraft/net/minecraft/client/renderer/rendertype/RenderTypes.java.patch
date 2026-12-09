@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/renderer/rendertype/RenderTypes.java
 +++ b/net/minecraft/client/renderer/rendertype/RenderTypes.java
-@@ -674,7 +_,7 @@
+@@ -744,7 +_,7 @@
      }
  
      public static RenderType eyes(final Identifier texture) {
@@ -9,7 +9,7 @@
      }
  
      public static RenderType breezeEyes(final Identifier texture) {
-@@ -737,23 +_,23 @@
+@@ -805,23 +_,23 @@
      }
  
      public static RenderType textGrayscale(final Identifier texture) {

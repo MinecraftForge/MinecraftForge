@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/gui/screens/worldselection/WorldSelectionList.java
 +++ b/net/minecraft/client/gui/screens/worldselection/WorldSelectionList.java
-@@ -83,6 +_,7 @@
+@@ -82,6 +_,7 @@
      private static final Identifier JOIN_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("world_list/join_highlighted");
      private static final Identifier JOIN_SPRITE = Identifier.withDefaultNamespace("world_list/join");
      private static final Logger LOGGER = LogUtils.getLogger();
@@ -8,7 +8,7 @@
      private static final Component FROM_NEWER_TOOLTIP_1 = Component.translatable("selectWorld.tooltip.fromNewerVersion1").withStyle(ChatFormatting.RED);
      private static final Component FROM_NEWER_TOOLTIP_2 = Component.translatable("selectWorld.tooltip.fromNewerVersion2").withStyle(ChatFormatting.RED);
      private static final Component SNAPSHOT_TOOLTIP_1 = Component.translatable("selectWorld.tooltip.snapshot1").withStyle(ChatFormatting.GOLD);
-@@ -483,6 +_,19 @@
+@@ -478,6 +_,19 @@
              }
          }
  
@@ -16,7 +16,7 @@
 +        private void renderExperimentalWarning(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, int top, int left) {
 +           if (this.summary.isLifecycleExperimental()) {
 +              int leftStart = left + this.list.getRowWidth();
-+              guiGraphics.blit(RenderPipelines.GUI_TEXTURED, WorldSelectionList.FORGE_EXPERIMENTAL_WARNING_ICON, leftStart - 36, top, 0.0F, 0.0F, 32, 32, 32, 32);
++              guiGraphics.blit(GuiPipeline.TEXTURED, WorldSelectionList.FORGE_EXPERIMENTAL_WARNING_ICON, leftStart - 36, top, 0.0F, 0.0F, 32, 32, 32, 32);
 +              if (this.list.getEntryAtPosition(mouseX, mouseY) == this && mouseX > leftStart - 36 && mouseX < leftStart) {
 +                 var font = Minecraft.getInstance().font;
 +                 List<net.minecraft.util.FormattedCharSequence> tooltip = font.split(Component.translatable("forge.experimentalsettings.tooltip"), 200);
@@ -28,11 +28,11 @@
          @Override
          public Component getNarration() {
              Component entryNarration = Component.translatable(
-@@ -512,6 +_,7 @@
+@@ -507,6 +_,7 @@
              this.infoText.setPosition(textX, this.getContentY() + 9 + 9 + 3);
-             this.infoText.extractRenderState(graphics, mouseX, mouseY, a);
-             graphics.blit(RenderPipelines.GUI_TEXTURED, this.icon.textureLocation(), this.getContentX(), this.getContentY(), 0.0F, 0.0F, 32, 32, 32, 32);
-+            renderExperimentalWarning(graphics, mouseX, mouseY, this.getContentY(), this.getContentX());
+             this.infoText.extractRenderState(graphics);
+             graphics.blit(GuiPipeline.TEXTURED, this.icon.textureLocation(), this.getContentX(), this.getContentY(), 0.0F, 0.0F, 32, 32, 32, 32);
++            renderExperimentalWarning(graphics, graphics.mouseX(), graphics.mouseY(), this.getContentY(), this.getContentX());
              if (this.list.entryType == WorldSelectionList.EntryType.SINGLEPLAYER && hovered) {
                  graphics.fill(this.getContentX(), this.getContentY(), this.getContentX() + 32, this.getContentY() + 32, -1601138544);
-                 int relX = mouseX - this.getContentX();
+                 int relX = graphics.mouseX() - this.getContentX();

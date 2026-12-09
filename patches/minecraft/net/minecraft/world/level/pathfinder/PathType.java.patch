@@ -1,15 +1,15 @@
 --- a/net/minecraft/world/level/pathfinder/PathType.java
 +++ b/net/minecraft/world/level/pathfinder/PathType.java
-@@ -6,7 +_,7 @@
- import net.minecraft.network.codec.StreamCodec;
- import net.minecraft.util.ByIdMap;
+@@ -9,7 +_,7 @@
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.state.BlockState;
  
 -public enum PathType {
 +public enum PathType implements net.minecraftforge.common.IExtensibleEnum {
      BLOCKED(0, -1.0F),
-     OPEN(1, 0.0F),
+     OPEN(1, 0.0F, BlockTags.PATHFINDING_OPEN),
      WALKABLE(2, 0.0F),
-@@ -47,5 +_,9 @@
+@@ -59,6 +_,10 @@
  
      public float getMalus() {
          return this.malus;
@@ -18,4 +18,5 @@
 +    public static PathType create(String name, int networkId, float malus) {
 +       throw new IllegalArgumentException("Enum not extended");
      }
- }
+ 
+     public boolean isForState(final BlockState blockState) {

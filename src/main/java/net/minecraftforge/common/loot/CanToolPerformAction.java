@@ -13,6 +13,7 @@ import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraftforge.common.ToolAction;
@@ -23,7 +24,7 @@ import java.util.Set;
 /**
  * This LootItemCondition "forge:can_tool_perform_action" can be used to check if a tool can perform a given ToolAction.
  */
-public record CanToolPerformAction(ToolAction action) implements LootItemCondition {
+public record CanToolPerformAction(ToolAction action) implements LootItemCondition.ContextUser {
     public static final MapCodec<CanToolPerformAction> CODEC = RecordCodecBuilder.mapCodec(b -> b.group(
         ToolAction.CODEC.fieldOf("action").forGetter(CanToolPerformAction::action)
     ).apply(b, CanToolPerformAction::new));
@@ -34,8 +35,12 @@ public record CanToolPerformAction(ToolAction action) implements LootItemConditi
     }
 
     @Override
-    public @NotNull Set<ContextKey<?>> getReferencedContextParams() {
+    public @NotNull Set<ContextKey<?>> requiredContextParams() {
         return ImmutableSet.of(LootContextParams.TOOL);
+    }
+
+    @Override
+    public void validate(final ValidationContext context) {
     }
 
     @Override

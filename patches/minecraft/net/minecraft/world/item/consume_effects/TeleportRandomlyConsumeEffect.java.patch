@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/item/consume_effects/TeleportRandomlyConsumeEffect.java
 +++ b/net/minecraft/world/item/consume_effects/TeleportRandomlyConsumeEffect.java
-@@ -63,7 +_,9 @@
+@@ -62,7 +_,9 @@
              }
  
              Vec3 oldPos = user.position();
@@ -9,5 +9,5 @@
 +            if (event == null) return false;
 +            if (user.randomTeleport(event.getTargetX(), event.getTargetY(), event.getTargetZ(), true, BlockTags.CONSUMABLE_DOES_NOT_TELEPORT_TO)) {
                  level.gameEvent(GameEvent.TELEPORT, oldPos, GameEvent.Context.of(user));
-                 SoundSource soundSource;
-                 SoundEvent soundEvent;
+                 if (!user.isSilent()) {
+                     SoundSource soundSource;

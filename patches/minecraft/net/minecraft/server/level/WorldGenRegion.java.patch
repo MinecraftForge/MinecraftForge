@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/level/WorldGenRegion.java
 +++ b/net/minecraft/server/level/WorldGenRegion.java
-@@ -368,6 +_,7 @@
+@@ -357,6 +_,7 @@
  
      @Override
      public boolean addFreshEntity(final Entity entity) {

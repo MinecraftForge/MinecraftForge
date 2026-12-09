@@ -1,6 +1,6 @@
 --- a/net/minecraft/tags/BlockTags.java
 +++ b/net/minecraft/tags/BlockTags.java
-@@ -296,4 +_,12 @@
+@@ -315,4 +_,12 @@
      private static TagKey<Block> create(final String name) {
          return TagKey.create(Registries.BLOCK, Identifier.withDefaultNamespace(name));
      }

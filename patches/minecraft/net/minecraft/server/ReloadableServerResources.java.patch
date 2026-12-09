@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/ReloadableServerResources.java
 +++ b/net/minecraft/server/ReloadableServerResources.java
-@@ -29,6 +_,7 @@
+@@ -30,6 +_,7 @@
      private final ServerFunctionLibrary functionLibrary;
      private final List<Registry.PendingTags<?>> postponedTags;
      private final List<DataComponentInitializers.PendingComponents<?>> newComponents;
@@ -8,21 +8,21 @@
  
      private ReloadableServerResources(
          final ReloadableServerRegistries.LoadResult loadingContext,
-@@ -41,9 +_,11 @@
-         this.fullRegistryHolder = new ReloadableServerRegistries.Holder(loadingContext.layers().compositeAccess());
+@@ -43,9 +_,11 @@
          this.postponedTags = postponedTags;
          this.newComponents = newComponents;
--        this.recipes = new RecipeManager(loadingContext.lookupWithUpdatedTags());
-         this.commands = new Commands(commandSelection, CommandBuildContext.simple(loadingContext.lookupWithUpdatedTags(), enabledFeatures));
--        this.advancements = new ServerAdvancementManager(loadingContext.lookupWithUpdatedTags());
+         HolderLookup.Provider fullRegistries = loadingContext.lookupWithUpdatedTags();
+-        this.recipes = new RecipeManager(fullRegistries);
+         this.commands = Commands.createVanilla(commandSelection, CommandBuildContext.simple(enabledFeatures));
+-        this.advancements = new ServerAdvancementManager(fullRegistries);
 +        // Forge: Create context object and pass it to the recipe manager.
 +        this.context = new net.minecraftforge.common.crafting.conditions.ConditionContext(this.postponedTags);
 +        this.recipes = new RecipeManager(loadingContext.lookupWithUpdatedTags());
 +        this.advancements = new ServerAdvancementManager(loadingContext.lookupWithUpdatedTags(), this.context);
-         this.functionLibrary = new ServerFunctionLibrary(functionCompilationPermissions, this.commands.getDispatcher());
+         this.functionLibrary = new ServerFunctionLibrary(functionCompilationPermissions, fullRegistries, enabledFeatures, this.commands.parseBox());
      }
  
-@@ -98,7 +_,7 @@
+@@ -100,7 +_,7 @@
                              );
                              return SimpleReloadInstance.create(
                                      resourceManager,
@@ -31,7 +31,7 @@
                                      backgroundExecutor,
                                      mainThreadExecutor,
                                      DATA_RELOAD_INITIAL_TASK,
-@@ -114,5 +_,14 @@
+@@ -116,5 +_,14 @@
      public void updateComponentsAndStaticRegistryTags() {
          this.postponedTags.forEach(Registry.PendingTags::apply);
          this.newComponents.forEach(DataComponentInitializers.PendingComponents::apply);

@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/gui/screens/TitleScreen.java
 +++ b/net/minecraft/client/gui/screens/TitleScreen.java
-@@ -57,6 +_,7 @@
+@@ -61,6 +_,7 @@
      private boolean fading;
      private long fadeInStart;
      private final LogoRenderer logoRenderer;
@@ -8,7 +8,7 @@
  
      public TitleScreen() {
          this(false);
-@@ -114,11 +_,15 @@
+@@ -118,11 +_,15 @@
          int copyrightX = this.width - copyrightWidth - 2;
          int spacing = 24;
          int topPos = this.height / 4 + 48;
@@ -24,7 +24,7 @@
  
          int numberOfButtons = 3;
          int currentButton = 0;
-@@ -199,7 +_,7 @@
+@@ -214,7 +_,7 @@
          }).bounds(this.width / 2 - 100, var7 = topPos + spacing, 200, 20).tooltip(tooltip).build()).active = multiplayerAllowed;
          this.addRenderableWidget(
                  Button.builder(Component.translatable("menu.online"), var1 -> this.minecraft.gui.setScreen(new RealmsMainScreen(this)))
@@ -33,7 +33,7 @@
                      .tooltip(tooltip)
                      .build()
              )
-@@ -323,9 +_,18 @@
+@@ -338,9 +_,18 @@
              versionString = versionString + I18n.get("menu.modded");
          }
  
@@ -48,8 +48,8 @@
 +        );
 +
          if (this.realmsNotificationsEnabled() && widgetFade >= 1.0F) {
-             this.realmsNotificationsScreen.extractRenderState(graphics, mouseX, mouseY, a);
-+            if (widgetFade >= 1.0f) this.modUpdateNotification.extractRenderState(graphics, mouseX, mouseY, a);
+             this.realmsNotificationsScreen.extractRenderState(graphics);
++            if (widgetFade >= 1.0f) this.modUpdateNotification.extractRenderState(graphics);
          }
      }
  

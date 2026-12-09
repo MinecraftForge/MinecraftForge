@@ -38,7 +38,7 @@ public class ShearsLootTests extends BaseTestMod {
 
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MODID);
     private static final RegistryObject<Item> MODDED_SHEARS = ITEMS.register("modded_shears", () -> new ShearsItem(new Item.Properties()
-            .component(DataComponents.TOOL, ShearsItem.createToolProperties())
+            .delayedComponent(DataComponents.TOOL, ShearsItem::createToolProperties)
             .setId(ITEMS.key("modded_shears"))
     ));
 

@@ -1,6 +1,6 @@
 --- a/net/minecraft/tags/FluidTags.java
 +++ b/net/minecraft/tags/FluidTags.java
-@@ -22,4 +_,12 @@
+@@ -25,4 +_,12 @@
      private static TagKey<Fluid> create(final String name) {
          return TagKey.create(Registries.FLUID, Identifier.withDefaultNamespace(name));
      }

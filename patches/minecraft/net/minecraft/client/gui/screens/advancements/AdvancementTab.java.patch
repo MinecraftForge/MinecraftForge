@@ -31,7 +31,7 @@
      public AdvancementTabType getType() {
          return this.type;
      }
-@@ -179,8 +_,8 @@
+@@ -185,8 +_,8 @@
          Identifier background = rootDisplay.background().get().texturePath();
  
          for (AdvancementTabType type : AdvancementTabType.values()) {

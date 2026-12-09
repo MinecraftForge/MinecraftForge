@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/chunk/ChunkGenerator.java
 +++ b/net/minecraft/world/level/chunk/ChunkGenerator.java
-@@ -91,7 +_,7 @@
+@@ -92,7 +_,7 @@
          .byNameCodec()
          .dispatchStable(ChunkGenerator::codec, Function.identity());
      protected final BiomeSource biomeSource;
@@ -9,7 +9,7 @@
      private final Function<Holder<Biome>, BiomeGenerationSettings> generationSettingsGetter;
  
      public ChunkGenerator(final BiomeSource biomeSource) {
-@@ -101,9 +_,14 @@
+@@ -102,9 +_,14 @@
      public ChunkGenerator(final BiomeSource biomeSource, final Function<Holder<Biome>, BiomeGenerationSettings> generationSettingsGetter) {
          this.biomeSource = biomeSource;
          this.generationSettingsGetter = generationSettingsGetter;

@@ -9,7 +9,7 @@
                  this.minecraft.gui.hud.getChat().addPlayerMessage(decoratedMessage, null, GuiMessageTag.system());
                  this.narrateChatMessage(boundChatType, message);
                  this.logSystemMessage(decoratedMessage, received);
-@@ -173,12 +_,16 @@
+@@ -174,12 +_,16 @@
                  MessageSignature signature = message.signature();
                  FilterMask filterMask = message.filterMask();
                  if (filterMask.isEmpty()) {
@@ -17,7 +17,7 @@
 +                    Component forgeComponent = net.minecraftforge.client.ForgeHooksClient.onClientPlayerChat(boundChatType, decoratedMessage, message, message.sender());
 +                    if (forgeComponent == null) return false;
 +                    this.minecraft.gui.hud.getChat().addPlayerMessage(forgeComponent, signature, tag);
-                     this.narrateChatMessage(boundChatType, message.decoratedContent());
+                     this.narrateChatMessage(boundChatType, displayedContent);
                  } else {
                      Component filteredContent = filterMask.applyWithFormatting(message.signedContent());
                      if (filteredContent != null) {
@@ -28,7 +28,7 @@
                          this.narrateChatMessage(boundChatType, filteredContent);
                      }
                  }
-@@ -212,12 +_,14 @@
+@@ -213,12 +_,14 @@
          chatLog.push(LoggedChatMessage.system(message, timeStamp));
      }
  

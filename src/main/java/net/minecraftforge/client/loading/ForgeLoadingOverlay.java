@@ -6,16 +6,16 @@
 package net.minecraftforge.client.loading;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.backend.opengl.GlTexture;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.server.packs.resources.ReloadInstance;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraftforge.client.ForgeRenderTypes;
+import net.minecraftforge.client.extensions.IForgeGpuTexture;
 import net.minecraftforge.fml.StartupMessageManager;
 import net.minecraftforge.fml.earlydisplay.DisplayWindow;
 import net.minecraftforge.fml.loading.progress.ProgressMeter;
@@ -48,9 +48,9 @@ public class ForgeLoadingOverlay extends LoadingOverlay {
         this.minecraft = mc;
         this.reload = reloader;
         this.displayWindow = displayWindow;
-        var texture = mc.getTextureManager().getTexture(MOJANG_STUDIOS_LOGO_LOCATION);
-        var glTexture = (GlTexture)texture.getTexture();
-        displayWindow.addMojangTexture(glTexture.glId());
+        var handle = mc.getTextureManager().getTexture(MOJANG_STUDIOS_LOGO_LOCATION);
+        var gpuTexture = ((TextureResources) handle).texture();
+        displayWindow.addMojangTexture(((IForgeGpuTexture) gpuTexture).glId());
         this.progress = StartupMessageManager.prependProgressBar("Minecraft Progress", 100);
         this.earlyBuffer = ForgeRenderTypes.getLoadingOverlay(displayWindow);
     }

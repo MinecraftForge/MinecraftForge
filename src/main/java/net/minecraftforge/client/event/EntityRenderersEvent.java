@@ -14,23 +14,16 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.object.skull.SkullModelBase;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.SkullBlock.Type;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.client.ForgeHooksClient;
 import net.minecraftforge.eventbus.api.bus.EventBus;
 import net.minecraftforge.eventbus.api.event.MutableEvent;
@@ -53,7 +46,6 @@ import java.util.function.Supplier;
  * <p>These events are fired only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
  *
  * @see EntityRenderersEvent.RegisterLayerDefinitions
- * @see EntityRenderersEvent.RegisterRenderers
  * @see EntityRenderersEvent.AddLayers
  * @see EntityRenderersEvent.CreateSkullModels
  */
@@ -81,41 +73,6 @@ public sealed interface EntityRenderersEvent {
          */
         public void registerLayerDefinition(ModelLayerLocation layerLocation, Supplier<LayerDefinition> supplier) {
             ForgeHooksClient.registerLayerDefinition(layerLocation, supplier);
-        }
-    }
-
-    /**
-     * Fired for registering entity and block entity renderers at the appropriate time.
-     * For registering entity renderer layers to existing entity renderers (whether vanilla or registered through this
-     * event), listen for the {@link AddLayers} event instead.
-     *
-     * <p>This event is fired only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
-     */
-    @NullMarked
-    record RegisterRenderers() implements SelfDestructing, RecordEvent, EntityRenderersEvent {
-        public static final EventBus<RegisterRenderers> BUS = EventBus.create(RegisterRenderers.class);
-
-        @ApiStatus.Internal
-        public RegisterRenderers {}
-
-        /**
-         * Registers an entity renderer for the given entity type.
-         *
-         * @param entityType             the entity type to register a renderer for
-         * @param entityRendererProvider the renderer provider
-         */
-        public <T extends Entity> void registerEntityRenderer(EntityType<? extends T> entityType, EntityRendererProvider<T> entityRendererProvider) {
-            EntityRenderers.register(entityType, entityRendererProvider);
-        }
-
-        /**
-         * Registers a block entity renderer for the given block entity type.
-         *
-         * @param blockEntityType             the block entity type to register a renderer for
-         * @param blockEntityRendererProvider the renderer provider
-         */
-        public <T extends BlockEntity, S extends BlockEntityRenderState> void registerBlockEntityRenderer(BlockEntityType<? extends T> blockEntityType, BlockEntityRendererProvider<T, S> blockEntityRendererProvider) {
-            BlockEntityRenderers.register(blockEntityType, blockEntityRendererProvider);
         }
     }
 

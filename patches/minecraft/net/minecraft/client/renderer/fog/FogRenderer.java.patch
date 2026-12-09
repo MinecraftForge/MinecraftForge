@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/renderer/fog/FogRenderer.java
 +++ b/net/minecraft/client/renderer/fog/FogRenderer.java
-@@ -154,6 +_,12 @@
+@@ -153,6 +_,12 @@
              fogBlue = Mth.lerp(brightenFactor, fogBlue, fogBlue * targetScale);
          }
  
@@ -13,10 +13,10 @@
          dest.set(fogRed, fogGreen, fogBlue, 1.0F);
      }
  
-@@ -181,6 +_,7 @@
-         float renderDistanceFogSpan = Mth.clamp(renderDistanceInBlocks / 10.0F, 4.0F, 64.0F);
+@@ -186,6 +_,7 @@
          fog.renderDistanceStart = renderDistanceInBlocks - renderDistanceFogSpan;
          fog.renderDistanceEnd = renderDistanceInBlocks;
+         fog.shouldCreateBossFog = shouldCreateBossFog;
 +        fog.color = net.minecraftforge.client.ForgeHooksClient.setupFog(fogType, camera, deltaTracker, fog, fog.color);
          return fog;
      }

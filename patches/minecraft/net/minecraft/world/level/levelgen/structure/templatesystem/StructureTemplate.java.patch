@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate.java
 +++ b/net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate.java
-@@ -238,6 +_,10 @@
+@@ -254,6 +_,10 @@
          return transform(pos, settings.getMirror(), settings.getRotation(), settings.getRotationPivot());
      }
  
@@ -11,7 +11,7 @@
      public boolean placeInWorld(
          final ServerLevelAccessor level,
          final BlockPos position,
-@@ -265,7 +_,7 @@
+@@ -281,7 +_,7 @@
              int maxX = Integer.MIN_VALUE;
              int maxY = Integer.MIN_VALUE;
              int maxZ = Integer.MIN_VALUE;
@@ -20,7 +20,7 @@
  
              try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(LOGGER)) {
                  for (StructureTemplate.StructureBlockInfo blockInfo : processedBlockInfoList) {
-@@ -384,10 +_,10 @@
+@@ -400,10 +_,10 @@
                          position,
                          settings.getMirror(),
                          settings.getRotation(),
@@ -33,7 +33,7 @@
                      );
                  }
              }
-@@ -429,12 +_,21 @@
+@@ -445,12 +_,21 @@
          });
      }
  
@@ -56,7 +56,7 @@
      ) {
          List<StructureTemplate.StructureBlockInfo> originalBlockInfoList = new ArrayList<>();
          List<StructureTemplate.StructureBlockInfo> processedBlockInfoList = new ArrayList<>();
-@@ -458,7 +_,7 @@
+@@ -474,7 +_,7 @@
                  Iterator<StructureProcessor> iterator = settings.getProcessors().iterator();
  
                  while (processedBlockInfo != null && iterator.hasNext()) {
@@ -65,7 +65,7 @@
                  }
  
                  if (processedBlockInfo != null) {
-@@ -480,17 +_,17 @@
+@@ -496,17 +_,17 @@
          final BlockPos position,
          final Mirror mirror,
          final Rotation rotation,
@@ -89,7 +89,7 @@
                  ListTag posTag = new ListTag();
                  posTag.add(DoubleTag.valueOf(pos.x));
                  posTag.add(DoubleTag.valueOf(pos.y));
-@@ -516,6 +_,30 @@
+@@ -532,6 +_,30 @@
              }
          }
      }

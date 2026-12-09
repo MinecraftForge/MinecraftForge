@@ -1,15 +1,15 @@
 --- a/net/minecraft/world/entity/npc/villager/Villager.java
 +++ b/net/minecraft/world/entity/npc/villager/Villager.java
-@@ -267,7 +_,7 @@
+@@ -265,7 +_,7 @@
+ 
      @Override
      public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
-         ItemStack itemStack = player.getItemInHand(hand);
--        if (itemStack.is(Items.VILLAGER_SPAWN_EGG) || !this.isAlive() || this.isTrading() || this.isSleeping()) {
-+        if (itemStack.is(Items.VILLAGER_SPAWN_EGG) || !this.isAlive() || this.isTrading() || this.isSleeping() || player.isSecondaryUseActive()) {
+-        if (!this.isAlive() || this.isTrading() || this.isSleeping()) {
++        if (!this.isAlive() || this.isTrading() || this.isSleeping() || player.isSecondaryUseActive()) {
              return super.mobInteract(player, hand);
          }
  
-@@ -744,7 +_,7 @@
+@@ -742,7 +_,7 @@
  
      @Override
      public void thunderHit(final ServerLevel level, final LightningBolt lightningBolt) {

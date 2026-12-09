@@ -1,6 +1,6 @@
 --- a/net/minecraft/advancements/Advancement.java
 +++ b/net/minecraft/advancements/Advancement.java
-@@ -31,11 +_,12 @@
+@@ -30,11 +_,12 @@
      Map<String, Criterion<?>> criteria,
      AdvancementRequirements requirements,
      boolean sendsTelemetryEvent,
@@ -15,7 +15,7 @@
              i -> i.group(
                      Identifier.CODEC.optionalFieldOf("parent").forGetter(Advancement::parent),
                      DisplayInfo.CODEC.optionalFieldOf("display").forGetter(Advancement::display),
-@@ -49,7 +_,7 @@
+@@ -48,7 +_,7 @@
                      return new Advancement(parent, display, rewards, criteria, requirements, sendsTelemetryEvent);
                  })
          )
@@ -24,7 +24,7 @@
      public static final StreamCodec<RegistryFriendlyByteBuf, Advancement> STREAM_CODEC = StreamCodec.composite(
          Identifier.STREAM_CODEC.apply(ByteBufCodecs::optional),
          Advancement::parent,
-@@ -70,9 +_,21 @@
+@@ -69,9 +_,21 @@
          final AdvancementRewards rewards,
          final Map<String, Criterion<?>> criteria,
          final AdvancementRequirements requirements,
@@ -47,7 +47,7 @@
      }
  
      private static DataResult<Advancement> validate(final Advancement advancement) {
-@@ -235,7 +_,11 @@
+@@ -234,7 +_,11 @@
          }
  
          public AdvancementHolder save(final BootstrapContext<Advancement> output, final String name) {

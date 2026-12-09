@@ -1,6 +1,6 @@
 --- a/net/minecraft/commands/arguments/ObjectiveArgument.java
 +++ b/net/minecraft/commands/arguments/ObjectiveArgument.java
-@@ -31,7 +_,7 @@
+@@ -41,7 +_,7 @@
  
      public static Objective getObjective(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
          String id = context.getArgument(name, String.class);
@@ -9,12 +9,3 @@
          Objective objective = scoreboard.getObjective(id);
          if (objective == null) {
              throw ERROR_OBJECTIVE_NOT_FOUND.create(id);
-@@ -57,7 +_,7 @@
-     public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
-         S rawSource = context.getSource();
-         if (rawSource instanceof CommandSourceStack source) {
--            return SharedSuggestionProvider.suggest(source.getServer().getScoreboard().getObjectiveNames(), builder);
-+            return SharedSuggestionProvider.suggest(source.getScoreboard().getObjectiveNames(), builder);
-         } else {
-             return rawSource instanceof SharedSuggestionProvider source ? source.customSuggestion(context) : Suggestions.empty();
-         }

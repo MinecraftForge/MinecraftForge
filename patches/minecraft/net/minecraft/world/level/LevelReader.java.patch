@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/LevelReader.java
 +++ b/net/minecraft/world/level/LevelReader.java
-@@ -184,6 +_,11 @@
+@@ -191,6 +_,11 @@
      }
  
      @Deprecated

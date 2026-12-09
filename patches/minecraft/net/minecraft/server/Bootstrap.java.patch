@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/Bootstrap.java
 +++ b/net/minecraft/server/Bootstrap.java
-@@ -59,6 +_,8 @@
+@@ -60,6 +_,8 @@
              BuiltInRegistries.bootStrap();
              CreativeModeTabs.validate();
              LootContextParamSets.validate();
@@ -9,7 +9,7 @@
              wrapStreams();
              bootstrapDuration.set(Duration.between(start, Instant.now()).toMillis());
          }
-@@ -123,7 +_,6 @@
+@@ -124,7 +_,6 @@
              Commands.validate();
          }
  

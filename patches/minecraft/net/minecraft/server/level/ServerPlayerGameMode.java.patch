@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/level/ServerPlayerGameMode.java
 +++ b/net/minecraft/server/level/ServerPlayerGameMode.java
-@@ -163,6 +_,10 @@
+@@ -165,6 +_,10 @@
      public void handleBlockBreakAction(
          final BlockPos pos, final ServerboundPlayerActionPacket.Action action, final Direction direction, final int maxY, final int sequence
      ) {
@@ -11,7 +11,7 @@
          if (!this.player.isWithinBlockInteractionRange(pos, 1.0)) {
              if (this.isDestroyingBlock && action == ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK) {
                  this.abortDestroyBlock(pos, sequence);
-@@ -201,6 +_,7 @@
+@@ -203,6 +_,7 @@
                  float progress = 1.0F;
                  BlockState blockState = this.level.getBlockState(pos);
                  if (!blockState.isAir()) {
@@ -19,7 +19,7 @@
                      EnchantmentHelper.onHitBlock(
                          this.level,
                          this.player.getMainHandItem(),
-@@ -212,6 +_,7 @@
+@@ -214,6 +_,7 @@
                          item -> this.player.onEquippedItemBroken(item, EquipmentSlot.MAINHAND)
                      );
                      blockState.attack(this.level, pos, this.player);
@@ -27,7 +27,7 @@
                      progress = blockState.getDestroyProgress(this.player, this.player.level(), pos);
                  }
  
-@@ -285,7 +_,8 @@
+@@ -287,7 +_,8 @@
  
      public boolean destroyBlock(final BlockPos pos) {
          BlockState state = this.level.getBlockState(pos);
@@ -37,7 +37,7 @@
              return false;
          }
  
-@@ -296,35 +_,53 @@
+@@ -298,35 +_,53 @@
              return false;
          }
  
@@ -102,7 +102,7 @@
      public InteractionResult useItem(final ServerPlayer player, final Level level, final ItemStack itemStack, final InteractionHand hand) {
          if (this.gameModeForPlayer == GameType.SPECTATOR) {
              return InteractionResult.PASS;
-@@ -334,6 +_,8 @@
+@@ -336,6 +_,8 @@
              return InteractionResult.PASS;
          }
  
@@ -111,7 +111,7 @@
          int oldCount = itemStack.getCount();
          int oldDamage = itemStack.getDamageValue();
          InteractionResult result = itemStack.use(level, player, hand);
-@@ -379,6 +_,8 @@
+@@ -381,6 +_,8 @@
              return InteractionResult.FAIL;
          }
  
@@ -120,7 +120,7 @@
          if (this.gameModeForPlayer == GameType.SPECTATOR) {
              MenuProvider menuProvider = state.getMenuProvider(level, pos);
              if (menuProvider != null) {
-@@ -404,10 +_,16 @@
+@@ -406,10 +_,16 @@
                  return InteractionResult.PASS;
              }
          } else {
@@ -138,7 +138,7 @@
                  InteractionResult itemUse = state.useItemOn(player.getItemInHand(hand), level, player, hand, hitResult);
                  if (itemUse.consumesAction()) {
                      CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(player, pos, usedItemStack);
-@@ -423,8 +_,8 @@
+@@ -425,8 +_,8 @@
                  }
              }
  

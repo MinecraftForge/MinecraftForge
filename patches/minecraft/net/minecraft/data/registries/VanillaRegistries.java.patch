@@ -1,6 +1,6 @@
 --- a/net/minecraft/data/registries/VanillaRegistries.java
 +++ b/net/minecraft/data/registries/VanillaRegistries.java
-@@ -184,4 +_,16 @@
+@@ -190,4 +_,16 @@
          validateLootData(newRegistries);
          return newRegistries;
      }

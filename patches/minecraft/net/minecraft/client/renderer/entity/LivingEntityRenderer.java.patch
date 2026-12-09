@@ -21,7 +21,7 @@
          state.isFullyFrozen = entity.isFullyFrozen();
          state.isBaby = entity.isBaby();
 -        state.isInWater = entity.isInWater();
-+        state.isInWater = entity.isInWaterOrSwimmable();
++        state.isInWater = entity.isInSwimmableLiquid();
          state.isAutoSpinAttack = entity.isAutoSpinAttack();
          state.ticksSinceKineticHitFeedback = entity.getTicksSinceLastKineticHitFeedback(partialTicks);
          state.hasRedOverlay = entity.hurtTime > 0 || entity.deathTime > 0;

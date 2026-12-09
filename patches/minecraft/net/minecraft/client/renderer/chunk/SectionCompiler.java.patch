@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/renderer/chunk/SectionCompiler.java
 +++ b/net/minecraft/client/renderer/chunk/SectionCompiler.java
-@@ -56,6 +_,7 @@
+@@ -57,6 +_,7 @@
      public SectionCompiler.Results compile(
          final SectionPos sectionPos, final RenderSectionRegion region, final VertexSorting vertexSorting, final SectionBufferBuilderPack builders
      ) {
@@ -8,7 +8,7 @@
          SectionCompiler.Results results = new SectionCompiler.Results();
          BlockPos minPos = sectionPos.origin();
          BlockPos maxPos = minPos.offset(15, 15, 15);
-@@ -95,6 +_,9 @@
+@@ -100,6 +_,9 @@
                      }
  
                      if (blockState.getRenderShape() == RenderShape.MODEL) {
@@ -18,7 +18,7 @@
                          blockRenderer.tesselateBlock(
                              ModelBlockRenderer.forceOpaque(this.cutoutLeaves, blockState) ? opaqueQuadOutput : quadOutput,
                              SectionPos.sectionRelative(pos.getX()),
-@@ -103,8 +_,9 @@
+@@ -108,8 +_,9 @@
                              region,
                              pos,
                              blockState,

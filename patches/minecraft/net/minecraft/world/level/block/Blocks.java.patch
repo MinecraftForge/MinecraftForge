@@ -1,15 +1,15 @@
 --- a/net/minecraft/world/level/block/Blocks.java
 +++ b/net/minecraft/world/level/block/Blocks.java
-@@ -802,7 +_,7 @@
+@@ -854,7 +_,7 @@
              .pushReaction(PushReaction.POPPED)
      );
      public static final Block POWERED_RAIL = register(
--        BlockItemIds.POWERED_RAIL, PoweredRailBlock::new, BlockBehaviour.Properties.of().noCollision().strength(0.7F).sound(SoundType.METAL)
-+        BlockItemIds.POWERED_RAIL, prop -> new PoweredRailBlock(prop, true), BlockBehaviour.Properties.of().noCollision().strength(0.7F).sound(SoundType.METAL)
+-        BlockItemIds.POWERED_RAIL, PoweredRailBlock::new, BlockBehaviour.Properties.of().noCollision().strength(0.7F).sound(BlockSoundSets.METAL)
++        BlockItemIds.POWERED_RAIL, prop -> new PoweredRailBlock(prop, true), BlockBehaviour.Properties.of().noCollision().strength(0.7F).sound(BlockSoundSets.METAL)
      );
      public static final Block DETECTOR_RAIL = register(
-         BlockItemIds.DETECTOR_RAIL, DetectorRailBlock::new, BlockBehaviour.Properties.of().noCollision().strength(0.7F).sound(SoundType.METAL)
-@@ -5932,16 +_,5 @@
+         BlockItemIds.DETECTOR_RAIL, DetectorRailBlock::new, BlockBehaviour.Properties.of().noCollision().strength(0.7F).sound(BlockSoundSets.METAL)
+@@ -5893,16 +_,5 @@
  
      private static Block register(final ResourceKey<Block> id, final BlockBehaviour.Properties properties) {
          return register(id, Block::new, properties);

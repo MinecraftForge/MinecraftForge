@@ -23,8 +23,8 @@
      protected final void extractNameTags(final T entity, final S state, final float partialTicks, final double nameTagDistance, final double belowNameDistance) {
          if (this.entityRenderDispatcher.camera != null) {
              state.distanceToCameraSq = this.entityRenderDispatcher.distanceToSqr(entity);
--            boolean shouldShowName = state.distanceToCameraSq < Mth.square(nameTagDistance) && this.shouldShowName(entity, state.distanceToCameraSq);
-+            boolean shouldShowName = net.minecraftforge.client.ForgeHooksClient.isNameplateInRenderDistance(entity, state.distanceToCameraSq, nameTagDistance) && this.shouldShowName(entity, state.distanceToCameraSq);
-             if (shouldShowName) {
-                 state.nameTag = this.getNameTag(entity);
-                 state.nameTagAttachment = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getYRot(partialTicks));
+-            if (this.shouldShowName(entity, state.distanceToCameraSq)) {
++            if (net.minecraftforge.client.ForgeHooksClient.isNameplateInRenderDistance(entity, state.distanceToCameraSq, nameTagDistance) && this.shouldShowName(entity, state.distanceToCameraSq)) {
+                 if (state.distanceToCameraSq < Mth.square(nameTagDistance)) {
+                     state.nameTag = this.getNameTag(entity);
+                     this.setNameTagAttachment(entity, state, partialTicks);

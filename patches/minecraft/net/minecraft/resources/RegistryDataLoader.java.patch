@@ -1,15 +1,15 @@
 --- a/net/minecraft/resources/RegistryDataLoader.java
 +++ b/net/minecraft/resources/RegistryDataLoader.java
-@@ -95,7 +_,7 @@
+@@ -100,7 +_,7 @@
  public class RegistryDataLoader {
      private static final Logger LOGGER = LogUtils.getLogger();
      private static final Comparator<ResourceKey<?>> ERROR_KEY_COMPARATOR = Comparator.<ResourceKey<?>, Identifier>comparing(ResourceKey::registry).thenComparing(ResourceKey::identifier);
 -    public static final List<RegistryDataLoader.RegistryData<?>> WORLD_REGISTRIES = List.of(
 +    public static final List<RegistryDataLoader.RegistryData<?>> WORLD_REGISTRIES = net.minecraftforge.registries.DataPackRegistriesHooks.grabWorldRegistries(
          new RegistryDataLoader.RegistryData<>(Registries.DIMENSION_TYPE, DimensionType.DIRECT_CODEC),
-         new RegistryDataLoader.RegistryData<>(Registries.BIOME, Biome.DIRECT_CODEC),
+         new RegistryDataLoader.RegistryData<>(Registries.BIOME, Biome.DIRECT_CODEC, Biome::validateRegistry),
          new RegistryDataLoader.RegistryData<>(Registries.CHAT_TYPE, ChatType.DIRECT_CODEC),
-@@ -151,7 +_,7 @@
+@@ -158,7 +_,7 @@
      public static final List<RegistryDataLoader.RegistryData<?>> DIMENSION_REGISTRIES = List.of(
          new RegistryDataLoader.RegistryData<>(Registries.LEVEL_STEM, LevelStem.CODEC)
      );
@@ -18,7 +18,7 @@
          new RegistryDataLoader.RegistryData<>(Registries.LOOT_TABLE, LootTable.DIRECT_CODEC),
          new RegistryDataLoader.RegistryData<>(Registries.PREDICATE, LootItemCondition.DIRECT_CODEC),
          new RegistryDataLoader.RegistryData<>(Registries.CONTEXT_FLOAT_PROVIDER, ContextFloatProviders.DIRECT_CODEC),
-@@ -161,7 +_,7 @@
+@@ -168,7 +_,7 @@
          new RegistryDataLoader.RegistryData<>(Registries.ADVANCEMENT, Advancement.CODEC),
          new RegistryDataLoader.RegistryData<>(Registries.RECIPE, Recipe.DIRECT_CODEC)
      );
@@ -27,14 +27,14 @@
          new RegistryDataLoader.RegistryData<>(Registries.BIOME, Biome.NETWORK_CODEC),
          new RegistryDataLoader.RegistryData<>(Registries.CHAT_TYPE, ChatType.DIRECT_CODEC),
          new RegistryDataLoader.RegistryData<>(Registries.TRIM_PATTERN, TrimPattern.DIRECT_CODEC),
-@@ -195,6 +_,10 @@
-         new RegistryDataLoader.RegistryData<>(Registries.BLOCK_TRANSFORMER, BlockTransformer.DIRECT_CODEC),
-         new RegistryDataLoader.RegistryData<>(Registries.BLOCK_STATE_PROVIDER, BlockStateProvider.DIRECT_CODEC)
+@@ -204,6 +_,10 @@
+         new RegistryDataLoader.RegistryData<>(Registries.BLOCK_SOUND_SET, BlockSoundSet.DIRECT_CODEC),
+         new RegistryDataLoader.RegistryData<>(Registries.DISPENSE_BEHAVIOR, DispenseBehavior.LIST_CODEC)
      );
 +
 +    public static List<RegistryDataLoader.RegistryData<?>> getWorldAndDimensionRegistries() {
 +        return java.util.stream.Stream.concat(RegistryDataLoader.WORLD_REGISTRIES.stream(), RegistryDataLoader.DIMENSION_REGISTRIES.stream()).toList();
 +    }
  
-     public static CompletableFuture<RegistryAccess.Frozen> load(
-         final ResourceManager resourceManager,
+     public static Stream<ResourceKey<? extends Registry<?>>> allLoadableRegistries() {
+         return Stream.of(WORLD_REGISTRIES, DIMENSION_REGISTRIES, RELOADABLE_REGISTRIES).flatMap(Collection::stream).map(RegistryDataLoader.RegistryData::key);

@@ -1,9 +1,9 @@
 --- a/net/minecraft/client/server/IntegratedServer.java
 +++ b/net/minecraft/client/server/IntegratedServer.java
-@@ -103,12 +_,13 @@
+@@ -102,12 +_,13 @@
+     protected boolean initServer() {
          LOGGER.info("Starting integrated minecraft server version {}", SharedConstants.getCurrentVersion().name());
          this.setUsesAuthentication(true);
-         this.initializeKeyPair();
 +        if (!net.minecraftforge.server.ServerLifecycleHooks.handleServerAboutToStart(this)) return false;
          this.loadLevel();
          GameProfile host = this.getSingleplayerProfile();
@@ -15,11 +15,11 @@
      }
  
      @Override
-@@ -397,6 +_,7 @@
+@@ -403,6 +_,7 @@
  
      @Override
      public void halt(final boolean wait) {
 +        if (isRunning())
          this.executeBlocking(() -> {
-             for (ServerPlayer player : Lists.newArrayList(this.getPlayerList().getPlayers())) {
+             for (ServerPlayer player : List.copyOf(this.getPlayerList().getPlayers())) {
                  if (!player.getUUID().equals(this.uuid)) {
