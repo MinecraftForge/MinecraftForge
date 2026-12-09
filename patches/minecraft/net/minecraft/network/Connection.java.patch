@@ -16,17 +16,19 @@
  
        try {
           this.m_129498_(ConnectionProtocol.HANDSHAKING);
-@@ -111,8 +_,10 @@
-    public void m_129498_(ConnectionProtocol p_129499_) {
-       this.f_129468_.attr(f_129461_).set(p_129499_);
-       this.f_129468_.attr(BundlerInfo.f_263730_).set(p_129499_);
-+      this.f_129468_.eventLoop().execute(()-> {
-       this.f_129468_.config().setAutoRead(true);
-       f_129465_.debug("Enabled auto read");
-+      });
-    }
+@@ -199,7 +_,11 @@
+          }
  
-    public void channelInactive(ChannelHandlerContext p_129527_) {
+          f_129465_.debug("Disabled auto read");
+-         this.f_129468_.config().setAutoRead(false);
++         if (this.f_129468_.eventLoop().inEventLoop()) {
++            this.f_129468_.config().setAutoRead(false);
++         } else {
++            this.f_129468_.eventLoop().execute(() -> this.f_129468_.config().setAutoRead(false));
++         }
+       }
+ 
+       if (this.f_129468_.eventLoop().inEventLoop()) {
 @@ -316,6 +_,8 @@
     }
  
