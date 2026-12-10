@@ -3,7 +3,7 @@
 @@ -31,28 +_,53 @@
      private final CompletableFuture<TagsProvider.TagLookup<T>> parentProvider;
      protected final ResourceKey<? extends Registry<T>> registryKey;
-     protected final Map<Identifier, TagBuilder> builders = Maps.newLinkedHashMap();
+     protected final Map<Identifier, TagBuilder> builders = new LinkedHashMap<>();
 +    protected final String modId;
 +    @org.jetbrains.annotations.Nullable
 +    protected final net.minecraftforge.common.data.ExistingFileHelper existingFileHelper;

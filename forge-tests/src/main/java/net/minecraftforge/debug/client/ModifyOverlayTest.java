@@ -42,8 +42,8 @@ public class ModifyOverlayTest extends BaseTestMod {
 
     private static final IForgeGameTestHelper.BoolFlag detectReplaceFlag = new IForgeGameTestHelper.BoolFlag("det_replace_flag");
     // Wrapper renderer since we just need to change the callee location to test
-    private static final ForgeLayer replacementRenderer = (gg, tracker) -> {
-        Minecraft.getInstance().gui.hud.extractEffects(gg, tracker);
+    private static final ForgeLayer replacementRenderer = (gg, _) -> {
+        Minecraft.getInstance().gui.hud.extractEffects(gg);
         detectReplaceFlag.set(true);
     };
 

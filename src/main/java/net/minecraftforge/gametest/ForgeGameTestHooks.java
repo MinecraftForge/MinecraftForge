@@ -5,13 +5,13 @@
 
 package net.minecraftforge.gametest;
 
-import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestEnvironments;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.DevUtil;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLLoader;
 import org.jetbrains.annotations.ApiStatus;
@@ -35,7 +35,7 @@ public class ForgeGameTestHooks {
     private static MethodHandles.Lookup LOOKUP = MethodHandles.lookup();
 
     public static boolean isGametestEnabled() {
-        return !FMLLoader.isProduction() && (SharedConstants.IS_RUNNING_IN_IDE || isGametestServer() || Boolean.getBoolean("forge.enableGameTest"));
+        return !FMLLoader.isProduction() && (DevUtil.IS_RUNNING_IN_IDE || isGametestServer() || Boolean.getBoolean("forge.enableGameTest"));
     }
 
     public static boolean isGametestServer() {

@@ -9,6 +9,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.resources.Identifier;
 
@@ -23,6 +24,16 @@ public record LootTableIdCondition(Identifier id) implements LootItemCondition {
     @Override
     public MapCodec<LootTableIdCondition> codec() {
         return CODEC;
+    }
+
+    @Override
+    public Boolean constantValue(LootItemCondition.ConstantConditionEvaluationContext context) {
+        // The queried loot table id is only known at evaluation time; not a static constant.
+        return null;
+    }
+
+    @Override
+    public void validate(final ValidationContext context) {
     }
 
     @Override

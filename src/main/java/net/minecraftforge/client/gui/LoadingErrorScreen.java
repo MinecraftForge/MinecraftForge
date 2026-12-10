@@ -80,10 +80,10 @@ public class LoadingErrorScreen extends ErrorScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.entryList.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        this.entryList.extractRenderState(guiGraphics);
         drawMultiLineCenteredString(guiGraphics, font, this.modLoadErrors.isEmpty() ? warningHeader : errorHeader, this.width / 2, 10);
-        this.renderables.forEach(button -> button.extractRenderState(guiGraphics, mouseX, mouseY, partialTick));
+        this.renderables.forEach(button -> button.extractRenderState(guiGraphics));
     }
 
     private void drawMultiLineCenteredString(GuiGraphicsExtractor guiGraphics, Font fr, Component str, int x, int y) {
@@ -137,7 +137,10 @@ public class LoadingErrorScreen extends ErrorScreen {
             }
 
             @Override
-            public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean isMouseOver, float partialTick) {
+            public void extractContent(GuiGraphicsExtractor guiGraphics, boolean isMouseOver) {
+                int mouseX = guiGraphics.mouseX();
+                int mouseY = guiGraphics.mouseY();
+                float partialTick = guiGraphics.partialTicks();
                 int top = this.getContentY();
                 int left = this.getContentX();
                 var mc = Minecraft.getInstance();

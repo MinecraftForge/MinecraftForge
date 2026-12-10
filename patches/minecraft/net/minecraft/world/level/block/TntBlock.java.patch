@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/TntBlock.java
 +++ b/net/minecraft/world/level/block/TntBlock.java
-@@ -43,7 +_,7 @@
+@@ -45,7 +_,7 @@
      @Override
      protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
          if (!oldState.is(state.getBlock())) {
@@ -9,7 +9,7 @@
                  level.removeBlock(pos, false);
              }
          }
-@@ -53,7 +_,7 @@
+@@ -55,7 +_,7 @@
      protected void neighborChanged(
          final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
      ) {
@@ -18,7 +18,7 @@
              level.removeBlock(pos, false);
          }
      }
-@@ -61,7 +_,7 @@
+@@ -63,7 +_,7 @@
      @Override
      public BlockState playerWillDestroy(final Level level, final BlockPos pos, final BlockState state, final Player player) {
          if (!level.isClientSide() && !player.getAbilities().instabuild && state.getValue(UNSTABLE)) {
@@ -27,7 +27,7 @@
          }
  
          return super.playerWillDestroy(level, pos, state, player);
-@@ -76,10 +_,12 @@
+@@ -78,10 +_,12 @@
          }
      }
  
@@ -40,7 +40,7 @@
      public static boolean prime(final Level level, final BlockPos pos, final @Nullable LivingEntity source, final ItemStack itemStack) {
          if (!(level instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(GameRules.TNT_EXPLODES))) {
              return false;
-@@ -110,7 +_,7 @@
+@@ -112,7 +_,7 @@
              return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
          }
  
@@ -49,7 +49,7 @@
              level.setBlock(pos, Blocks.AIR.defaultBlockState(), 11);
              Item item = itemStack.getItem();
              if (itemStack.is(Items.FLINT_AND_STEEL)) {
-@@ -135,11 +_,12 @@
+@@ -139,11 +_,12 @@
              Entity owner = projectile.getOwner();
              if (projectile.isOnFire()
                  && projectile.mayInteract(serverLevel, pos)
@@ -65,7 +65,7 @@
                  )) {
                  level.removeBlock(pos, false);
              }
-@@ -154,5 +_,9 @@
+@@ -158,5 +_,9 @@
      @Override
      protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
          builder.add(UNSTABLE);

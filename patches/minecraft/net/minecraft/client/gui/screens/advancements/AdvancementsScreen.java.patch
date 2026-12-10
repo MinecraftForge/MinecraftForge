@@ -1,7 +1,7 @@
 --- a/net/minecraft/client/gui/screens/advancements/AdvancementsScreen.java
 +++ b/net/minecraft/client/gui/screens/advancements/AdvancementsScreen.java
 @@ -52,6 +_,7 @@
-     private final Map<AdvancementHolder, AdvancementTab> tabs = Maps.newLinkedHashMap();
+     private final Map<AdvancementHolder, AdvancementTab> tabs = new LinkedHashMap<>();
      private @Nullable AdvancementTab selectedTab;
      private boolean isScrolling;
 +    private static int tabPage, maxPages;
@@ -38,11 +38,11 @@
                      break;
                  }
 @@ -212,10 +_,12 @@
-         graphics.blit(RenderPipelines.GUI_TEXTURED, WINDOW_LOCATION, this.leftPos, this.topPos, 0.0F, 0.0F, 252, 140, 256, 256);
+         graphics.blit(GuiPipeline.TEXTURED, WINDOW_LOCATION, this.leftPos, this.topPos, 0.0F, 0.0F, 252, 140, 256, 256);
          if (this.tabs.size() > 1) {
              for (AdvancementTab tab : this.tabs.values()) {
 +                if (tab.getPage() == tabPage)
-                 tab.extractTab(graphics, this.leftPos, this.topPos, mouseX, mouseY, tab == this.selectedTab);
+                 tab.extractTab(graphics, this.leftPos, this.topPos, tab == this.selectedTab);
              }
  
              for (AdvancementTab tab : this.tabs.values()) {
@@ -55,6 +55,6 @@
          if (this.tabs.size() > 1) {
              for (AdvancementTab tab : this.tabs.values()) {
 +                if (tab.getPage() == tabPage)
-                 if (tab.isMouseOver(this.leftPos, this.topPos, mouseX, mouseY)) {
-                     graphics.setTooltipForNextFrame(this.font, tab.getTitle(), mouseX, mouseY);
+                 if (tab.isMouseOver(this.leftPos, this.topPos, graphics.mouseX(), graphics.mouseY())) {
+                     graphics.setTooltipForNextFrame(this.font, tab.getTitle(), graphics.mouseX(), graphics.mouseY());
                  }

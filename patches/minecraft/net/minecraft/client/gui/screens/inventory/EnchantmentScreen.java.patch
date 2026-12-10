@@ -1,33 +1,20 @@
 --- a/net/minecraft/client/gui/screens/inventory/EnchantmentScreen.java
 +++ b/net/minecraft/client/gui/screens/inventory/EnchantmentScreen.java
-@@ -111,7 +_,7 @@
-                 int textWidth = 86 - this.font.width(costText);
-                 FormattedText message = EnchantmentNames.getInstance().getRandomName(this.font, textWidth);
-                 int col = -9937334;
--                if ((goldCount < i + 1 || this.minecraft.player.experienceLevel < cost) && !this.minecraft.player.hasInfiniteMaterials()) {
-+                if (((goldCount < i + 1 || this.minecraft.player.experienceLevel < cost) && !this.minecraft.player.hasInfiniteMaterials())  || this.menu.enchantClue[i] == -1) { // Forge: render buttons as disabled when enchantable but enchantability not met on lower levels{
-                     graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_DISABLED_SPRITE, leftPos, yo + 14 + 19 * i, 108, 19);
-                     graphics.blitSprite(RenderPipelines.GUI_TEXTURED, DISABLED_LEVEL_SPRITES[i], leftPos + 1, yo + 15 + 19 * i, 16, 16);
-                     graphics.textWithWordWrap(this.font, message, leftPosText, yo + 16 + 19 * i, textWidth, ARGB.opaque((col & 16711422) >> 1), false);
-@@ -162,14 +_,18 @@
-                 .registryAccess()
-                 .lookupOrThrow(Registries.ENCHANTMENT)
-                 .get(this.menu.enchantClue[i]);
--            if (!enchant.isEmpty()) {
-+            {
-                 int enchantLevel = this.menu.levelClue[i];
-                 int cost = i + 1;
--                if (this.isHovering(60, 14 + 19 * i, 108, 17, mouseX, mouseY) && minLevel > 0 && enchantLevel >= 0) {
-+                if (this.isHovering(60, 14 + 19 * i, 108, 17, (double)mouseX, (double)mouseY) && enchantLevel >= 0) {
-                     List<Component> texts = Lists.newArrayList();
-                     texts.add(
--                        Component.translatable("container.enchant.clue", Enchantment.getFullname(enchant.get(), enchantLevel)).withStyle(ChatFormatting.WHITE)
-+                        Component.translatable("container.enchant.clue", enchant.isEmpty() ? "" : Enchantment.getFullname(enchant.get(), enchantLevel)).withStyle(ChatFormatting.WHITE)
-                     );
-+                    if (enchant.isEmpty()) {
-+                        texts.add(Component.literal(""));
-+                        texts.add(Component.translatable("forge.container.enchant.limitedEnchantability").withStyle(ChatFormatting.RED));
-+                    } else
-                     if (!infiniteMaterials) {
-                         texts.add(CommonComponents.EMPTY);
-                         if (this.minecraft.player.experienceLevel < minLevel) {
+@@ -155,6 +_,8 @@
+                     this.menu.getGoldCount() >= i + 1 && this.minecraft.player.experienceLevel >= this.menu.costs[i]
+                         || this.minecraft.player.hasInfiniteMaterials()
+                 );
++            if (this.enchantmentOptions[i].active && this.menu.costs[i] == -1)
++                this.enchantmentOptions[i].active = false; // Forge: render buttons as disabled when enchantable but enchantability not met on lower levels{
+         }
+     }
+ 
+@@ -166,6 +_,8 @@
+             .registryAccess()
+             .lookupOrThrow(Registries.ENCHANTMENT)
+             .get(this.menu.enchantClue[index]);
++        if (enchant.isEmpty())
++        	return Component.translatable("forge.container.enchant.limitedEnchantability").withStyle(ChatFormatting.RED);
+         return !enchant.isEmpty() && cost > 0 && enchantLevel >= 0
+             ? Component.translatable("container.enchant.clue", Enchantment.getFullname(enchant.get(), enchantLevel)).withStyle(ChatFormatting.WHITE)
+             : null;

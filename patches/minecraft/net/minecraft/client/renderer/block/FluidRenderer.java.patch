@@ -1,18 +1,18 @@
 --- a/net/minecraft/client/renderer/block/FluidRenderer.java
 +++ b/net/minecraft/client/renderer/block/FluidRenderer.java
-@@ -86,8 +_,10 @@
+@@ -89,8 +_,10 @@
          boolean renderEast = shouldRenderFace(fluidState, blockState, Direction.EAST, fluidStateEast);
          if (renderUp || renderDown || renderEast || renderWest || renderNorth || renderSouth) {
              FluidModel model = this.fluidModels.get(fluidState);
 +            var fluidExt = net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions.of(fluidState);
 +            model = fluidExt.getModel(fluidState, level, pos, model);
-             VertexConsumer builder = output.getBuilder(model.layer());
+             ChunkSectionLayer layer = model.layer();
 -            int tintColor = model.tintSource() != null ? model.tintSource().colorInWorld(blockState, level, pos) : -1;
 +            int tintColor = model.tintSource() != null ? model.tintSource().colorInWorld(blockState, level, pos) : fluidExt.getTintColor();
              CardinalLighting cardinalLighting = level.cardinalLighting();
              Fluid type = fluidState.getType();
              float heightSelf = this.getHeight(level, type, pos, blockState, fluidState);
-@@ -294,7 +_,7 @@
+@@ -301,7 +_,7 @@
                      boolean isOverlay = false;
                      if (model.overlayMaterial() != null) {
                          Block relativeBlock = faceState.getBlock();

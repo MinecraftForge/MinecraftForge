@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/item/BucketItem.java
 +++ b/net/minecraft/world/item/BucketItem.java
-@@ -34,17 +_,31 @@
+@@ -33,17 +_,33 @@
  import org.jspecify.annotations.Nullable;
  
  public class BucketItem extends Item implements DispensibleContainerItem {
@@ -12,7 +12,9 @@
      public BucketItem(final Fluid content, final Item.Properties properties) {
          super(properties);
          this.content = content;
-+        this.fluidSupplier = net.minecraftforge.registries.ForgeRegistries.FLUIDS.getDelegateOrThrow(content);
++        // Forge: resolve the delegate lazily so this ctor is safe during bootstrap,
++        // before vanillaSnapshot() has bound delegates for vanilla fluids (e.g. EmptyFluid).
++        this.fluidSupplier = () -> net.minecraftforge.registries.ForgeRegistries.FLUIDS.getDelegateOrThrow(content).value();
 +    }
 +
 +    /**
@@ -33,7 +35,7 @@
          if (hitResult.getType() == HitResult.Type.MISS) {
              return InteractionResult.PASS;
          }
-@@ -58,8 +_,8 @@
+@@ -57,8 +_,8 @@
          BlockPos directionOffsetPos = pos.relative(direction);
          if (level.mayInteract(player, pos) && player.mayUseItemAt(directionOffsetPos, direction, itemStack)) {
              BlockState clicked = level.getBlockState(pos);
@@ -44,16 +46,16 @@
                  this.checkExtraContent(player, level, itemStack, placePos);
                  if (player instanceof ServerPlayer serverPlayer && this.content != Fluids.EMPTY) {
                      CriteriaTriggers.PLACED_BLOCK.trigger(serverPlayer, placePos, itemStack);
-@@ -75,7 +_,7 @@
+@@ -74,7 +_,7 @@
                          ItemStack taken = bucketPickupBlock.pickupBlock(player, level, pos, blockState);
                          if (!taken.isEmpty()) {
                              player.awardStat(Stats.ITEM_USED.get(this));
--                            bucketPickupBlock.getPickupSound().ifPresent(soundEvent -> player.playSound(soundEvent, 1.0F, 1.0F));
+-                            bucketPickupBlock.getPickupSound().ifPresent(player::playSound);
 +                            bucketPickupBlock.getPickupSound(blockState).ifPresent(soundEvent -> player.playSound(soundEvent, 1.0F, 1.0F));
                              level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
                              ItemStack result = ItemUtils.createFilledResult(itemStack, player, taken);
                              if (!level.isClientSide()) {
-@@ -106,8 +_,13 @@
+@@ -105,8 +_,13 @@
      public void checkExtraContent(final @Nullable LivingEntity user, final Level level, final ItemStack itemStack, final BlockPos pos) {
      }
  
@@ -67,8 +69,8 @@
          if (!(this.content instanceof FlowingFluid flowingFluid)) {
              return false;
          } else {
-@@ -119,6 +_,12 @@
-                 || block instanceof LiquidBlockContainer container && container.canPlaceLiquid(user, level, pos, blockState, this.content);
+@@ -118,6 +_,12 @@
+                 || block instanceof LiquidBlockContainer container && container.canPlaceLiquid(user, level, pos, blockState, this.content.defaultFluidState());
              boolean canPlaceFluidInsideBlock = blockState.isAir() || placeLiquid && (!shiftKeyDown || hitResult == null);
              if (canPlaceFluidInsideBlock) {
 +                var containedFluidStack = java.util.Optional.ofNullable(containerItem).flatMap(net.minecraftforge.fluids.FluidUtil::getFluidContained);
@@ -77,19 +79,19 @@
 +                    return true;
 +                }
 +
-                 if (level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos) && this.content.is(FluidTags.WATER)) {
-                     int x = pos.getX();
-                     int y = pos.getY();
-@@ -132,7 +_,7 @@
+                 if (level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos) && this.content == Fluids.WATER) {
+                     if (level.isInValidBounds(pos)) {
+                         int x = pos.getX();
+@@ -137,7 +_,7 @@
+                     } else {
+                         return false;
                      }
- 
-                     return true;
 -                } else if (block instanceof LiquidBlockContainer container && this.content == Fluids.WATER) {
-+                } else if (block instanceof LiquidBlockContainer container && this.content == Fluids.WATER && container.canPlaceLiquid(user, level, pos, blockState, content)) {
-                     container.placeLiquid(level, pos, blockState, flowingFluid.getSource(false));
++                } else if (block instanceof LiquidBlockContainer container && this.content == Fluids.WATER && container.canPlaceLiquid(user, level, pos, blockState, this.content.defaultFluidState())) {
+                     container.placeLiquid(level, pos, blockState, flowingFluid.getSource());
                      this.playEmptySound(user, level, pos);
                      return true;
-@@ -149,15 +_,40 @@
+@@ -154,15 +_,40 @@
                      return true;
                  }
              } else {
@@ -100,7 +102,7 @@
      }
  
      protected void playEmptySound(final @Nullable LivingEntity user, final LevelAccessor level, final BlockPos pos) {
-         SoundEvent soundEvent = this.content.is(FluidTags.LAVA) ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY;
+         SoundEvent soundEvent = this.content == Fluids.LAVA ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY;
 +        var custom = this.content.getFluidType().getSound(user, level, pos, net.minecraftforge.common.SoundActions.BUCKET_EMPTY);
 +        if (custom != null) {
 +            soundEvent = custom;
@@ -127,7 +129,7 @@
 +    }
 +
 +    protected boolean canBlockContainFluid(Level worldIn, BlockPos posIn, BlockState blockstate) {
-+        return blockstate.getBlock() instanceof LiquidBlockContainer liquid && liquid.canPlaceLiquid(null, worldIn, posIn, blockstate, this.content);
++        return blockstate.getBlock() instanceof LiquidBlockContainer liquid && liquid.canPlaceLiquid(null, worldIn, posIn, blockstate, this.content.defaultFluidState());
      }
  
      public Fluid getContent() {

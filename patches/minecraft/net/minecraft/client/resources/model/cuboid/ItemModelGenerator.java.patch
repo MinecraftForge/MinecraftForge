@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/resources/model/cuboid/ItemModelGenerator.java
 +++ b/net/minecraft/client/resources/model/cuboid/ItemModelGenerator.java
-@@ -52,8 +_,8 @@
+@@ -55,8 +_,8 @@
          QuadCollection singleResult = null;
          QuadCollection.Builder builder = null;
  
@@ -11,33 +11,35 @@
              Material material = textureSlots.getMaterial(textureReference);
              if (material == null) {
                  break;
-@@ -83,17 +_,29 @@
-     public static void bakeExtrudedSprite(
-         final QuadCollection.Builder builder, final ModelBaker.Interner interner, final ModelState modelState, final BakedQuad.MaterialInfo materialInfo
+@@ -90,11 +_,17 @@
+         final BakedQuad.MaterialInfo materialInfo,
+         final int layerIndex
      ) {
-+        bakeExtrudedSprite(builder, interner, modelState, materialInfo, materialInfo);
++        bakeExtrudedSprite(builder, interner, modelState, materialInfo, materialInfo, layerIndex);
 +    }
 +
 +    public static void bakeExtrudedSprite(
-+        final QuadCollection.Builder builder, final ModelBaker.Interner interner, final ModelState modelState, final BakedQuad.MaterialInfo materialInfo, final BakedQuad.MaterialInfo template
++        final QuadCollection.Builder builder, final ModelBaker.Interner interner, final ModelState modelState, final BakedQuad.MaterialInfo materialInfo, final BakedQuad.MaterialInfo template, final int layerIndex
 +    ) {
-         Vector3f from = new Vector3f(0.0F, 0.0F, 7.5F);
-         Vector3f to = new Vector3f(16.0F, 16.0F, 8.5F);
+         Vector3f from = new Vector3f(0.0F, 0.0F, 7.51F);
+         Vector3f to = new Vector3f(16.0F, 16.0F, 8.49F);
          builder.addUnculledFace(FaceBakery.bakeQuad(interner, from, to, SOUTH_FACE_UVS, Quadrant.R0, materialInfo, Direction.SOUTH, modelState, null));
          builder.addUnculledFace(FaceBakery.bakeQuad(interner, from, to, NORTH_FACE_UVS, Quadrant.R0, materialInfo, Direction.NORTH, modelState, null));
--        bakeSideFaces(builder, interner, modelState, materialInfo);
-+        bakeSideFaces(builder, interner, modelState, materialInfo, template);
+-        bakeSideFaces(builder, interner, modelState, materialInfo, layerIndex);
++        bakeSideFaces(builder, interner, modelState, materialInfo, template, layerIndex);
      }
  
-     public static void bakeSideFaces(
-         final QuadCollection.Builder builder, final ModelBaker.Interner interner, final ModelState modelState, final BakedQuad.MaterialInfo materialInfo
+     private static void bakeSideFaces(
+@@ -104,7 +_,13 @@
+         final BakedQuad.MaterialInfo materialInfo,
+         final int layerIndex
      ) {
 -        SpriteContents sprite = materialInfo.sprite().contents();
-+        bakeSideFaces(builder, interner, modelState, materialInfo, materialInfo);
++        bakeSideFaces(builder, interner, modelState, materialInfo, materialInfo, layerIndex);
 +    }
 +
 +    public static void bakeSideFaces(
-+        final QuadCollection.Builder builder, final ModelBaker.Interner interner, final ModelState modelState, final BakedQuad.MaterialInfo materialInfo, final BakedQuad.MaterialInfo template
++        final QuadCollection.Builder builder, final ModelBaker.Interner interner, final ModelState modelState, final BakedQuad.MaterialInfo materialInfo, final BakedQuad.MaterialInfo template, final int layerIndex
 +    ) {
 +        SpriteContents sprite = template.sprite().contents();
          float xScale = 16.0F / sprite.width();

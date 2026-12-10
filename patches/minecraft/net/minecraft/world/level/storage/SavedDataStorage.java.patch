@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/storage/SavedDataStorage.java
 +++ b/net/minecraft/world/level/storage/SavedDataStorage.java
-@@ -121,6 +_,9 @@
+@@ -122,6 +_,9 @@
              }
  
              int version = NbtUtils.getDataVersion(tag, 1343);

@@ -48,7 +48,7 @@
      }
  
      private void addRandomItem(final Consumer<ItemStack> result, final LootContext context) {
-@@ -114,18 +_,51 @@
+@@ -115,18 +_,51 @@
          return new LootPool.Builder();
      }
  
@@ -100,7 +100,7 @@
          public LootPool.Builder unwrap() {
              return this;
          }
-@@ -164,7 +_,9 @@
+@@ -165,7 +_,9 @@
                  ConditionUserBuilder.buildCondition(this.conditions.build()),
                  FunctionUserBuilder.buildFunction(this.functions.build()),
                  this.rolls,

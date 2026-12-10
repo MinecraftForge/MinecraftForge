@@ -50,9 +50,9 @@ public class GuiLayeringTest {
             }
 
             @Override
-            public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+            public void extractRenderState(GuiGraphicsExtractor graphics) {
                 graphics.text(this.font, this.title, this.width / 2, 15, 0xFFFFFF);
-                super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+                super.extractRenderState(graphics);
             }
 
             @Override

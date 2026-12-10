@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/grower/TreeGrower.java
 +++ b/net/minecraft/world/level/block/grower/TreeGrower.java
-@@ -114,6 +_,9 @@
+@@ -93,6 +_,9 @@
          ResourceKey<Feature> megaFeatureKey = this.getConfiguredMegaFeature(random);
          if (megaFeatureKey != null) {
              Holder<Feature> featureHolder = level.registryAccess().lookupOrThrow(Registries.FEATURE).get(megaFeatureKey).orElse(null);

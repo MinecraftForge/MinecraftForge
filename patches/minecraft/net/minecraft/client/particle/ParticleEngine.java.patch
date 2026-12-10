@@ -1,15 +1,15 @@
 --- a/net/minecraft/client/particle/ParticleEngine.java
 +++ b/net/minecraft/client/particle/ParticleEngine.java
-@@ -64,7 +_,7 @@
+@@ -63,7 +_,7 @@
      private <T extends ParticleOptions> @Nullable Particle makeParticle(
          final T options, final double x, final double y, final double z, final double xa, final double ya, final double za
      ) {
--        ParticleProvider<T> provider = (ParticleProvider<T>)this.resourceManager.getProviders().get(BuiltInRegistries.PARTICLE_TYPE.getId(options.getType()));
+-        ParticleProvider<T> provider = this.resourceManager.getProvider(options);
 +        ParticleProvider<T> provider = (ParticleProvider<T>)this.resourceManager.getProvider(options.getType());
          return provider == null ? null : provider.createParticle(options, this.level, x, y, z, xa, ya, za, this.random);
      }
  
-@@ -114,6 +_,8 @@
+@@ -113,6 +_,8 @@
              return new ItemPickupParticleGroup(this);
          } else if (type == ParticleRenderType.ELDER_GUARDIANS) {
              return new ElderGuardianParticleGroup(this);
@@ -18,7 +18,7 @@
          } else {
              return type == ParticleRenderType.NO_RENDER ? new NoRenderParticleGroup(this) : new QuadParticleGroup(this, type);
          }
-@@ -123,8 +_,20 @@
+@@ -122,8 +_,20 @@
          this.trackedParticleCounts.addTo(limit, change);
      }
  

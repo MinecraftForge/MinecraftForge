@@ -1,6 +1,6 @@
 --- a/net/minecraft/network/FriendlyByteBuf.java
 +++ b/net/minecraft/network/FriendlyByteBuf.java
-@@ -1484,4 +_,8 @@
+@@ -1488,4 +_,8 @@
      public boolean release(final int decrement) {
          return this.source.release(decrement);
      }

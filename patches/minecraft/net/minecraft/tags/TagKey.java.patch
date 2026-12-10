@@ -1,7 +1,7 @@
 --- a/net/minecraft/tags/TagKey.java
 +++ b/net/minecraft/tags/TagKey.java
-@@ -38,6 +_,10 @@
-         return (TagKey<T>)VALUES.intern(new TagKey<>(registry, location));
+@@ -39,6 +_,10 @@
+         return (TagKey<T>)VALUES.intern(new TagKey<>(castAway, location));
      }
  
 +    public static <T> TagKey<T> create(ResourceKey<? extends Registry<T>> registry, String namespace, String path) {

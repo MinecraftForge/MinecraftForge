@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/TrapDoorBlock.java
 +++ b/net/minecraft/world/level/block/TrapDoorBlock.java
-@@ -182,4 +_,14 @@
+@@ -189,4 +_,14 @@
      protected BlockSetType getType() {
          return this.type;
      }

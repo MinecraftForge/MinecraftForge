@@ -1,15 +1,15 @@
 --- a/net/minecraft/world/level/block/state/BlockBehaviour.java
 +++ b/net/minecraft/world/level/block/state/BlockBehaviour.java
-@@ -169,7 +_,7 @@
+@@ -170,7 +_,7 @@
+     ) {
          if (!state.isAir() && explosion.getBlockInteraction() != Explosion.BlockInteraction.TRIGGER_BLOCK) {
              Block block = state.getBlock();
-             boolean doDropExperienceHack = explosion.getIndirectSourceEntity() instanceof Player;
 -            if (block.dropFromExplosion(explosion)) {
 +            if (state.canDropFromExplosion(level, pos, explosion)) {
                  BlockEntity blockEntity = state.hasBlockEntity() ? level.getBlockEntity(pos) : null;
                  LootParams.Builder params = new LootParams.Builder(level)
                      .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
-@@ -184,8 +_,7 @@
+@@ -186,8 +_,7 @@
                  state.getDrops(params).forEach(stack -> onHit.accept(stack, pos));
              }
  
@@ -19,7 +19,7 @@
          }
      }
  
-@@ -347,11 +_,14 @@
+@@ -349,13 +_,16 @@
              return 0.0F;
          }
  
@@ -29,23 +29,25 @@
 +        return player.getDestroySpeed(state, pos) / destroySpeed / (float)modifier;
      }
  
-     protected void spawnAfterBreak(final BlockState state, final ServerLevel level, final BlockPos pos, final ItemStack tool, final boolean dropExperience) {
+     protected void spawnAfterBreak(
+         final BlockState state, final ServerLevel level, final BlockPos pos, final ItemStack tool, final boolean dropExperience, final @Nullable Entity breaker
+     ) {
 +        if (dropExperience) {
 +            net.minecraftforge.common.ForgeHooks.dropXpForBlock(state, level, pos, tool);
 +        }
      }
  
      protected void attack(final BlockState state, final Level level, final BlockPos pos, final Player player) {
-@@ -406,6 +_,8 @@
+@@ -414,6 +_,8 @@
          return this.isRandomlyTicking;
      }
  
-+    /** @deprecated Forge: Use more sensitive version {@link net.minecraftforge.common.extensions.IForgeBlockState#getSoundType(LevelReader, BlockPos, Entity) } */
++    /** @deprecated Forge: Use more sensitive version {@link net.minecraftforge.common.extensions.IForgeBlockState#getSounds(LevelReader, BlockPos, Entity) } */
 +    @Deprecated
-     protected SoundType getSoundType(final BlockState state) {
-         return this.soundType;
+     protected Optional<ResourceKey<BlockSoundSet>> getSounds(final BlockState state) {
+         return this.blockSoundSet;
      }
-@@ -426,6 +_,10 @@
+@@ -434,6 +_,10 @@
          return this.properties.destroyTime;
      }
  
@@ -56,7 +58,7 @@
      public abstract static class BlockStateBase extends StateHolder<Block, BlockState> implements TypedInstance<Block> {
          private static final Direction[] DIRECTIONS = Direction.values();
          private static final VoxelShape[] EMPTY_OCCLUSION_SHAPES = Util.make(new VoxelShape[DIRECTIONS.length], s -> Arrays.fill(s, Shapes.empty()));
-@@ -577,12 +_,14 @@
+@@ -585,12 +_,14 @@
              return this.useShapeForLightOcclusion;
          }
  
@@ -72,7 +74,7 @@
          }
  
          public boolean ignitedByLava() {
-@@ -595,9 +_,11 @@
+@@ -603,9 +_,11 @@
          }
  
          public MapColor getMapColor(final BlockGetter level, final BlockPos pos) {
@@ -85,7 +87,7 @@
          public BlockState rotate(final Rotation rotation) {
              return this.getBlock().rotate(this.asState(), rotation);
          }
-@@ -659,6 +_,8 @@
+@@ -667,6 +_,8 @@
          }
  
          public PushReaction getPistonPushReaction() {
@@ -94,10 +96,10 @@
              return this.pushReaction;
          }
  
-@@ -1033,7 +_,7 @@
-         private BlockBehaviour.StateArgumentPredicate<EntityType<?>> isValidSpawn = (state, level, pos, entityType) -> state.isFaceSturdy(
-                 level, pos, Direction.UP
-             )
+@@ -1053,7 +_,7 @@
+         private NoteBlockInstrument instrument = NoteBlock.DEFAULT_INSTRUMENT;
+         private boolean replaceable;
+         private BlockBehaviour.StateArgumentPredicate<EntityType<?>> isValidSpawn = (state, level, pos, var3) -> state.isFaceSturdy(level, pos, Direction.UP)
 -            && state.getLightEmission() < 14;
 +            && state.getLightEmission(level, pos) < 14;
          private BlockBehaviour.StatePredicate isRedstoneConductor = BlockBehaviour.BlockStateBase::isCollisionShapeFullBlock;

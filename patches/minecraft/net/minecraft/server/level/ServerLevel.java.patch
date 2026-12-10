@@ -5,7 +5,7 @@
      private @Nullable EnderDragonFight dragonFight;
      private final Int2ObjectMap<EnderDragonPart> dragonParts = new Int2ObjectOpenHashMap<>();
 +    final Int2ObjectMap<net.minecraftforge.entity.PartEntity<?>> partEntities = new Int2ObjectOpenHashMap<>();
-     private final BiomeResolver uncachedBiomeResolver;
+     private final BiomeManager uncachedBiomeResolver;
      private final StructureManager structureManager;
      private final StructureCheck structureCheck;
      private final boolean tickTime;
@@ -15,8 +15,8 @@
      public ServerLevel(
          final MinecraftServer server,
 @@ -306,6 +_,18 @@
-         this.environmentAttributes = EnvironmentAttributeSystem.builder().addDefaultLayers(this).build();
-         this.uncachedBiomeResolver = this.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(this.getChunkSource().randomState());
+             this.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(this.getChunkSource().randomState()), BiomeManager.obfuscateSeed(seed)
+         );
          this.updateSkyBrightness();
 +        this.initCapabilities();
 +    }
@@ -33,7 +33,7 @@
      }
  
      @Override
-@@ -373,7 +_,9 @@
+@@ -369,7 +_,9 @@
          if (this.sleepStatus.areEnoughSleeping(percentage) && this.sleepStatus.areEnoughDeepSleeping(percentage, this.players)) {
              Optional<Holder<WorldClock>> defaultClock = this.dimensionType().defaultClock();
              if (this.getGameRules().get(GameRules.ADVANCE_TIME) && defaultClock.isPresent()) {
@@ -44,7 +44,7 @@
              }
  
              this.wakeUpAllPlayers();
-@@ -447,6 +_,7 @@
+@@ -443,6 +_,7 @@
                                          entity.stopRiding();
                                      }
  
@@ -52,7 +52,7 @@
                                      profiler.push("tick");
                                      this.guardEntityTick(this::tickNonPassenger, entity);
                                      profiler.pop();
-@@ -588,6 +_,7 @@
+@@ -586,6 +_,7 @@
          BlockPos topPos = this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos);
          BlockPos belowPos = topPos.below();
          Biome biome = this.getBiome(topPos).value();
@@ -60,7 +60,7 @@
          if (biome.shouldFreeze(this, belowPos)) {
              this.setBlockAndUpdate(belowPos, Blocks.ICE.defaultBlockState());
          }
-@@ -797,8 +_,8 @@
+@@ -795,8 +_,8 @@
                  this.server.getPlayerList().broadcastAll(new ClientboundGameEventPacket(ClientboundGameEventPacket.START_RAINING, 0.0F));
              }
  
@@ -71,7 +71,7 @@
          }
      }
  
-@@ -834,8 +_,10 @@
+@@ -832,8 +_,10 @@
          ProfilerFiller profiler = Profiler.get();
          profiler.push(entity.typeHolder()::getRegisteredName);
          profiler.incrementCounter("tickNonPassenger");
@@ -82,7 +82,7 @@
          profiler.pop();
  
          for (Entity passenger : entity.getPassengers()) {
-@@ -850,8 +_,10 @@
+@@ -848,8 +_,10 @@
              ProfilerFiller profiler = Profiler.get();
              profiler.push(entity.typeHolder()::getRegisteredName);
              profiler.incrementCounter("tickPassenger");
@@ -93,7 +93,7 @@
              profiler.pop();
  
              for (Entity passenger : entity.getPassengers()) {
-@@ -897,6 +_,7 @@
+@@ -895,6 +_,7 @@
              } else {
                  this.entityManager.autoSave();
              }
@@ -101,7 +101,7 @@
          }
      }
  
-@@ -988,6 +_,7 @@
+@@ -986,6 +_,7 @@
      }
  
      private void addPlayer(final ServerPlayer player) {
@@ -109,7 +109,7 @@
          Entity existing = this.getEntity(player.getUUID());
          if (existing != null) {
              LOGGER.warn("Force-added player with duplicate UUID {}", player.getUUID());
-@@ -995,7 +_,8 @@
+@@ -993,7 +_,8 @@
              this.removePlayerImmediately((ServerPlayer)existing, Entity.RemovalReason.DISCARDED);
          }
  
@@ -119,7 +119,7 @@
      }
  
      private boolean addEntity(final Entity entity) {
-@@ -1003,7 +_,12 @@
+@@ -1001,7 +_,12 @@
              LOGGER.warn("Tried to add entity {} but it was marked as removed already", entity.typeHolder().getRegisteredName());
              return false;
          } else {
@@ -133,7 +133,7 @@
          }
      }
  
-@@ -1052,6 +_,8 @@
+@@ -1050,6 +_,8 @@
          final float pitch,
          final long seed
      ) {
@@ -142,7 +142,7 @@
          this.server
              .getPlayerList()
              .broadcast(
-@@ -1059,9 +_,9 @@
+@@ -1057,9 +_,9 @@
                  x,
                  y,
                  z,
@@ -154,7 +154,7 @@
              );
      }
  
-@@ -1075,6 +_,8 @@
+@@ -1073,6 +_,8 @@
          final float pitch,
          final long seed
      ) {
@@ -163,7 +163,7 @@
          this.server
              .getPlayerList()
              .broadcast(
-@@ -1084,7 +_,7 @@
+@@ -1082,7 +_,7 @@
                  sourceEntity.getZ(),
                  sound.value().getRange(volume),
                  this.dimension(),
@@ -172,7 +172,7 @@
              );
      }
  
-@@ -1133,6 +_,7 @@
+@@ -1131,6 +_,7 @@
  
      @Override
      public void gameEvent(final Holder<GameEvent> gameEvent, final Vec3 position, final GameEvent.Context context) {
@@ -180,7 +180,7 @@
          this.gameEventDispatcher.post(gameEvent, position, context);
      }
  
-@@ -1171,11 +_,15 @@
+@@ -1169,11 +_,15 @@
  
      @Override
      public void updateNeighborsAt(final BlockPos pos, final Block sourceBlock) {
@@ -196,7 +196,7 @@
          this.neighborUpdater.updateNeighborsAtExceptFromFacing(pos, sourceBlock, null, orientation);
      }
  
-@@ -1183,6 +_,10 @@
+@@ -1181,6 +_,10 @@
      public void updateNeighborsAtExceptFromFacing(
          final BlockPos pos, final Block blockObject, final Direction skipDirection, final @Nullable Orientation orientation
      ) {
@@ -207,7 +207,7 @@
          this.neighborUpdater.updateNeighborsAtExceptFromFacing(pos, blockObject, skipDirection, orientation);
      }
  
-@@ -1231,7 +_,7 @@
+@@ -1229,7 +_,7 @@
          Explosion.BlockInteraction blockInteraction = switch (interactionType) {
              case NONE -> Explosion.BlockInteraction.KEEP;
              case BLOCK -> this.getDestroyType(GameRules.BLOCK_EXPLOSION_DROP_DECAY);
@@ -216,16 +216,16 @@
                  ? this.getDestroyType(GameRules.MOB_EXPLOSION_DROP_DECAY)
                  : Explosion.BlockInteraction.KEEP;
              case TNT -> this.getDestroyType(GameRules.TNT_EXPLOSION_DROP_DECAY);
-@@ -1239,6 +_,8 @@
+@@ -1237,6 +_,8 @@
          };
          Vec3 center = new Vec3(x, y, z);
          ServerExplosion explosion = new ServerExplosion(this, source, damageSource, damageCalculator, center, r, fire, blockInteraction);
 +        if (net.minecraftforge.event.ForgeEventFactory.onExplosionStart(this, explosion))
 +            return;
          int blockCount = explosion.explode();
-         ParticleOptions explosionParticle = explosion.isSmall() ? smallExplosionParticles : largeExplosionParticles;
- 
-@@ -2010,6 +_,11 @@
+         Optional<ParticleOptions> explosionParticle = Optional.ofNullable(explosion.isSmall() ? smallExplosionParticles : largeExplosionParticles);
+         Optional<Holder<SoundEvent>> effectiveExplosionSound = source != null && source.isSilent() ? Optional.empty() : Optional.ofNullable(explosionSound);
+@@ -2007,6 +_,11 @@
          return this.getGameRules().get(GameRules.SPAWNER_BLOCKS_WORK);
      }
  
@@ -237,7 +237,7 @@
      private final class EntityCallbacks implements LevelCallback<Entity> {
          public void onCreated(final Entity entity) {
              if (entity instanceof WaypointTransmitter waypoint && waypoint.isTransmittingWaypoint()) {
-@@ -2065,6 +_,12 @@
+@@ -2062,6 +_,12 @@
                  }
              }
  
@@ -250,7 +250,7 @@
              entity.updateDynamicGameEventListener(DynamicGameEventListener::add);
          }
  
-@@ -2093,8 +_,17 @@
+@@ -2090,8 +_,17 @@
                  }
              }
  

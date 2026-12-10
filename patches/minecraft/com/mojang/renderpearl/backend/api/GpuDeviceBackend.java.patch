@@ -1,6 +1,6 @@
 --- a/com/mojang/renderpearl/backend/api/GpuDeviceBackend.java
 +++ b/com/mojang/renderpearl/backend/api/GpuDeviceBackend.java
-@@ -30,6 +_,10 @@
+@@ -31,6 +_,10 @@
  
      GpuTexture createTexture(@Nullable String label, @GpuTexture.Usage int usage, GpuFormat format, int width, int height, int depthOrLayers, int mipLevels);
  

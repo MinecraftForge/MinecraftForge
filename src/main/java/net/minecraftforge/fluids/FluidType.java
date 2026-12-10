@@ -7,6 +7,7 @@ package net.minecraftforge.fluids;
 
 import com.google.common.collect.ImmutableMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -705,7 +706,7 @@ public class FluidType {
      * @return the bucket containing the fluid
      */
     public ItemStack getBucket(FluidStack stack) {
-        return new ItemStack(stack.getFluid().getBucket());
+        return new ItemStack(BuiltInRegistries.ITEM.getValueOrThrow(stack.getFluid().getBucket()));
     }
 
     /**

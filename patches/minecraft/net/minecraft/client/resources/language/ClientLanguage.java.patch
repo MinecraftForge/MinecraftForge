@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/resources/language/ClientLanguage.java
 +++ b/net/minecraft/client/resources/language/ClientLanguage.java
-@@ -83,4 +_,9 @@
+@@ -93,4 +_,9 @@
      public FormattedCharSequence getVisualOrder(final FormattedText logicalOrderText) {
          return FormattedBidiReorder.reorder(logicalOrderText, this.defaultRightToLeft);
      }

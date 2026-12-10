@@ -61,7 +61,7 @@ public class BlockWrapper extends VoidFluidHandler {
             // NOTE: "Filling" means placement in this context!
             if (resource.getAmount() >= FluidType.BUCKET_VOLUME) {
                 BlockState state = world.getBlockState(blockPos);
-                if (liquidContainer.canPlaceLiquid(null, world, blockPos, state, resource.getFluid())) {
+                if (liquidContainer.canPlaceLiquid(null, world, blockPos, state, resource.getFluid().defaultFluidState())) {
                     if (action.execute())
                         liquidContainer.placeLiquid(world, blockPos, state, resource.getFluid().getFluidType().getStateForPlacement(world, blockPos, resource));
                     return FluidType.BUCKET_VOLUME;

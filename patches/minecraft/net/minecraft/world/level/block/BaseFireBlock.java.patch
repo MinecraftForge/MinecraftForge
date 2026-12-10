@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/BaseFireBlock.java
 +++ b/net/minecraft/world/level/block/BaseFireBlock.java
-@@ -158,6 +_,7 @@
+@@ -156,6 +_,7 @@
          if (!oldState.is(state.getBlock())) {
              if (inPortalDimension(level)) {
                  Optional<PortalShape> optionalShape = PortalShape.findEmptyPortalShape(level, pos, Direction.Axis.X);
@@ -8,7 +8,7 @@
                  if (optionalShape.isPresent()) {
                      optionalShape.get().createPortalBlocks(level);
                      return;
-@@ -201,7 +_,7 @@
+@@ -186,7 +_,7 @@
  
          for (Direction face : Direction.values()) {
              BlockState state = level.getBlockState(testPos.set(pos).move(face));

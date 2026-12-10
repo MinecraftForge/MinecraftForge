@@ -21,12 +21,13 @@ import net.minecraft.world.level.Level;
 
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.apache.commons.lang3.tuple.Pair;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-//TODO: [Forge][1.21.9][Cleanup] Mark as @ApiStatus.Internal
+@ApiStatus.Internal
 public class VanillaInventoryCodeHooks {
     /**
      * Copied from HopperBlockEntity#suckInItems and added capability support

@@ -9,7 +9,7 @@
      public static final MenuType<ChestMenu> GENERIC_9x1 = register("generic_9x1", ChestMenu::oneRow);
      public static final MenuType<ChestMenu> GENERIC_9x2 = register("generic_9x2", ChestMenu::twoRows);
      public static final MenuType<ChestMenu> GENERIC_9x3 = register("generic_9x3", ChestMenu::threeRows);
-@@ -59,6 +_,14 @@
+@@ -60,6 +_,14 @@
      @Override
      public FeatureFlagSet requiredFeatures() {
          return this.requiredFeatures;

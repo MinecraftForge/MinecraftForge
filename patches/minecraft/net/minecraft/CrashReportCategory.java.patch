@@ -1,6 +1,6 @@
 --- a/net/minecraft/CrashReportCategory.java
 +++ b/net/minecraft/CrashReportCategory.java
-@@ -138,8 +_,10 @@
+@@ -39,8 +_,10 @@
              return 0;
          }
  
@@ -13,7 +13,7 @@
          return this.stackTrace.length;
      }
  
-@@ -181,16 +_,16 @@
+@@ -82,16 +_,16 @@
  
          if (this.stackTrace.length > 0) {
              builder.append("\nStacktrace:");
@@ -34,4 +34,4 @@
 +        this.stackTrace = t.getStackTrace();
      }
  
-     public static void populateBlockDetails(
+     public record Entry(String key, String value) {

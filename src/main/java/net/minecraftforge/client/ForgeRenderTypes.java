@@ -5,18 +5,18 @@
 
 package net.minecraftforge.client;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
-import com.mojang.renderpearl.api.pipeline.BlendFactor;
-import com.mojang.renderpearl.api.pipeline.BlendFunction;
-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 
 import net.minecraft.util.Util;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
+import net.minecraft.client.renderer.pipeline.variant.GuiRenderPipelineVariant;
+import net.minecraft.client.renderer.pipeline.variant.TextRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -169,15 +169,11 @@ public enum ForgeRenderTypes {
         return renderTypeSupplier.get();
     }
 
-    // TODO: [VEN] Note that the names of these render types have been modified to match the names of their container constants,
-    //             This was done for the sake of consistency, but it may be wrong. Need validation.
-    //             Additionally, I am unsure if I have set all the flags correctly. Most of these don't have full docs on
-    //             what they are meant to be used for, so I had to guess how to remap them to the new system.
     private static abstract class Internal {
         public static Function<Identifier, RenderType> UNSORTED_TRANSLUCENT = Util.memoize(Internal::unsortedTranslucent);
         private static RenderType unsortedTranslucent(Identifier texture) {
             return RenderType.create("forge_unsorted_translucent",
-                RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT)
+                RenderSetup.nonOitBuilder(RenderPipelines.entity(new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.TRANSLUCENT, null)))
                     .withTexture("Sampler0", texture)
                     .affectsCrumbling()
                     .useLightmap()
@@ -190,7 +186,7 @@ public enum ForgeRenderTypes {
         public static Function<Identifier, RenderType> UNLIT_TRANSLUCENT_SORTED = Util.memoize(Internal::unlitTranslucentSorted);
         private static RenderType unlitTranslucentSorted(Identifier texture) {
             return RenderType.create("forge_unlit_translucent_sorted",
-                RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT)
+                RenderSetup.nonOitBuilder(RenderPipelines.entity(new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.TRANSLUCENT, null)))
                     .affectsCrumbling()
                     .sortOnUpload()
                     .withTexture("Sampler0", texture)
@@ -203,7 +199,7 @@ public enum ForgeRenderTypes {
         public static Function<Identifier, RenderType> UNLIT_TRANSLUCENT_UNSORTED = Util.memoize(Internal::unlitTranslucentUnsorted);
         private static RenderType unlitTranslucentUnsorted(Identifier texture) {
             return RenderType.create("forge_unlit_translucent_sorted",
-                RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT)
+                RenderSetup.nonOitBuilder(RenderPipelines.entity(new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.TRANSLUCENT, null)))
                     .affectsCrumbling()
                     .withTexture("Sampler0", texture)
                     .useOverlay()
@@ -215,7 +211,7 @@ public enum ForgeRenderTypes {
         public static Function<Identifier, RenderType> LAYERED_ITEM_SOLID = Util.memoize(Internal::layeredItemSolid);
         private static RenderType layeredItemSolid(Identifier texture) {
             return RenderType.create("forge_layered_item_soild",
-                RenderSetup.builder(RenderPipelines.ENTITY_SOLID)
+                RenderSetup.nonOitBuilder(RenderPipelines.entity(new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.SOLID, null)))
                     .affectsCrumbling()
                     .withTexture("Sampler0", texture)
                     .useLightmap()
@@ -228,7 +224,7 @@ public enum ForgeRenderTypes {
         public static Function<Identifier, RenderType> LAYERED_ITEM_CUTOUT = Util.memoize(Internal::layeredItemCutout);
         private static RenderType layeredItemCutout(Identifier texture) {
             return RenderType.create("forge_layered_item_cutout",
-                RenderSetup.builder(RenderPipelines.ENTITY_CUTOUT)
+                RenderSetup.nonOitBuilder(RenderPipelines.entity(new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.CUTOUT, null)))
                     .affectsCrumbling()
                     .withTexture("Sampler0", texture)
                     .useLightmap()
@@ -242,8 +238,7 @@ public enum ForgeRenderTypes {
         private static RenderType getText(Identifier texture) {
             return RenderType.create(
                 "forge_text",
-                RenderSetup.builder(RenderPipelines.TEXT)
-                    .setOitPipelines(RenderPipelines.OIT_TEXT)
+                RenderSetup.builder(stage -> RenderPipelines.text(new RenderPipelines.TextParameters(TextRenderPipelineVariant.WORLD, stage)))
                     .withTexture("Sampler0", texture)
                     .useLightmap()
                     .sortOnUpload() // This is what is different from RenderTypes.TEXT
@@ -254,8 +249,7 @@ public enum ForgeRenderTypes {
         public static Function<Identifier, RenderType> TEXT_GRAYSCALE = Util.memoize(Internal::getTextGrayscale);
         private static RenderType getTextGrayscale(Identifier texture) {
             return RenderType.create("forge_text_grayscale",
-                RenderSetup.builder(RenderPipelines.TEXT_GRAYSCALE)
-                    .setOitPipelines(RenderPipelines.OIT_TEXT_GRAYSCALE)
+                RenderSetup.builder(stage -> RenderPipelines.text(new RenderPipelines.TextParameters(TextRenderPipelineVariant.WORLD_GRAYSCALE, stage)))
                     .withTexture("Sampler0", texture)
                     .useLightmap()
                     .useOverlay()
@@ -266,8 +260,7 @@ public enum ForgeRenderTypes {
         public static Function<Identifier, RenderType> TEXT_POLYGON_OFFSET = Util.memoize(Internal::getTextPolygonOffset);
         private static RenderType getTextPolygonOffset(Identifier texture) {
             return RenderType.create("forge_text_polygon_offset",
-                RenderSetup.builder(RenderPipelines.TEXT_POLYGON_OFFSET)
-                    .setOitPipelines(RenderPipelines.OIT_TEXT_POLYGON_OFFSET)
+                RenderSetup.builder(stage -> RenderPipelines.text(new RenderPipelines.TextParameters(TextRenderPipelineVariant.WORLD_POLYGON_OFFSET, stage)))
                     .sortOnUpload()
                     .withTexture("Sampler0", texture)
                     .useLightmap()
@@ -278,8 +271,7 @@ public enum ForgeRenderTypes {
         public static Function<Identifier, RenderType> TEXT_GRAYSCALE_POLYGON_OFFSET = Util.memoize(Internal::getTextGrayscalePolygonOffset);
         private static RenderType getTextGrayscalePolygonOffset(Identifier texture) {
             return RenderType.create("forge_text_grayscale_polygon_offset",
-                RenderSetup.builder(RenderPipelines.TEXT_GRAYSCALE)
-                    .setOitPipelines(RenderPipelines.OIT_TEXT_GRAYSCALE_POLYGON_OFFSET)
+                RenderSetup.builder(stage -> RenderPipelines.text(new RenderPipelines.TextParameters(TextRenderPipelineVariant.WORLD_GRAYSCALE_POLYGON_OFFSET, stage)))
                     .sortOnUpload()
                     .withTexture("Sampler0", texture)
                     .useLightmap()
@@ -290,7 +282,7 @@ public enum ForgeRenderTypes {
         public static Function<Identifier, RenderType> TEXT_SEE_THROUGH = Util.memoize(Internal::getTextSeeThrough);
         private static RenderType getTextSeeThrough(Identifier texture) {
             return RenderType.create("forge_text_see_through",
-                RenderSetup.builder(RenderPipelines.TEXT_SEE_THROUGH)
+                RenderSetup.nonOitBuilder(RenderPipelines.text(new RenderPipelines.TextParameters(TextRenderPipelineVariant.WORLD_SEE_THROUGH, null)))
                     .withTexture("Sampler0", texture)
                     .useLightmap()
                     .createRenderSetup()
@@ -300,7 +292,7 @@ public enum ForgeRenderTypes {
         public static Function<Identifier, RenderType> TEXT_GRAYSCALE_SEE_THROUGH = Util.memoize(Internal::getTextIntensitySeeThrough);
         private static RenderType getTextIntensitySeeThrough(Identifier texture) {
             return RenderType.create("forge_text_grayscale_see_through",
-                RenderSetup.builder(RenderPipelines.TEXT_GRAYSCALE_SEE_THROUGH)
+                RenderSetup.nonOitBuilder(RenderPipelines.text(new RenderPipelines.TextParameters(TextRenderPipelineVariant.WORLD_GRAYSCALE_SEE_THROUGH, null)))
                     .sortOnUpload()
                     .withTexture("Sampler0", texture)
                     .useLightmap()
@@ -308,10 +300,7 @@ public enum ForgeRenderTypes {
             );
         }
 
-        private static final RenderPipeline LOADING_PIPELINE = RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
-                .withLocation("pipeline/forge/loading_overlay")
-                .withColorTargetState(new ColorTargetState(new BlendFunction(BlendFactor.SRC_ALPHA, BlendFactor.ONE)))
-                .build();
+        private static final RenderPipeline LOADING_PIPELINE = RenderPipelines.gui(new RenderPipelines.GuiParameters(GuiRenderPipelineVariant.MOJANG_LOGO));
 
         private static final GpuSampler LOADING_SAMPLER = RenderSystem.getSamplerCache().getSampler(AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.NEAREST, false);
         private static final Identifier LOADING_TEXTURE = Identifier.fromNamespaceAndPath("forge", "loading_overlay");
@@ -324,7 +313,7 @@ public enum ForgeRenderTypes {
             var textureView = gpu.createTextureView(texture);
 
             return RenderType.create("forge_loading_overlay",
-                RenderSetup.builder(LOADING_PIPELINE)
+                RenderSetup.nonOitBuilder(LOADING_PIPELINE)
                     .withTexture("Sampler0", LOADING_TEXTURE, () -> LOADING_SAMPLER)
                     .createRenderSetup()
             );

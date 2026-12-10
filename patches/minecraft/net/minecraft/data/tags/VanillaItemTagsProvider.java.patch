@@ -1,6 +1,6 @@
 --- a/net/minecraft/data/tags/VanillaItemTagsProvider.java
 +++ b/net/minecraft/data/tags/VanillaItemTagsProvider.java
-@@ -28,6 +_,10 @@
+@@ -26,6 +_,10 @@
          };
      }
  

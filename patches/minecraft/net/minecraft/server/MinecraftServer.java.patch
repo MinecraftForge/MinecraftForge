@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -291,7 +_,7 @@
+@@ -293,7 +_,7 @@
  
      public static <S extends MinecraftServer> S spin(final Function<Thread, S> factory) {
          AtomicReference<S> serverReference = new AtomicReference<>();
@@ -9,7 +9,7 @@
          thread.setUncaughtExceptionHandler((t, e) -> LOGGER.error("Uncaught exception in server thread", e));
          if (Runtime.getRuntime().availableProcessors() > 4) {
              thread.setPriority(8);
-@@ -429,6 +_,7 @@
+@@ -431,6 +_,7 @@
          this.scoreboard.load(this.savedDataStorage.computeIfAbsent(ScoreboardSaveData.TYPE).getData());
          this.commandStorage = new CommandStorage(this.savedDataStorage);
          this.stopwatches = this.savedDataStorage.computeIfAbsent(Stopwatches.TYPE);
@@ -17,15 +17,15 @@
          if (!levelData.isInitialized()) {
              try {
                  setInitialSpawn(overworld, levelData, worldOptions.generateBonusChest(), isDebug, this.levelLoadListener);
-@@ -463,6 +_,7 @@
-                     this, this.executor, this.storageSource, derivedLevelData, dimension, entry.getValue(), isDebug, biomeZoomSeed, ImmutableList.of(), false
-                 );
+@@ -467,6 +_,7 @@
+                 DerivedLevelData derivedLevelData = new DerivedLevelData(this.worldData, levelData);
+                 level = new ServerLevel(this, this.executor, this.storageSource, derivedLevelData, dimension, entry.getValue(), ImmutableList.of(), false);
                  this.levels.put(dimension, level);
 +                net.minecraftforge.event.ForgeEventFactory.onLevelLoad(level);
              } else {
                  level = overworld;
              }
-@@ -485,6 +_,7 @@
+@@ -489,6 +_,7 @@
              levelData.setSpawn(LevelData.RespawnData.of(level.dimension(), BlockPos.ZERO.above(80), 0.0F, 0.0F));
          } else {
              ServerChunkCache chunkSource = level.getChunkSource();
@@ -33,7 +33,7 @@
              ChunkPos spawnChunk = chunkSource.getGenerator().getOrigin(chunkSource.randomState());
              levelLoadListener.start(LevelLoadListener.Stage.PREPARE_GLOBAL_SPAWN, 0);
              levelLoadListener.updateFocus(level.dimension(), spawnChunk);
-@@ -662,6 +_,7 @@
+@@ -669,6 +_,7 @@
          for (ServerLevel level : this.getAllLevels()) {
              if (level != null) {
                  try {
@@ -41,7 +41,7 @@
                      level.close();
                  } catch (IOException e) {
                      LOGGER.error("Exception closing the level", e);
-@@ -709,9 +_,11 @@
+@@ -716,9 +_,11 @@
                  throw new IllegalStateException("Failed to initialize server");
              }
  
@@ -53,7 +53,7 @@
  
              while (this.running) {
                  long thisTickNanos;
-@@ -765,6 +_,8 @@
+@@ -772,6 +_,8 @@
                  this.isReady = true;
                  JvmProfiler.INSTANCE.onServerTick(this.smoothedTickTimeMillis);
              }
@@ -62,7 +62,7 @@
          } catch (Throwable t) {
              LOGGER.error("Encountered an unexpected exception", t);
              CrashReport report = constructOrExtractCrashReport(t);
-@@ -776,6 +_,7 @@
+@@ -783,6 +_,7 @@
                  LOGGER.error("We were unable to save this crash report to disk.");
              }
  
@@ -70,7 +70,7 @@
              this.onServerCrash(report);
          } finally {
              try {
-@@ -784,6 +_,7 @@
+@@ -791,6 +_,7 @@
              } catch (Throwable t) {
                  LOGGER.error("Exception stopping the server", t);
              } finally {
@@ -78,7 +78,7 @@
                  this.onServerExit();
              }
          }
-@@ -964,12 +_,14 @@
+@@ -971,12 +_,14 @@
              }
          }
  
@@ -93,7 +93,7 @@
          }
  
          this.ticksUntilAutosave--;
-@@ -987,6 +_,7 @@
+@@ -994,6 +_,7 @@
          this.smoothedTickTimeMillis = this.smoothedTickTimeMillis * 0.8F + (float)tickTime / (float)TimeUtil.NANOSECONDS_PER_MILLISECOND * 0.19999999F;
          this.logTickMethodTime(nano);
          profiler.pop();
@@ -101,17 +101,17 @@
      }
  
      protected void processPacketsAndTick(final boolean sprinting) {
-@@ -1048,7 +_,8 @@
-             Optional.of(players),
+@@ -1056,7 +_,8 @@
              Optional.of(ServerStatus.Version.current()),
              Optional.ofNullable(this.statusIcon),
--            this.enforceSecureProfile()
-+            this.enforceSecureProfile(),
+             this.enforceSecureProfile(),
+-            Optional.ofNullable(this.statusContactDetails())
++            Optional.ofNullable(this.statusContactDetails()),
 +            Optional.of(new net.minecraftforge.network.ServerStatusPing())
          );
      }
  
-@@ -1093,9 +_,11 @@
+@@ -1101,9 +_,11 @@
          profiler.push("levels");
          this.updateEffectiveRespawnData();
  
@@ -124,7 +124,7 @@
  
              try {
                  level.tick(haveTime);
-@@ -1104,9 +_,11 @@
+@@ -1112,9 +_,11 @@
                  level.fillReportDetails(report);
                  throw new ReportedException(report);
              }
@@ -136,7 +136,7 @@
          }
  
          profiler.popPush("connection");
-@@ -1115,7 +_,7 @@
+@@ -1123,7 +_,7 @@
          this.playerList.tick();
          profiler.popPush("debugSubscribers");
          this.debugSubscribers.tick();
@@ -145,7 +145,7 @@
              profiler.popPush("gameTests");
              GameTestTicker.SINGLETON.tick();
          }
-@@ -1201,7 +_,7 @@
+@@ -1209,7 +_,7 @@
      }
  
      public String getServerModName() {
@@ -154,7 +154,7 @@
      }
  
      public ServerClockManager clockManager() {
-@@ -1544,6 +_,7 @@
+@@ -1558,6 +_,7 @@
                  this.getPlayerList().reloadResources();
                  this.functionManager.replaceLibrary(this.resources.managers.getFunctionLibrary());
                  this.structureTemplateManager.onResourceManagerReload(this.resources.resourceManager);
@@ -162,7 +162,7 @@
              }, this);
          if (this.isSameThread()) {
              this.managedBlock(result::isDone);
-@@ -1555,12 +_,15 @@
+@@ -1569,12 +_,15 @@
      public static WorldDataConfiguration configurePackRepository(
          final PackRepository packRepository, final WorldDataConfiguration initialDataConfig, final boolean initMode, final boolean safeMode
      ) {
@@ -178,8 +178,8 @@
 +            return configureRepositoryWithSelection(packRepository, net.minecraftforge.common.ForgeHooks.getModPacksWithVanilla(), forcedFeatures, false);
          }
  
-         Set<String> selected = Sets.newLinkedHashSet();
-@@ -2192,6 +_,48 @@
+         Set<String> selected = new LinkedHashSet<>();
+@@ -2215,6 +_,48 @@
  
      public ServerLinks serverLinks() {
          return ServerLinks.EMPTY;
@@ -195,7 +195,7 @@
 +       return cachedServerStatus;
 +    }
 +
-+    private Map<ResourceKey<Level>, long[]> perWorldTickTimes = Maps.newIdentityHashMap();
++    private Map<ResourceKey<Level>, long[]> perWorldTickTimes = com.google.common.collect.Maps.newIdentityHashMap();
 +    @Nullable
 +    public long[] getTickTime(ResourceKey<Level> dim) {
 +        return perWorldTickTimes.get(dim);

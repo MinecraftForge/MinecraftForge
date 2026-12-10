@@ -1,9 +1,9 @@
 --- a/net/minecraft/core/BlockPos.java
 +++ b/net/minecraft/core/BlockPos.java
-@@ -28,7 +_,7 @@
+@@ -26,7 +_,7 @@
+ import org.apache.commons.lang3.Validate;
  import org.jspecify.annotations.Nullable;
  
- @Immutable
 -public class BlockPos extends Vec3i {
 +public class BlockPos extends Vec3i implements net.minecraftforge.common.extensions.IForgeBlockPos {
      public static final Codec<BlockPos> CODEC = Codec.INT_STREAM

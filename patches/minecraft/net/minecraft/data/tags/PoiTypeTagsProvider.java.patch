@@ -1,7 +1,7 @@
 --- a/net/minecraft/data/tags/PoiTypeTagsProvider.java
 +++ b/net/minecraft/data/tags/PoiTypeTagsProvider.java
 @@ -9,8 +_,13 @@
- import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+ import net.minecraft.world.entity.ai.village.poi.PoiTypeIds;
  
  public class PoiTypeTagsProvider extends TagsProvider<PoiType> {
 +    /** @deprecated Forge: Use the {@linkplain #PoiTypeTagsProvider(PackOutput, CompletableFuture, String, net.minecraftforge.common.data.ExistingFileHelper) mod id variant} */

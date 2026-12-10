@@ -1,6 +1,6 @@
 --- a/net/minecraft/network/Connection.java
 +++ b/net/minecraft/network/Connection.java
-@@ -79,9 +_,17 @@
+@@ -80,9 +_,17 @@
      private boolean handlingFault;
      private volatile @Nullable DisconnectionDetails delayedDisconnect;
      private @Nullable BandwidthDebugMonitor bandwidthDebugMonitor;
@@ -17,8 +17,8 @@
 +            this.outboundProtocol = INITIAL_PROTOCOL;
      }
  
-     @Override
-@@ -89,6 +_,7 @@
+     public ChannelId channelId() {
+@@ -94,6 +_,7 @@
          super.channelActive(ctx);
          this.channel = ctx.channel();
          this.address = this.channel.remoteAddress();
@@ -26,7 +26,7 @@
          if (this.delayedDisconnect != null) {
              this.disconnect(this.delayedDisconnect);
          }
-@@ -150,6 +_,7 @@
+@@ -161,6 +_,7 @@
  
              if (packetListener.shouldHandleMessage(packet)) {
                  try {
@@ -34,7 +34,7 @@
                      genericsFtw(packet, packetListener);
                  } catch (RunningOnDifferentThreadException var5) {
                  } catch (RejectedExecutionException ignored) {
-@@ -199,6 +_,7 @@
+@@ -198,6 +_,7 @@
              throw new IllegalStateException("Invalid inbound protocol: " + protocol.id());
          }
  
@@ -42,7 +42,7 @@
          this.packetListener = packetListener;
          this.disconnectListener = null;
          UnconfiguredPipelineHandler.InboundConfigurationTask configMessage = UnconfiguredPipelineHandler.setupInboundProtocol(protocol);
-@@ -216,7 +_,7 @@
+@@ -215,7 +_,7 @@
              throw new IllegalStateException("Invalid outbound protocol: " + protocol.id());
          }
  
@@ -51,17 +51,7 @@
          BundlerInfo bundlerInfo = protocol.bundlerInfo();
          if (bundlerInfo != null) {
              PacketBundleUnpacker newUnbundler = new PacketBundleUnpacker(bundlerInfo);
-@@ -263,7 +_,8 @@
-         this.disconnectListener = listener;
-         this.runOnceConnected(connection -> {
-             this.setupInboundProtocol(inbound, listener);
--            connection.sendPacket(new ClientIntentionPacket(SharedConstants.getCurrentVersion().protocolVersion(), hostName, port, intent), null, true);
-+            // TODO: Change this to be a immediately sent login custom payload packet?
-+            connection.sendPacket(new ClientIntentionPacket(SharedConstants.getCurrentVersion().protocolVersion(), net.minecraftforge.network.NetworkContext.enhanceHostName(hostName), port, intent), null, true);
-             this.setupOutboundProtocol(outbound);
-         });
-     }
-@@ -307,10 +_,13 @@
+@@ -315,10 +_,13 @@
          if (listener != null) {
              ChannelFuture future = flush ? this.channel.writeAndFlush(packet) : this.channel.write(packet);
              future.addListener(listener);
@@ -75,7 +65,7 @@
          }
      }
  
-@@ -379,7 +_,7 @@
+@@ -387,7 +_,7 @@
          if (this.address == null) {
              return "local";
          } else {
@@ -84,7 +74,7 @@
          }
      }
  
-@@ -424,7 +_,9 @@
+@@ -443,7 +_,9 @@
      }
  
      public static ChannelFuture connect(final InetSocketAddress address, final EventLoopGroupHolder eventLoopGroupHolder, final Connection connection) {
@@ -95,7 +85,7 @@
              @Override
              protected void initChannel(final Channel channel) {
                  try {
-@@ -489,7 +_,8 @@
+@@ -508,7 +_,8 @@
  
      public static Connection connectToLocalServer(final SocketAddress address) {
          final Connection connection = new Connection(PacketFlow.CLIENTBOUND);
@@ -105,7 +95,7 @@
              @Override
              protected void initChannel(final Channel channel) {
                  ChannelPipeline pipeline = channel.pipeline();
-@@ -588,6 +_,22 @@
+@@ -630,6 +_,22 @@
  
      public float getAverageSentPackets() {
          return this.averageSentPackets;

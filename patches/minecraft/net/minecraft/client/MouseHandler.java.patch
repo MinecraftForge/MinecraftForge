@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/MouseHandler.java
 +++ b/net/minecraft/client/MouseHandler.java
-@@ -79,6 +_,7 @@
+@@ -80,6 +_,7 @@
                  this.activeButton = null;
              }
  
@@ -8,7 +8,7 @@
              if (this.minecraft.gui.overlay() == null) {
                  if (pressed
                      && this.minecraft
-@@ -104,7 +_,7 @@
+@@ -105,7 +_,7 @@
                                  && currentTime - this.lastClick.time() < 250L
                                  && this.lastClick.screen() == screen
                                  && this.lastClickButton == event.button();
@@ -17,7 +17,7 @@
                                  this.lastClick = new MouseHandler.LastClick(currentTime, screen);
                                  this.lastClickButton = rawButtonInfo.button();
                                  return;
-@@ -118,7 +_,7 @@
+@@ -119,7 +_,7 @@
                          }
                      } else {
                          try {
@@ -26,7 +26,7 @@
                                  return;
                              }
                          } catch (Throwable t) {
-@@ -147,6 +_,7 @@
+@@ -140,6 +_,7 @@
                      KeyMapping.click(mouseKey);
                  }
              }
@@ -34,7 +34,7 @@
          }
      }
  
-@@ -182,7 +_,9 @@
+@@ -176,7 +_,9 @@
                  if (this.minecraft.gui.screen() != null) {
                      double xm = this.getScaledXPos(this.minecraft.getWindow());
                      double ym = this.getScaledYPos(this.minecraft.getWindow());
@@ -45,7 +45,7 @@
                      this.minecraft.gui.screen().afterMouseAction();
                  } else if (this.minecraft.player != null) {
                      Vector2i wheelXY = this.scrollWheelHandler.onMouseScroll(scaledXOffset, scaledYOffset);
-@@ -191,6 +_,7 @@
+@@ -185,6 +_,7 @@
                      }
  
                      int wheel = wheelXY.y == 0 ? -wheelXY.x : wheelXY.y;
@@ -53,7 +53,7 @@
                      if (this.minecraft.player.isSpectator()) {
                          if (this.minecraft.gui.hud.getSpectatorGui().isMenuActive()) {
                              this.minecraft.gui.hud.getSpectatorGui().onMouseScrolled(-wheel);
-@@ -285,7 +_,7 @@
+@@ -310,7 +_,7 @@
                      double dy = getScaledYPos(window, this.accumulatedDY);
  
                      try {
@@ -62,10 +62,10 @@
                      } catch (Throwable t) {
                          CrashReport report = CrashReport.forThrowable(t, "mouseDragged event handler");
                          CrashReportCategory mouseDetails = report.addCategory("Mouse");
-@@ -369,6 +_,14 @@
+@@ -409,6 +_,14 @@
  
-     public double ypos() {
-         return this.ypos;
+     public boolean isMouseGrabbed() {
+         return this.mouseGrabbed;
 +    }
 +
 +    public double getXVelocity() {
@@ -76,4 +76,4 @@
 +        return this.accumulatedDY;
      }
  
-     public void setIgnoreFirstMove() {
+     public void refreshMouseState() {

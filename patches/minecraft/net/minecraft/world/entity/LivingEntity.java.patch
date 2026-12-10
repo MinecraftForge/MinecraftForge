@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -143,7 +_,7 @@
+@@ -144,7 +_,7 @@
  import org.jspecify.annotations.Nullable;
  import org.slf4j.Logger;
  
@@ -9,7 +9,7 @@
      private static final Logger LOGGER = LogUtils.getLogger();
      private static final String TAG_ACTIVE_EFFECTS = "active_effects";
      public static final String TAG_ATTRIBUTES = "attributes";
-@@ -214,6 +_,8 @@
+@@ -212,6 +_,8 @@
      public static final float ELYTRA_VERTICAL_AIR_DRAG = 0.98F;
      public static final float BASE_SWIM_SPEED = 0.02F;
      private int currentImpulseContextResetGraceTime = 0;
@@ -18,16 +18,16 @@
      public static final Predicate<LivingEntity> PLAYER_NOT_WEARING_DISGUISE_ITEM = livingEntity -> {
          if (livingEntity instanceof Player player) {
              ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
-@@ -293,7 +_,7 @@
+@@ -291,7 +_,7 @@
          this.reapplyPosition();
-         this.setYRot(this.random.nextFloat() * (float) (Math.PI * 2));
+         this.setYRot(this.random.nextFloat() * 360.0F);
          this.yHeadRot = this.getYRot();
 -        this.brain = this.makeBrain(Brain.Packed.EMPTY);
 +        this.brain = net.minecraftforge.common.ForgeHooks.onLivingMakeBrain(this, this.makeBrain(Brain.Packed.EMPTY), Brain.Packed.EMPTY);
      }
  
      @Override
-@@ -357,7 +_,8 @@
+@@ -355,7 +_,8 @@
              .add(Attributes.AIR_DRAG_MODIFIER)
              .add(Attributes.FRICTION_MODIFIER)
              .add(Attributes.NAME_TAG_DISTANCE)
@@ -37,7 +37,7 @@
      }
  
      @Override
-@@ -384,7 +_,8 @@
+@@ -378,7 +_,8 @@
  
                  double scale = Math.min(0.2F + power / 15.0, 2.5);
                  int particles = (int)(150.0 * scale);
@@ -47,7 +47,7 @@
              }
          }
  
-@@ -394,6 +_,7 @@
+@@ -388,6 +_,7 @@
          }
      }
  
@@ -55,7 +55,7 @@
      public boolean canBreatheUnderwater() {
          return this.is(EntityTypeTags.CAN_BREATHE_UNDER_WATER);
      }
-@@ -438,6 +_,9 @@
+@@ -432,6 +_,9 @@
                  }
              }
  
@@ -65,7 +65,7 @@
              if (this.isEyeInFluid(FluidTags.WATER)
                  && !level.getBlockState(BlockPos.containing(this.getX(), this.getEyeY(), this.getZ())).is(Blocks.BUBBLE_COLUMN)) {
                  boolean canDrownInWater = !this.canBreatheUnderwater()
-@@ -792,6 +_,9 @@
+@@ -783,6 +_,9 @@
  
          ItemEntity entity = this.createItemStackToDrop(itemStack, false, thrownFromHand);
          if (entity != null) {
@@ -75,7 +75,7 @@
              this.level().addFreshEntity(entity);
          }
  
-@@ -824,7 +_,7 @@
+@@ -815,7 +_,7 @@
                  this.stopSleeping();
              }
          }, this::clearSleepingPos);
@@ -84,7 +84,7 @@
          this.lastHurtByPlayer = EntityReference.read(input, "last_hurt_by_player");
          this.lastHurtByPlayerMemoryTime = input.getIntOr("last_hurt_by_player_memory_time", 0);
          this.lastHurtByMob = EntityReference.read(input, "last_hurt_by_mob");
-@@ -850,8 +_,10 @@
+@@ -841,8 +_,10 @@
                      Holder<MobEffect> mobEffect = iterator.next();
                      MobEffectInstance effect = this.activeEffects.get(mobEffect);
                      if (!effect.tickServer(serverLevel, this, () -> this.onEffectUpdated(effect, true, null))) {
@@ -95,15 +95,15 @@
                      } else if (effect.getDuration() % 600 == 0) {
                          this.onEffectUpdated(effect, false, null);
                      }
-@@ -940,6 +_,7 @@
+@@ -931,6 +_,7 @@
              }
          }
  
 +        visibilityPercent = net.minecraftforge.common.ForgeHooks.getEntityVisibilityMultiplier(this, targetingEntity, visibilityPercent);
-         return Mth.clamp(visibilityPercent, 0.0, 10.0);
+         return Math.clamp(visibilityPercent, 0.0, 10.0);
      }
  
-@@ -961,7 +_,6 @@
+@@ -952,7 +_,6 @@
                  return false;
              }
          }
@@ -111,7 +111,7 @@
          return true;
      }
  
-@@ -1016,6 +_,7 @@
+@@ -1007,6 +_,7 @@
  
          MobEffectInstance effect = this.activeEffects.get(newEffect.getEffect());
          boolean changed = false;
@@ -119,18 +119,18 @@
          if (effect == null) {
              this.activeEffects.put(newEffect.getEffect(), newEffect);
              this.onEffectAdded(newEffect, source);
-@@ -1031,6 +_,10 @@
+@@ -1022,6 +_,10 @@
      }
  
-     public boolean canBeAffected(final MobEffectInstance newEffect) {
+     public final boolean canBeAffected(final MobEffectInstance newEffect) {
 +        var eventResult = net.minecraftforge.event.ForgeEventFactory.onLivingEffectCanApply(this, newEffect).getResult();
 +        if (!eventResult.isDefault()) {
 +            return eventResult.isAllowed();
 +        }
-         if (this.is(EntityTypeTags.IMMUNE_TO_INFESTED)) {
-             return !newEffect.is(MobEffects.INFESTED);
-         } else if (this.is(EntityTypeTags.IMMUNE_TO_OOZING)) {
-@@ -1061,6 +_,9 @@
+         if (newEffect.is(MobEffects.INFESTED) && this.is(EntityTypeTags.IMMUNE_TO_INFESTED)) {
+             return false;
+         } else if (newEffect.is(MobEffects.FREEZING) && this.is(EntityTypeTags.IMMUNE_TO_FREEZING)) {
+@@ -1060,6 +_,9 @@
      }
  
      public boolean removeEffect(final Holder<MobEffect> effect) {
@@ -140,7 +140,7 @@
          MobEffectInstance effectInstance = this.removeEffectNoUpdate(effect);
          if (effectInstance != null) {
              this.onEffectsRemoved(List.of(effectInstance));
-@@ -1105,6 +_,9 @@
+@@ -1104,6 +_,9 @@
              this.effectsDirty = true;
  
              for (MobEffectInstance effect : effects) {
@@ -150,7 +150,7 @@
                  effect.getEffect().value().removeAttributeModifiers(this.getAttributes());
  
                  for (Entity passenger : this.getPassengers()) {
-@@ -1152,9 +_,13 @@
+@@ -1151,9 +_,13 @@
      }
  
      public void heal(final float heal) {
@@ -165,7 +165,7 @@
          }
      }
  
-@@ -1176,6 +_,9 @@
+@@ -1185,6 +_,9 @@
  
      @Override
      public boolean hurtServer(final ServerLevel level, final DamageSource source, float damage) {
@@ -175,18 +175,18 @@
          if (this.isInvulnerableTo(level, source)) {
              return false;
          }
-@@ -1335,6 +_,10 @@
+@@ -1349,6 +_,10 @@
                  }
  
-                 float damageBlocked = blocksAttacks.resolveBlockedDamage(source, damage, angle);
-+                var ev = net.minecraftforge.event.ForgeEventFactory.onShieldBlock(this, source, damageBlocked, blockingWith);
-+                if (ev == null) return 0.0F;
-+                damageBlocked = ev.getBlockedDamage();
+                 Optional<Float> damageBlocked = blocksAttacks.resolveBlockedDamage(source, damage, angle);
++                var ev = net.minecraftforge.event.ForgeEventFactory.onShieldBlock(this, source, damageBlocked.orElse(0.0F), blockingWith);
++                if (ev == null) return Optional.empty();
++                damageBlocked = Optional.of(ev.getBlockedDamage());
 +                if (ev.shieldTakesDamage())
-                 blocksAttacks.hurtBlockingItem(this.level(), blockingWith, this, this.getUsedItemHand(), damageBlocked);
-                 if (damageBlocked > 0.0F && !source.is(DamageTypeTags.IS_PROJECTILE) && source.getDirectEntity() instanceof LivingEntity livingEntity) {
-                     this.blockUsingItem(level, livingEntity, source, damage, damageBlocked >= damage);
-@@ -1366,7 +_,7 @@
+                 blocksAttacks.hurtBlockingItem(this.level(), blockingWith, this, this.getUsedItemHand(), damageBlocked.orElse(0.0F));
+                 if (damageBlocked.isPresent() && !source.is(DamageTypeTags.IS_PROJECTILE) && source.getDirectEntity() instanceof LivingEntity livingEntity) {
+                     this.blockUsingItem(level, livingEntity, source, damage, damageBlocked.get() >= damage);
+@@ -1384,7 +_,7 @@
          Entity sourceEntity = source.getEntity();
          if (sourceEntity instanceof Player playerSource) {
              this.setLastHurtByPlayer(playerSource, 100);
@@ -195,7 +195,7 @@
              if (wolf.getOwnerReference() != null) {
                  this.setLastHurtByPlayer(wolf.getOwnerReference().getUUID(), 100);
              } else {
-@@ -1401,7 +_,7 @@
+@@ -1419,7 +_,7 @@
          for (InteractionHand hand : InteractionHand.values()) {
              ItemStack itemStack = this.getItemInHand(hand);
              protection = itemStack.get(DataComponents.DEATH_PROTECTION);
@@ -204,7 +204,7 @@
                  protectionItem = itemStack.copy();
                  itemStack.shrink(1);
                  break;
-@@ -1456,6 +_,7 @@
+@@ -1489,6 +_,7 @@
      }
  
      public void die(final DamageSource source) {
@@ -212,7 +212,7 @@
          if (!this.isRemoved() && !this.dead) {
              Entity sourceEntity = source.getEntity();
              LivingEntity killer = this.getKillCredit();
-@@ -1495,10 +_,10 @@
+@@ -1528,10 +_,10 @@
          if (this.level() instanceof ServerLevel serverLevel) {
              boolean var6 = false;
              if (killer instanceof WitherBoss) {
@@ -225,7 +225,7 @@
                          this.level().setBlockAndUpdate(pos, state);
                          var6 = true;
                      }
-@@ -1513,6 +_,7 @@
+@@ -1546,6 +_,7 @@
      }
  
      protected void dropAllDeathLoot(final ServerLevel level, final DamageSource source) {
@@ -233,7 +233,7 @@
          boolean playerKilled = this.lastHurtByPlayerMemoryTime > 0;
          if (this.shouldDropLoot(level)) {
              this.dropFromLootTable(level, source, playerKilled);
-@@ -1521,6 +_,11 @@
+@@ -1554,6 +_,11 @@
  
          this.dropEquipment(level);
          this.dropExperience(level, source.getEntity());
@@ -245,7 +245,7 @@
      }
  
      protected void dropEquipment(final ServerLevel level) {
-@@ -1532,7 +_,8 @@
+@@ -1565,7 +_,8 @@
                  this.isAlwaysExperienceDropper()
                      || this.lastHurtByPlayerMemoryTime > 0 && this.shouldDropExperience() && level.getGameRules().get(GameRules.MOB_DROPS)
              )) {
@@ -255,7 +255,7 @@
          }
      }
  
-@@ -1645,6 +_,11 @@
+@@ -1678,6 +_,11 @@
      }
  
      public void knockback(double power, double xd, double zd, final DamageSource source, final float damage, final boolean comesFromEffect) {
@@ -267,7 +267,7 @@
          power *= 1.0 - this.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
          if (!(power <= 0.0)) {
              this.needsSync = true;
-@@ -1730,6 +_,13 @@
+@@ -1763,6 +_,13 @@
          } else {
              BlockPos ladderCheckPos = this.blockPosition();
              BlockState state = this.getInBlockState();
@@ -281,7 +281,7 @@
              if (this.isFallFlying() && state.is(BlockTags.CAN_GLIDE_THROUGH)) {
                  return false;
              } else if (state.is(BlockTags.CLIMBABLE)) {
-@@ -1794,9 +_,11 @@
+@@ -1827,9 +_,11 @@
  
      @Override
      public boolean causeFallDamage(final double fallDistance, final float damageModifier, final DamageSource damageSource) {
@@ -294,7 +294,7 @@
              boolean hasLandedAboveCurrentImpulseImpactPosY = effectiveFallDistance <= 0.0;
              if (hasLandedAboveCurrentImpulseImpactPosY) {
                  this.resetCurrentImpulseContext();
-@@ -1804,11 +_,11 @@
+@@ -1837,11 +_,11 @@
                  this.tryResetCurrentImpulseContext();
              }
          } else {
@@ -308,8 +308,8 @@
 +        int dmg = this.calculateFallDamage(effectiveFallDistance, event.getDamageMultiplier());
          if (dmg > 0) {
              this.resetCurrentImpulseContext();
-             this.playSound(this.getFallDamageSound(dmg), 1.0F, 1.0F);
-@@ -1870,9 +_,10 @@
+             this.playSound(this.getFallDamageSound(dmg));
+@@ -1903,11 +_,11 @@
              int xx = Mth.floor(this.getX());
              int yy = Mth.floor(this.getY() - 0.2F);
              int zz = Mth.floor(this.getZ());
@@ -317,12 +317,15 @@
 +            BlockPos pos = new BlockPos(xx, yy, zz);
 +            BlockState state = this.level().getBlockState(pos);
              if (!state.isAir()) {
--                SoundType soundType = state.getSoundType();
-+                SoundType soundType = state.getSoundType(level(), pos, this);
-                 this.playSound(soundType.getFallSound(), soundType.getVolume() * 0.5F, soundType.getPitch() * 0.75F);
+-                BlockSoundSet blockSoundSet = state.getSounds(this.level());
+-                blockSoundSet.fallSound()
+-                    .ifPresent(fallSound -> this.playSound((Holder<SoundEvent>)fallSound, blockSoundSet.volume() * 0.5F, blockSoundSet.pitch() * 0.75F));
++                BlockSoundSet blockSoundSet = state.getSounds(level(), pos, this);
++                blockSoundSet.fallSound().ifPresent(fallSound -> this.playSound((Holder<SoundEvent>)fallSound, blockSoundSet.volume() * 0.5F, blockSoundSet.pitch() * 0.75F));
              }
          }
-@@ -1933,9 +_,9 @@
+     }
+@@ -1967,9 +_,9 @@
              float damageResisted = oldDamage - damage;
              if (damageResisted > 0.0F && damageResisted < 3.4028235E37F) {
                  if (this instanceof ServerPlayer serverPlayer) {
@@ -334,7 +337,7 @@
                  }
              }
          }
-@@ -1964,6 +_,8 @@
+@@ -1998,6 +_,8 @@
  
      protected void actuallyHurt(final ServerLevel level, final DamageSource source, float dmg) {
          if (!this.isInvulnerableTo(level, source)) {
@@ -343,7 +346,7 @@
              dmg = this.getDamageAfterArmorAbsorb(source, dmg);
              dmg = this.getDamageAfterMagicAbsorb(source, dmg);
              float originalDamage = dmg;
-@@ -1974,6 +_,7 @@
+@@ -2008,6 +_,7 @@
                  serverPlayer.awardStat(Stats.DAMAGE_DEALT_ABSORBED, Math.round(absorbedDamage * 10.0F));
              }
  
@@ -351,7 +354,7 @@
              if (dmg != 0.0F) {
                  this.getCombatTracker().recordDamage(source, dmg);
                  this.setHealth(this.getHealth() - dmg);
-@@ -2036,6 +_,8 @@
+@@ -2070,6 +_,8 @@
      }
  
      public boolean swing(final InteractionHand hand, final SwingAnimation animation, final boolean sendToSwingingEntity) {
@@ -360,7 +363,7 @@
          if (this.swingState.startIfAble(hand, animation, this.getModifiedSwingDuration(animation))) {
              if (this.level() instanceof ServerLevel serverLevel) {
                  ClientboundSwingAnimationPacket packet = new ClientboundSwingAnimationPacket(this, hand, animation);
-@@ -2178,9 +_,10 @@
+@@ -2211,9 +_,10 @@
      }
  
      private void swapHandItems() {
@@ -374,7 +377,7 @@
      }
  
      @Override
-@@ -2387,15 +_,18 @@
+@@ -2420,15 +_,18 @@
              }
  
              this.needsSync = true;
@@ -384,18 +387,18 @@
  
 +    @Deprecated // FORGE: use sinkInFluid instead
      protected void goDownInWater() {
--        this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.04F, 0.0));
+-        this.addDeltaMovement(0.0, -0.04F, 0.0);
 +        this.sinkInFluid(net.minecraftforge.common.ForgeMod.WATER_TYPE.get());
      }
  
 +    @Deprecated // FORGE: use jumpInFluid instead
-     protected void jumpInLiquid(final TagKey<Fluid> type) {
--        this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.04F, 0.0));
+     protected void jumpInLiquid(final List<Holder<Fluid>> fluidTypes) {
+-        this.addDeltaMovement(0.0, 0.04F, 0.0);
 +        this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.04F * this.getAttributeValue(net.minecraftforge.common.ForgeMod.SWIM_SPEED.getHolder().get()), 0.0));
      }
  
      protected float getWaterSlowDown() {
-@@ -2418,8 +_,9 @@
+@@ -2451,8 +_,9 @@
      }
  
      public void travel(final Vec3 input) {
@@ -407,7 +410,7 @@
          } else if (this.isFallFlying()) {
              this.travelFallFlying(input);
          } else {
-@@ -2432,7 +_,7 @@
+@@ -2465,7 +_,7 @@
      }
  
      protected boolean shouldTravelInFluid(final FluidState fluidState) {
@@ -416,7 +419,7 @@
      }
  
      protected void travelFlying(final Vec3 input, final float speed) {
-@@ -2459,7 +_,7 @@
+@@ -2483,7 +_,7 @@
          BlockPos posBelow = this.getBlockPosBelowThatAffectsMyMovement();
          float blockFriction = this.onGround()
              ? computeModifiedFriction(
@@ -425,7 +428,7 @@
              )
              : 1.0F;
          Vec3 movement = this.handleRelativeFrictionAndCalculateMovement(input, blockFriction);
-@@ -2491,10 +_,18 @@
+@@ -2515,10 +_,18 @@
          return computeModifiedFriction(this.omnidirectionalAirMover() ? 0.91F : 0.98F, (float)this.getAttributeValue(Attributes.AIR_DRAG_MODIFIER));
      }
  
@@ -445,7 +448,7 @@
          if (this.isInWater()) {
              this.travelInWater(input, baseGravity, isFalling, oldY);
          } else {
-@@ -2521,6 +_,7 @@
+@@ -2545,6 +_,7 @@
              slowDown = 0.96F;
          }
  
@@ -453,16 +456,16 @@
          this.moveRelative(speed, input);
          this.move(MoverType.SELF, this.getDeltaMovement());
          Vec3 movement = this.getDeltaMovement();
-@@ -2701,7 +_,7 @@
-             double xd = Mth.clamp(delta.x, -0.15F, 0.15F);
-             double zd = Mth.clamp(delta.z, -0.15F, 0.15F);
+@@ -2723,7 +_,7 @@
+             double xd = Math.clamp(delta.x, -0.15F, 0.15F);
+             double zd = Math.clamp(delta.z, -0.15F, 0.15F);
              double yd = Math.max(delta.y, -0.15F);
 -            if (yd < 0.0 && !this.getInBlockState().is(Blocks.SCAFFOLDING) && this.isSuppressingSlidingDownLadder() && this instanceof Player) {
 +            if (yd < 0.0 && !this.getInBlockState().isScaffolding(this) && this.isSuppressingSlidingDownLadder() && this instanceof Player) {
                  yd = 0.0;
              }
  
-@@ -2757,6 +_,7 @@
+@@ -2779,6 +_,7 @@
  
      @Override
      public void tick() {
@@ -470,48 +473,15 @@
          super.tick();
          this.updatingUsingItem();
          this.updateSwimAmount();
-@@ -2957,6 +_,7 @@
+@@ -2979,6 +_,7 @@
              ItemStack previous = lastEquipmentItems.get(slot);
              ItemStack current = this.getItemBySlot(slot);
              if (this.equipmentHasChanged(previous, current)) {
 +                net.minecraftforge.event.ForgeEventFactory.onLivingEquipmentChange(this, slot, previous, current);
                  if (changedItems == null) {
-                     changedItems = Maps.newEnumMap(EquipmentSlot.class);
+                     changedItems = new EnumMap<>(EquipmentSlot.class);
                  }
-@@ -3094,6 +_,10 @@
-         profiler.push("jump");
-         if (this.jumping && this.isAffectedByFluids()) {
-             double fluidHeight;
-+            var fluidType = this.getMaxHeightFluidType();
-+            if (!fluidType.isAir()) {
-+                fluidHeight = this.getFluidTypeHeight(fluidType);
-+            } else
-             if (this.isInLava()) {
-                 fluidHeight = this.getFluidHeight(FluidTags.LAVA);
-             } else {
-@@ -3104,15 +_,19 @@
-             double fluidJumpThreshold = this.getFluidJumpThreshold();
-             if (!inWaterAndHasFluidHeight || this.onGround() && !(fluidHeight > fluidJumpThreshold)) {
-                 if (!this.isInLava() || this.onGround() && this.isInShallowFluid(FluidTags.LAVA)) {
-+                    if (fluidType.isAir() || this.onGround() && !(fluidHeight > fluidJumpThreshold)) {
-                     if ((this.onGround() || inWaterAndHasFluidHeight && fluidHeight <= fluidJumpThreshold) && this.noJumpDelay == 0) {
-                         this.jumpFromGround();
-                         this.noJumpDelay = 10;
-                     }
-+                    } else {
-+                        this.jumpInFluid(fluidType);
-+                    }
-                 } else {
--                    this.jumpInLiquid(FluidTags.LAVA);
-+                    this.jumpInFluid(net.minecraftforge.common.ForgeMod.LAVA_TYPE.get());
-                 }
-             } else {
--                this.jumpInLiquid(FluidTags.WATER);
-+                this.jumpInFluid(net.minecraftforge.common.ForgeMod.WATER_TYPE.get());
-             }
-         } else {
-             this.noJumpDelay = 0;
-@@ -3436,8 +_,11 @@
+@@ -3444,8 +_,11 @@
  
      private void updatingUsingItem() {
          if (this.isUsingItem()) {
@@ -524,7 +494,7 @@
                  this.updateUsingItem(this.useItem);
              } else {
                  this.stopUsingItem();
-@@ -3480,8 +_,12 @@
+@@ -3488,8 +_,12 @@
      }
  
      protected void updateUsingItem(final ItemStack useItem) {
@@ -538,7 +508,7 @@
              this.completeUsingItem();
          }
      }
-@@ -3509,8 +_,10 @@
+@@ -3517,8 +_,10 @@
      public void startUsingItem(final InteractionHand hand) {
          ItemStack itemStack = this.getItemInHand(hand);
          if (!itemStack.isEmpty() && !this.isUsingItem()) {
@@ -550,7 +520,7 @@
              if (!this.level().isClientSide()) {
                  this.updatePlayersWithNewEquipment((ServerLevel)this.level(), List.of(Pair.of(hand.asEquipmentSlot(), this.useItem)));
                  this.setLivingEntityFlag(1, true);
-@@ -3569,6 +_,9 @@
+@@ -3577,6 +_,9 @@
                  p = p.xRot(-this.getXRot() * (float) (Math.PI / 180.0));
                  p = p.yRot(-this.getYRot() * (float) (Math.PI / 180.0));
                  p = p.add(this.getX(), this.getEyeY(), this.getZ());
@@ -560,7 +530,7 @@
                  this.level().addParticle(breakParticle, p.x, p.y, p.z, d.x, d.y + 0.05, d.z);
              }
          }
-@@ -3581,7 +_,9 @@
+@@ -3589,7 +_,9 @@
                  this.releaseUsingItem();
              } else {
                  if (!this.useItem.isEmpty() && this.isUsingItem()) {
@@ -570,7 +540,7 @@
                      if (result != this.useItem) {
                          this.setItemInHand(hand, result);
                      }
-@@ -3615,7 +_,13 @@
+@@ -3623,7 +_,13 @@
          ItemStack itemInUsedHand = this.getItemInHand(this.getUsedItemHand());
          if (!this.useItem.isEmpty() && ItemStack.isSameItem(itemInUsedHand, this.useItem)) {
              this.useItem = itemInUsedHand;
@@ -584,7 +554,7 @@
              if (this.useItem.useOnRelease()) {
                  this.updatingUsingItem();
              }
-@@ -3625,6 +_,7 @@
+@@ -3633,6 +_,7 @@
      }
  
      public void stopUsingItem() {
@@ -592,18 +562,18 @@
          if (!this.level().isClientSide()) {
              boolean wasUsingItem = this.isUsingItem();
              this.recentKineticEnemies = null;
-@@ -3721,7 +_,9 @@
+@@ -3729,7 +_,9 @@
              }
  
-             if (this.canRandomlyTeleportTo(xx, y, zz)) {
--                this.teleportTo(xx, y, zz);
-+                var event = net.minecraftforge.event.ForgeEventFactory.onEntityRandomTeleport(this, xx, y, zz);
+             if (this.canRandomlyTeleportTo(x, y, z)) {
+-                this.teleportTo(x, y, z);
++                var event = net.minecraftforge.event.ForgeEventFactory.onEntityRandomTeleport(this, x, y, z);
 +                if (event == null) return false;
 +                this.teleportTo(event.getTargetX(), event.getTargetY(), event.getTargetZ());
                  if (showParticles) {
                      level.broadcastEntityEvent(this, (byte)46);
                  }
-@@ -3804,8 +_,7 @@
+@@ -3812,8 +_,7 @@
  
      public boolean startSleeping(final BlockPos bedPosition) {
          BlockState blockState = this.level().getBlockState(bedPosition);
@@ -613,7 +583,7 @@
              if (sleepHeight.isEmpty()) {
                  return false;
              }
-@@ -3815,30 +_,23 @@
+@@ -3823,30 +_,23 @@
              }
  
              this.setPosToBed(sleepHeight.getAsDouble(), bedPosition);
@@ -646,15 +616,14 @@
      }
  
      private void setPosToBed(final double sleepHeight, final BlockPos bedPosition) {
-@@ -3847,19 +_,15 @@
-     }
+@@ -3856,18 +_,16 @@
  
      private boolean checkBedExists() {
--        return this.getSleepingPos().map(bedPosition -> {
+         return this.getSleepingPos().map(bedPosition -> {
 -            BlockState state = this.level().getBlockState(bedPosition);
 -            return state.getBlock() instanceof AbstractBedBlock bedBlock && bedBlock.getSleepHeight(state, this.level(), bedPosition).isPresent();
--        }).orElse(false);
-+        return this.getSleepingPos().map(bedPosition -> net.minecraftforge.event.ForgeEventFactory.fireSleepingLocationCheck(this, bedPosition)).orElse(false);
++            return net.minecraftforge.event.ForgeEventFactory.fireSleepingLocationCheck(this, bedPosition);
+         }).orElse(false);
      }
  
      public void stopSleeping() {
@@ -669,7 +638,7 @@
                  Vec3 standUp = AbstractBedBlock.findStandUpPosition(this.getType(), this.level(), bedPosition, facing, this.getYRot()).orElseGet(() -> {
                      BlockPos above = bedPosition.above();
                      return new Vec3(above.getX() + 0.5, above.getY() + 0.1, above.getZ() + 0.5);
-@@ -3879,7 +_,9 @@
+@@ -3887,7 +_,9 @@
  
      public @Nullable Direction getBedOrientation() {
          BlockPos bedPos = this.getSleepingPos().orElse(null);
@@ -680,7 +649,7 @@
      }
  
      @Override
-@@ -3888,7 +_,7 @@
+@@ -3896,7 +_,7 @@
      }
  
      public ItemStack getProjectile(final ItemStack heldWeapon) {
@@ -689,7 +658,7 @@
      }
  
      private static @EntityEvent.Value byte entityEventForEquipmentBreak(final EquipmentSlot equipmentSlot) {
-@@ -3940,6 +_,8 @@
+@@ -3948,6 +_,8 @@
      }
  
      public EquipmentSlot getEquipmentSlotForItem(final ItemStack itemStack) {
@@ -698,7 +667,7 @@
          Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
          return equippable != null && this.canUseSlot(equippable.slot()) ? equippable.slot() : EquipmentSlot.MAINHAND;
      }
-@@ -4107,6 +_,43 @@
+@@ -4119,6 +_,43 @@
      }
  
      public record Fallsounds(SoundEvent small, SoundEvent big) {

@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -128,6 +_,8 @@
+@@ -127,6 +_,8 @@
      private int viewDistance;
      private int simulationDistance;
      private int sendAllPlayerInfoIn;
@@ -9,7 +9,7 @@
  
      public PlayerList(
          final MinecraftServer server,
-@@ -191,6 +_,7 @@
+@@ -190,6 +_,7 @@
          playerConnection.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
          playerConnection.send(new ClientboundSetHeldSlotPacket(player.getInventory().getSelectedSlot()));
          RecipeManager recipeManager = this.server.getRecipeManager();
@@ -17,7 +17,7 @@
          playerConnection.send(
              new ClientboundUpdateRecipesPacket(recipeManager.getSynchronizedItemProperties(), recipeManager.getSynchronizedStonecutterRecipes())
          );
-@@ -225,6 +_,7 @@
+@@ -224,6 +_,7 @@
          player.initInventoryMenu();
          this.server.notificationManager().playerJoined(player);
          playerConnection.resumeFlushing();
@@ -25,7 +25,7 @@
      }
  
      protected void updateEntireScoreboard(final ServerScoreboard scoreboard, final ServerPlayer player) {
-@@ -294,6 +_,7 @@
+@@ -293,6 +_,7 @@
      }
  
      protected void save(final ServerPlayer player) {
@@ -33,7 +33,7 @@
          this.playerIo.save(player);
          ServerStatsCounter stats = this.stats.get(player.getUUID());
          if (stats != null) {
-@@ -307,6 +_,7 @@
+@@ -306,6 +_,7 @@
      }
  
      public void remove(final ServerPlayer player) {
@@ -41,7 +41,7 @@
          ServerLevel level = player.level();
          player.awardStat(Stats.LEAVE_GAME);
          this.save(player);
-@@ -437,6 +_,7 @@
+@@ -436,6 +_,7 @@
          this.playersByUUID.put(player.getUUID(), player);
          player.initInventoryMenu();
          player.setHealth(player.getHealth());
@@ -49,7 +49,7 @@
          ServerPlayer.RespawnConfig respawnConfig = player.getRespawnConfig();
          if (!keepAllPlayerData && respawnConfig != null) {
              LevelData.RespawnData respawnData = respawnConfig.respawnData();
-@@ -550,6 +_,7 @@
+@@ -549,6 +_,7 @@
      }
  
      public void op(final NameAndId nameAndId, final Optional<LevelBasedPermissionSet> permissions, final Optional<Boolean> canBypassPlayerLimit) {
@@ -57,7 +57,7 @@
          this.ops
              .add(
                  new ServerOpListEntry(
-@@ -563,6 +_,7 @@
+@@ -562,6 +_,7 @@
      }
  
      public void deop(final NameAndId nameAndId) {
@@ -65,7 +65,7 @@
          if (this.ops.remove(nameAndId)) {
              ServerPlayer player = this.getPlayer(nameAndId.id());
              if (player != null) {
-@@ -830,11 +_,11 @@
+@@ -829,11 +_,11 @@
      }
  
      public List<ServerPlayer> getPlayers() {
@@ -79,7 +79,7 @@
      }
  
      public @Nullable ServerPlayer getPlayer(final UUID uuid) {
-@@ -860,6 +_,7 @@
+@@ -859,6 +_,7 @@
              advancements.reload(this.server.getAdvancements());
          }
  
@@ -87,7 +87,7 @@
          this.broadcastAll(new ClientboundUpdateTagsPacket(TagNetworkSerialization.serializeTagsToNetwork(this.registries)));
          RecipeManager recipeManager = this.server.getRecipeManager();
          ClientboundUpdateRecipesPacket recipes = new ClientboundUpdateRecipesPacket(
-@@ -870,5 +_,9 @@
+@@ -869,5 +_,9 @@
              player.connection.send(recipes);
              player.getRecipeBook().sendInitialRecipeBook(player);
          }

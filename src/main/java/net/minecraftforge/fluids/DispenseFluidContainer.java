@@ -5,9 +5,11 @@
 
 package net.minecraftforge.fluids;
 
-import net.minecraft.world.level.block.DispenserBlock;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.DropItemDispenseBehavior;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -20,8 +22,9 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Fills or drains a fluid container item using a Dispenser.
  */
-public class DispenseFluidContainer extends DefaultDispenseItemBehavior {
+public class DispenseFluidContainer implements DispenseBehavior {
     private static final DispenseFluidContainer INSTANCE = new DispenseFluidContainer();
+    public static final MapCodec<DispenseFluidContainer> MAP_CODEC = MapCodec.unit(INSTANCE);
 
     public static DispenseFluidContainer getInstance() {
         return INSTANCE;
@@ -29,11 +32,9 @@ public class DispenseFluidContainer extends DefaultDispenseItemBehavior {
 
     private DispenseFluidContainer() {}
 
-    private final DefaultDispenseItemBehavior dispenseBehavior = new DefaultDispenseItemBehavior();
-
     @Override
     @NotNull
-    public ItemStack execute(@NotNull BlockSource source, @NotNull ItemStack stack) {
+    public DispenseBehavior.DispenseResult execute(@NotNull BlockSource source, @NotNull ItemStack stack) {
         if (FluidUtil.getFluidContained(stack).isPresent())
             return dumpContainer(source, stack);
         else
@@ -44,7 +45,7 @@ public class DispenseFluidContainer extends DefaultDispenseItemBehavior {
      * Picks up fluid in front of a Dispenser and fills a container with it.
      */
     @NotNull
-    private ItemStack fillContainer(@NotNull BlockSource source, @NotNull ItemStack stack) {
+    private DispenseBehavior.DispenseResult fillContainer(@NotNull BlockSource source, @NotNull ItemStack stack) {
         Level level = source.level();
         Direction dispenserFacing = source.state().getValue(DispenserBlock.FACING);
         BlockPos blockpos = source.pos().relative(dispenserFacing);
@@ -53,31 +54,31 @@ public class DispenseFluidContainer extends DefaultDispenseItemBehavior {
         ItemStack resultStack = actionResult.getResult();
 
         if (!actionResult.isSuccess() || resultStack.isEmpty())
-            return super.execute(source, stack);
+            return DispenseBehavior.DispenseResult.failure();
 
         if (stack.getCount() == 1)
-            return resultStack;
+            return DispenseBehavior.DispenseResult.success(resultStack);
 
         source.blockEntity().insertItem(resultStack);
 
         if (!resultStack.isEmpty())
-            this.dispenseBehavior.dispense(source, resultStack);
+            DropItemDispenseBehavior.spawnItem(source, resultStack);
 
         ItemStack stackCopy = stack.copy();
         stackCopy.shrink(1);
-        return stackCopy;
+        return DispenseBehavior.DispenseResult.success(stackCopy);
     }
 
     /**
      * Drains a filled container and places the fluid in front of the Dispenser.
      */
     @NotNull
-    private ItemStack dumpContainer(BlockSource source, @NotNull ItemStack stack) {
+    private DispenseBehavior.DispenseResult dumpContainer(BlockSource source, @NotNull ItemStack stack) {
         ItemStack singleStack = stack.copy();
         singleStack.setCount(1);
         IFluidHandlerItem fluidHandler = FluidUtil.getFluidHandler(singleStack).orElse(null);
         if (fluidHandler == null)
-            return super.execute(source, stack);
+            return DispenseBehavior.DispenseResult.failure();
 
         FluidStack fluidStack = fluidHandler.drain(FluidType.BUCKET_VOLUME, IFluidHandler.FluidAction.EXECUTE);
         Direction dispenserFacing = source.state().getValue(DispenserBlock.FACING);
@@ -88,18 +89,23 @@ public class DispenseFluidContainer extends DefaultDispenseItemBehavior {
             ItemStack drainedStack = result.getResult();
 
             if (drainedStack.getCount() == 1)
-                return drainedStack;
+                return DispenseBehavior.DispenseResult.success(drainedStack);
 
             if (!drainedStack.isEmpty()) {
                 source.blockEntity().insertItem(drainedStack);
-                this.dispenseBehavior.dispense(source, drainedStack);
+                DropItemDispenseBehavior.spawnItem(source, drainedStack);
             }
 
             ItemStack stackCopy = drainedStack.copy();
             stackCopy.shrink(1);
-            return stackCopy;
+            return DispenseBehavior.DispenseResult.success(stackCopy);
         } else {
-            return this.dispenseBehavior.dispense(source, stack);
+            return DispenseBehavior.DispenseResult.failure();
         }
+    }
+
+    @Override
+    public MapCodec<DispenseFluidContainer> codec() {
+        return MAP_CODEC;
     }
 }

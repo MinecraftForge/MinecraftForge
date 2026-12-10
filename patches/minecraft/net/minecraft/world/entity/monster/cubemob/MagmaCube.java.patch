@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/monster/cubemob/MagmaCube.java
 +++ b/net/minecraft/world/entity/monster/cubemob/MagmaCube.java
-@@ -96,17 +_,28 @@
+@@ -97,17 +_,28 @@
          float sizeJumpBoostPower = this.getSize() * 0.1F;
          this.setDeltaMovement(movement.x, this.getJumpPower() + sizeJumpBoostPower, movement.z);
          this.needsSync = true;
@@ -9,9 +9,9 @@
  
 +    /** @deprecated Forge - Use {@link #jumpInFluid(net.minecraftforge.fluids.FluidType)} */
      @Override
-     protected void jumpInLiquid(final TagKey<Fluid> type) {
--        if (type == FluidTags.LAVA) {
-+        this.jumpInLiquidInternal(() -> type == FluidTags.LAVA, () -> super.jumpInLiquid(type));
+     protected void jumpInLiquid(final List<Holder<Fluid>> fluidTypes) {
+-        if (fluidTypes.size() == 1 && fluidTypes.getFirst().is(FluidIds.LAVA)) {
++        this.jumpInLiquidInternal(() -> fluidTypes.size() == 1 && fluidTypes.getFirst().is(FluidIds.LAVA), () -> super.jumpInLiquid(fluidTypes));
 +    }
 +
 +    private void jumpInLiquidInternal(java.util.function.BooleanSupplier isLava, Runnable onSuper) {
@@ -20,7 +20,7 @@
              this.setDeltaMovement(movement.x, 0.22F + this.getSize() * 0.05F, movement.z);
              this.needsSync = true;
          } else {
--            super.jumpInLiquid(type);
+-            super.jumpInLiquid(fluidTypes);
 +            onSuper.run();
          }
 +    }

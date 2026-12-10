@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/animal/golem/CopperGolem.java
 +++ b/net/minecraft/world/entity/animal/golem/CopperGolem.java
-@@ -214,7 +_,7 @@
+@@ -224,7 +_,7 @@
          }
  
          Level level = this.level();

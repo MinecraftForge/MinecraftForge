@@ -1,7 +1,7 @@
 {
   "pack": {
     "description": "Forge tests resource pack",
-    "max_format": 121,
-    "min_format": 121
+    "max_format": 129,
+    "min_format": 129
   }
 }

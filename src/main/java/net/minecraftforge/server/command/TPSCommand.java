@@ -8,6 +8,7 @@ package net.minecraftforge.server.command;
 import java.text.DecimalFormat;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
@@ -25,7 +26,7 @@ class TPSCommand
     static ArgumentBuilder<CommandSourceStack, ?> register()
     {
         return Commands.literal("tps")
-            .requires(Commands.hasPermission(Commands.LEVEL_ALL))
+            .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL))
             .then(Commands.argument("dim", DimensionArgument.dimension())
                 .executes(ctx -> sendTime(ctx.getSource(), DimensionArgument.getDimension(ctx, "dim")))
             )
@@ -50,7 +51,7 @@ class TPSCommand
         if (times == null) // Null means the world is unloaded. Not invalid. That's taken care of by DimensionArgument itself.
             times = UNLOADED;
 
-        final Registry<DimensionType> reg = cs.registryAccess().lookupOrThrow(Registries.DIMENSION_TYPE);
+        final Registry<DimensionType> reg = cs.getServer().registryAccess().lookupOrThrow(Registries.DIMENSION_TYPE);
         double worldTickTime = mean(times) * 1.0E-6D;
         double worldTPS = Math.min(1000.0 / worldTickTime, 20);
         cs.sendSuccess(() -> Component.translatable("commands.forge.tps.summary.named", dim.dimension().identifier().toString(), reg.getKey(dim.dimensionType()).toString(), TIME_FORMATTER.format(worldTickTime), TIME_FORMATTER.format(worldTPS)), false);

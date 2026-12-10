@@ -20,8 +20,10 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.synchronization.SuggestionProviders;
+import net.minecraft.commands.suggestions.AskServer;
+import net.minecraft.commands.suggestions.CustomSuggestion;
+import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion;
+import net.minecraft.server.permissions.PermissionSetSupplier;
 import net.minecraft.network.chat.*;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
@@ -45,7 +47,12 @@ public class ClientCommandHandler {
         final ClientPacketListener connection = event.getPlayer().connection;
         // Some custom server implementations do not send ClientboundCommandsPacket, so we provide a fallback:
         // Must set this, so that suggestions for client-only commands work, if server never sends commands packet
-        connection.commands = mergeServerCommands(new CommandDispatcher<>(), CommandBuildContext.simple(connection.registryAccess(), connection.enabledFeatures()));
+        if (connection.commandSuggestions == null) {
+            var context = CommandBuildContext.simple(connection.enabledFeatures());
+            @SuppressWarnings("unchecked")
+            var merged = mergeServerCommands(new com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.suggestions.SuggestionContext>(), context);
+            connection.commandSuggestions = new net.minecraft.commands.SuggestionBox(merged);
+        }
     }
 
     /*
@@ -55,7 +62,7 @@ public class ClientCommandHandler {
      * with server commands in suggestions
      */
     @ApiStatus.Internal
-    public static <T extends SharedSuggestionProvider> CommandDispatcher<T> mergeServerCommands(CommandDispatcher<T> serverCommands, CommandBuildContext buildContext) {
+    public static <T extends PermissionSetSupplier> CommandDispatcher<T> mergeServerCommands(CommandDispatcher<T> serverCommands, CommandBuildContext buildContext) {
         CommandDispatcher<CommandSourceStack> commandsTemp = new CommandDispatcher<>();
         RegisterClientCommandsEvent.BUS.post(new RegisterClientCommandsEvent(commandsTemp, buildContext));
 
@@ -73,7 +80,7 @@ public class ClientCommandHandler {
             @SuppressWarnings("unchecked")
             var shared = (SuggestionProvider<T>)(SuggestionProvider<?>)suggestions;
             var suggestionProvider = shared; //SuggestionProviders.safelySwap(shared);
-            if (suggestionProvider == SuggestionProviders.ASK_SERVER) {
+            if (suggestionProvider instanceof CustomSuggestion.BrigadierWrapper<?> w && (w.suggestion() == AskServer.INSTANCE || w.suggestion() instanceof ServerOnlyCustomSuggestion)) {
                 suggestionProvider = (context, _) -> {
                     ClientCommandSourceStack source = getSource();
                     StringReader reader = new StringReader(context.getInput());

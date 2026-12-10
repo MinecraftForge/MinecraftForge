@@ -25,7 +25,7 @@
 +        this.potted = null; // Unused, redirected by coremod
 +        this.flowerDelegate = p_53528_;
 +        if (emptyPot == null) {
-+            this.fullPots = Maps.newHashMap();
++            this.fullPots = new HashMap<>();
 +            this.emptyPot = null;
 +        } else {
 +            this.fullPots = java.util.Collections.emptyMap();

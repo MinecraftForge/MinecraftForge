@@ -1,6 +1,6 @@
 --- a/net/minecraft/tags/BiomeTags.java
 +++ b/net/minecraft/tags/BiomeTags.java
-@@ -98,4 +_,12 @@
+@@ -101,4 +_,12 @@
      private static TagKey<Biome> create(final String name) {
          return TagKey.create(Registries.BIOME, Identifier.withDefaultNamespace(name));
      }

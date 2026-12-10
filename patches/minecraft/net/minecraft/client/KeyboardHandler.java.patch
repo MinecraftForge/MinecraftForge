@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/KeyboardHandler.java
 +++ b/net/minecraft/client/KeyboardHandler.java
-@@ -496,7 +_,7 @@
+@@ -509,7 +_,7 @@
                  if (screen != null) {
                      try {
                          if (action != 1 && action != -1) {
@@ -9,7 +9,7 @@
                                  if (options.keyDebugModifier.matches(event)) {
                                      this.usedDebugKeyAsModifier = false;
                                  }
-@@ -505,7 +_,7 @@
+@@ -518,7 +_,7 @@
                              }
                          } else {
                              screen.afterKeyboardAction();
@@ -18,7 +18,7 @@
                                  if (this.minecraft.gui.screen() == null) {
                                      InputConstants.Key key = InputConstants.getKey(event);
                                      KeyMapping.set(key, false);
-@@ -578,6 +_,7 @@
+@@ -591,6 +_,7 @@
                      }
                  }
              }
@@ -26,7 +26,7 @@
          }
      }
  
-@@ -586,7 +_,7 @@
+@@ -599,7 +_,7 @@
              Screen screen = this.minecraft.gui.screen();
              if (screen != null && this.minecraft.gui.overlay() == null) {
                  try {

@@ -14,7 +14,7 @@
          this.paramSet = paramSet;
          this.randomSequence = randomSequence;
 -        this.pools = pools;
-+        this.pools = Lists.newArrayList(pools);
++        this.pools = new ArrayList<>(pools);
          this.modifier = modifier;
      }
  

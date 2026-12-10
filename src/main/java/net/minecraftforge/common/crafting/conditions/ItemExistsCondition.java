@@ -28,7 +28,7 @@ public record ItemExistsCondition(Identifier item) implements ICondition {
     public boolean test(IContext context, DynamicOps<?> ops) {
         // Check the actual deserialization context if possible
         if (ops instanceof RegistryOps<?> reg) {
-            Optional<HolderGetter<Item>> items = reg.getter(Registries.ITEM);
+            var items = reg.getter(Registries.ITEM);
             if (items.isPresent()) {
                 var key = ResourceKey.create(Registries.ITEM, this.item);
                 return items.get().get(key).isPresent();

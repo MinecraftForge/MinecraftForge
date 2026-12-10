@@ -2,9 +2,9 @@
 +++ b/com/mojang/realmsclient/gui/screens/RealmsResetWorldScreen.java
 @@ -300,7 +_,7 @@
              int y = this.getY();
-             graphics.blit(RenderPipelines.GUI_TEXTURED, this.image, x + 2, y + 2, 0.0F, 0.0F, 56, 56, 56, 56, 56, 56, color);
-             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_FRAME_SPRITE, x, y, 60, 60, color);
--            int textColor = hoveredOrFocused ? -6250336 : -1;
+             graphics.blit(GuiPipeline.TEXTURED, this.image, x + 2, y + 2, 0.0F, 0.0F, 56, 56, 56, 56, 56, 56, color);
+             graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_FRAME_SPRITE, x, y, 60, 60, color);
+-            int textColor = isHighlighted ? -6250336 : -1;
 +            int textColor = getFGColor();
              graphics.centeredText(RealmsResetWorldScreen.this.font, this.getMessage(), x + 28, y - 14, textColor);
          }

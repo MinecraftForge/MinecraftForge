@@ -6,22 +6,22 @@
  @OnlyIn(Dist.CLIENT)
 -public class KeyMapping implements Comparable<KeyMapping> {
 +public class KeyMapping implements Comparable<KeyMapping>, net.minecraftforge.client.extensions.IForgeKeyMapping {
-     private static final Map<String, KeyMapping> ALL = Maps.newHashMap();
--    private static final Map<InputConstants.Key, List<KeyMapping>> MAP = Maps.newHashMap();
+     private static final Map<String, KeyMapping> ALL = new HashMap<>();
+-    private static final Map<InputConstants.Key, List<KeyMapping>> MAP = new HashMap<>();
 +    private static final net.minecraftforge.client.settings.KeyMappingLookup MAP = new net.minecraftforge.client.settings.KeyMappingLookup();
      private final String name;
      private final InputConstants.Key defaultKey;
      private final KeyMapping.Category category;
-@@ -39,7 +_,7 @@
-     }
+@@ -40,7 +_,7 @@
  
      private static void forAllKeyMappings(final InputConstants.Key key, final Consumer<KeyMapping> operation) {
--        List<KeyMapping> keyMappings = MAP.get(key);
-+        List<KeyMapping> keyMappings = MAP.getAll(key);
-         if (keyMappings != null && !keyMappings.isEmpty()) {
-             for (KeyMapping keyMapping : keyMappings) {
-                 operation.accept(keyMapping);
-@@ -106,7 +_,7 @@
+         if (!key.equals(InputConstants.UNKNOWN)) {
+-            List<KeyMapping> keyMappings = MAP.get(key);
++            List<KeyMapping> keyMappings = MAP.getAll(key);
+             if (keyMappings != null && !keyMappings.isEmpty()) {
+                 for (KeyMapping keyMapping : keyMappings) {
+                     operation.accept(keyMapping);
+@@ -108,7 +_,7 @@
      }
  
      public boolean isDown() {
@@ -30,7 +30,7 @@
      }
  
      public KeyMapping.Category getCategory() {
-@@ -147,8 +_,17 @@
+@@ -149,8 +_,17 @@
          if (this.category == o.category) {
              return this.order == o.order ? I18n.get(this.name).compareTo(I18n.get(o.name)) : Integer.compare(this.order, o.order);
          } else {
@@ -49,7 +49,7 @@
      }
  
      public static Supplier<Component> createNameSupplier(final String key) {
-@@ -157,6 +_,20 @@
+@@ -159,6 +_,20 @@
      }
  
      public boolean same(final KeyMapping that) {
@@ -70,7 +70,7 @@
          return this.key.equals(that.key);
      }
  
-@@ -177,11 +_,13 @@
+@@ -179,11 +_,13 @@
      }
  
      public Component getTranslatedKeyMessage() {
@@ -85,7 +85,7 @@
      }
  
      public String saveString() {
-@@ -193,11 +_,94 @@
+@@ -195,11 +_,94 @@
      }
  
      private void registerMapping(final InputConstants.Key key) {

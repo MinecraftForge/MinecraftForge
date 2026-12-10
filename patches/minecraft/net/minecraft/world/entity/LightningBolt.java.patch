@@ -2,7 +2,7 @@
 +++ b/net/minecraft/world/entity/LightningBolt.java
 @@ -39,6 +_,7 @@
      private @Nullable ServerPlayer cause;
-     private final Set<Entity> hitEntities = Sets.newHashSet();
+     private final Set<Entity> hitEntities = new HashSet<>();
      private int blocksSetOnFire;
 +    private float damage = 5.0F;
  

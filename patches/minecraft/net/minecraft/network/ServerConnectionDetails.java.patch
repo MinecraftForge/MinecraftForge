@@ -1,0 +1,11 @@
+--- a/net/minecraft/network/ServerConnectionDetails.java
++++ b/net/minecraft/network/ServerConnectionDetails.java
+@@ -52,7 +_,7 @@
+     }
+ 
+     public String hostForIntentPacket() {
+-        return this.properties.isEmpty() ? this.host : this.host + "?" + this.properties.asString();
++        return net.minecraftforge.network.NetworkContext.enhanceHostName(this);
+     }
+ 
+     public static ServerConnectionDetails fromIntentPacket(final String host, final int port) {

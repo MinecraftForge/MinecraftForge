@@ -16,12 +16,10 @@ import org.jetbrains.annotations.ApiStatus;
 import io.netty.util.AttributeKey;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.network.Connection;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.ServerConnectionDetails;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.network.ConfigurationTask;
 import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
-import net.minecraftforge.network.NetworkContext.NetworkMismatchData.Version;
 import net.minecraftforge.network.packets.ModVersions;
 
 public class NetworkContext {
@@ -91,24 +89,21 @@ public class NetworkContext {
      * TODO: Move out of the Intention packet and into a immediately sent Login custom payload? Which should arrive before we get to config stage?
      */
     @ApiStatus.Internal
-    public static String enhanceHostName(String hostName) {
-        return String.join("\0", hostName, MARKER);
+    public static String enhanceHostName(ServerConnectionDetails server) {
+    	var withForge = server.properties().with(MARKER, Integer.toString(NET_VERSION));
+		return server.host() + '?' + withForge.asString();
     }
 
     @ApiStatus.Internal
-    public void processIntention(String hostName) {
+    public void processIntention(ServerConnectionDetails details) {
         this.type = ConnectionType.VANILLA;
         this.netVersion = 0;
 
-        int idx = hostName.indexOf('\0');
-        if (idx != -1) {
-            for (var pt : hostName.split("\0")) {
-                if (pt.startsWith(MARKER)) {
-                    this.type = ConnectionType.MODDED;
-                    if (pt.length() > MARKER.length())
-                        this.netVersion = Integer.valueOf(pt.substring(MARKER.length()));
-                }
-            }
+        var value = details.properties().get(MARKER);
+        if (value != null) {
+        	this.type = ConnectionType.MODDED;
+        	if (!value.isEmpty())
+        		this.netVersion = Integer.valueOf(value);
         }
     }
 

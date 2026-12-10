@@ -348,7 +348,9 @@ public class PlantTypePlacementTest extends BaseTestMod {
     // 4 on Z to allow 2 spaces in the dark area to test good and bad (WALL GOOD BAD WALL)
     @GameTest(structure = "forge:empty16x4x16")
     public void mushroom(GameTestHelper helper) {
-        // MushroomBlock = (SOLID && Light < 13) || Tag.MUSHROOM_GROW_BLOCK
+        // 26.4: MushroomBlock.canSurvive = canSupportCenter (sturdy top face / solid top center).
+        // It survives on blocks with a solid top center (full cubes like stone & glass, single fence posts),
+        // but NOT on blocks whose top face is a step (stairs). The light requirement now only gates spreading (canSpreadTo).
         var plants = plants(MushroomBlock.class);
 
         helper.makeFloor(STONE, 0);
@@ -366,15 +368,19 @@ public class PlantTypePlacementTest extends BaseTestMod {
             var dark = new BlockPos(7, 1, 7);
 
             for (var plant : plants) {
-                // Its on STONE, should survive
+                // GOOD: on STONE (solid top center) -> survives
                 canSurvive(helper, dark, plant);
-                var bad = dark.south();
 
-                // Should fail on GLASS because not solid
-                helper.setBlock(bad, GLASS);
-                helper.setAndAssertBlock(bad.above(), plant);
-                var state = helper.getBlockState(bad.above());
-                helper.assertFalse(state.canSurvive(helper.getLevel(), helper.absolutePos(bad.above())), () -> name(state) + " can survive on " + name(helper.getBlockState(bad)));
+                // GOOD: on GLASS (solid top center, full cube) -> survives
+                // 26.4: canSupportCenter makes glass (a sturdy top face) a valid support, so this is now a positive case.
+                var glass = dark.south();
+                helper.setBlock(glass, GLASS);
+                canSurvive(helper, glass.above(), plant);
+
+                // BAD: on STAIRS (top face is a step, no solid top center) -> should NOT survive
+                var stairs = dark.north();
+                helper.setBlock(stairs, STONE_STAIRS);
+                cannotSurvive(helper, stairs.above(), plant);
 
                 dark = dark.east(2);
             }
@@ -503,6 +509,13 @@ public class PlantTypePlacementTest extends BaseTestMod {
         var state = helper.getBlockState(pos);
         var soil = helper.getBlockState(pos.below());
         helper.assertTrue(state.canSurvive(helper.getLevel(), helper.absolutePos(pos)), () -> name(state) + " can not survive on " + name(soil));
+    }
+
+    public static void cannotSurvive(GameTestHelper helper, BlockPos pos, Block expected) {
+        helper.setAndAssertBlock(pos, expected);
+        var state = helper.getBlockState(pos);
+        var soil = helper.getBlockState(pos.below());
+        helper.assertFalse(state.canSurvive(helper.getLevel(), helper.absolutePos(pos)), () -> name(state) + " should not survive on " + name(soil));
     }
 
     private static Collection<Block> testTag(GameTestHelper helper, TagKey<Block> tag, Collection<Block> expected) {

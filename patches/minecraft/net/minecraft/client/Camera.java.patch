@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/Camera.java
 +++ b/net/minecraft/client/Camera.java
-@@ -228,11 +_,13 @@
+@@ -231,11 +_,13 @@
          }
  
          float fov = this.minecraft.options.fov().get().intValue() * Mth.lerp(partialTicks, this.oldFovModifier, this.fovModifier);
@@ -16,7 +16,7 @@
      }
  
      private float modifyFovBasedOnDeathOrFluid(final float partialTicks, float fov) {
-@@ -341,9 +_,13 @@
+@@ -350,9 +_,13 @@
      }
  
      protected void setRotation(final float yRot, final float xRot) {
@@ -31,7 +31,7 @@
          FORWARDS.rotate(this.rotation, this.forwards);
          UP.rotate(this.rotation, this.up);
          LEFT.rotate(this.rotation, this.left);
-@@ -374,6 +_,13 @@
+@@ -383,6 +_,13 @@
  
      public float yRot() {
          return this.yRot;

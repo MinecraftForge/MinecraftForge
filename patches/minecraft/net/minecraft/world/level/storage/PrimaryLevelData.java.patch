@@ -3,7 +3,7 @@
 @@ -45,6 +_,7 @@
      private boolean wasModded;
      private final Set<String> removedFeatureFlags;
-     private List<Integer> versionHistory;
+     private final List<Integer> versionHistory;
 +    private boolean confirmedExperimentalWarning = false;
  
      private PrimaryLevelData(

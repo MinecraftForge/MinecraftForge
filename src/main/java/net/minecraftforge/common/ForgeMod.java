@@ -7,9 +7,7 @@ package net.minecraftforge.common;
 
 import net.minecraft.DetectedVersion;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.commands.synchronization.ArgumentTypeInfos;
-import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
@@ -23,7 +21,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -31,6 +29,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.references.ItemIds;
 import net.minecraft.world.item.Items;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.level.material.FluidState;
@@ -138,11 +137,10 @@ public class ForgeMod {
         return ret;
     }
 
-    private static final DeferredRegister<ArgumentTypeInfo<?, ?>> COMMAND_ARGUMENT_TYPES = deferred(Registries.COMMAND_ARGUMENT_TYPE);
+    private static final DeferredRegister<SerializableArgument.Type<?>> COMMAND_ARGUMENT_TYPES = deferred(Registries.COMMAND_ARGUMENT_TYPE);
     static {
-        @SuppressWarnings({ "unchecked", "rawtypes", "unused" })
-        var v = COMMAND_ARGUMENT_TYPES.register("enum", () -> ArgumentTypeInfos.registerByClass(EnumArgument.class, new EnumArgument.Info()));
-        COMMAND_ARGUMENT_TYPES.register("modid", () -> ArgumentTypeInfos.registerByClass(ModIdArgument.class, SingletonArgumentInfo.contextFree(ModIdArgument::modIdArgument)));
+        COMMAND_ARGUMENT_TYPES.register("enum", () -> EnumArgument.TYPE);
+        COMMAND_ARGUMENT_TYPES.register("modid", () -> ModIdArgument.TYPE);
     }
 
     private static final DeferredRegister<Attribute> ATTRIBUTES = deferred(ForgeRegistries.Keys.ATTRIBUTES);
@@ -500,10 +498,13 @@ public class ForgeMod {
             // register fluids
             event.register(ForgeRegistries.Keys.FLUIDS, helper -> {
                 // set up properties
-                ForgeFlowingFluid.Properties properties = new ForgeFlowingFluid.Properties(MILK_TYPE, MILK, FLOWING_MILK).bucket(() -> Items.MILK_BUCKET);
+                Fluid.Properties fluidProperties = Fluid.Properties.of()
+                    .bucketItem(ItemIds.MILK_BUCKET)
+                    .soundEvent(BUCKET_FILL_MILK.get())
+                    .explosionResistance(100.0F);
+                ForgeFlowingFluid.Properties properties = new ForgeFlowingFluid.Properties(MILK_TYPE);
 
-                helper.register(MILK.getId(), new ForgeFlowingFluid.Source(properties));
-                helper.register(FLOWING_MILK.getId(), new ForgeFlowingFluid.Flowing(properties));
+                helper.register(MILK.getId(), new ForgeFlowingFluid(fluidProperties, properties));
             });
         }
     }
@@ -521,7 +522,7 @@ public class ForgeMod {
     }
 
     public static final PermissionNode<Boolean> USE_SELECTORS_PERMISSION = new PermissionNode<>("forge", "use_entity_selectors",
-            PermissionTypes.BOOLEAN, (player, _, _) -> player != null && Commands.LEVEL_GAMEMASTERS.check(player.permissions()));
+            PermissionTypes.BOOLEAN, (player, _, _) -> player != null && CommandPermissionLevels.LEVEL_GAMEMASTERS.check(player.permissions()));
 
     /**
      * TODO: Remove when {@link ForgeRegistry#addAlias(Identifier, Identifier)} is elevated to {@link IForgeRegistry}.

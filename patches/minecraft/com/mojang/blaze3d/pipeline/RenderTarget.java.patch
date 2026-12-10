@@ -1,6 +1,6 @@
 --- a/com/mojang/blaze3d/pipeline/RenderTarget.java
 +++ b/com/mojang/blaze3d/pipeline/RenderTarget.java
-@@ -96,7 +_,7 @@
+@@ -95,7 +_,7 @@
              this.width = width;
              this.height = height;
              if (this.depthFormat != null) {
@@ -9,7 +9,7 @@
                  this.depthTextureView = device.createTextureView(this.depthTexture);
              }
  
-@@ -140,5 +_,26 @@
+@@ -139,5 +_,26 @@
  
      public boolean hasDepth() {
          return this.depthFormat != null;

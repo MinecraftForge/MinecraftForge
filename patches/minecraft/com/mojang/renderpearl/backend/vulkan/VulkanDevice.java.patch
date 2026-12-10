@@ -1,6 +1,6 @@
 --- a/com/mojang/renderpearl/backend/vulkan/VulkanDevice.java
 +++ b/com/mojang/renderpearl/backend/vulkan/VulkanDevice.java
-@@ -213,7 +_,21 @@
+@@ -229,7 +_,21 @@
          final int depthOrLayers,
          final int mipLevels
      ) {

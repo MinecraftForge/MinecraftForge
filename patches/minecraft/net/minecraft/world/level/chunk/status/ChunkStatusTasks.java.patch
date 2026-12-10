@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/chunk/status/ChunkStatusTasks.java
 +++ b/net/minecraft/world/level/chunk/status/ChunkStatusTasks.java
-@@ -204,9 +_,15 @@
+@@ -229,9 +_,15 @@
              levelChunk.setFullStatus(holder::getFullStatus);
              levelChunk.runPostLoad();
              levelChunk.setLoaded(true);

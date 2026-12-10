@@ -1,6 +1,6 @@
 --- a/net/minecraft/core/registries/Registries.java
 +++ b/net/minecraft/core/registries/Registries.java
-@@ -342,6 +_,8 @@
+@@ -350,6 +_,8 @@
      }
  
      private static String registryDirPath(final ResourceKey<? extends Registry<?>> registryKey) {

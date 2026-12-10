@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/storage/loot/predicates/LootItemRandomChanceWithEnchantedBonusCondition.java
 +++ b/net/minecraft/world/level/storage/loot/predicates/LootItemRandomChanceWithEnchantedBonusCondition.java
-@@ -39,7 +_,11 @@
+@@ -43,7 +_,11 @@
  
      public boolean test(final LootContext context) {
          Entity killerEntity = context.getOptional(LootContextParams.ATTACKING_ENTITY);

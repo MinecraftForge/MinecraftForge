@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/inventory/FurnaceResultSlot.java
 +++ b/net/minecraft/world/inventory/FurnaceResultSlot.java
-@@ -49,5 +_,6 @@
+@@ -55,5 +_,6 @@
          }
  
          this.removeCount = 0;

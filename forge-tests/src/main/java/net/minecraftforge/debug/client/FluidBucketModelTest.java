@@ -16,8 +16,8 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.client.event.ModelEvent.BakeFluidModels;
@@ -44,9 +44,9 @@ public class FluidBucketModelTest extends BaseTestMod {
     private static final DeferredRegister<FluidType> FLUID_TYPES = DeferredRegister.create(ForgeRegistries.FLUID_TYPES, MODID);
 
 
-    private static ForgeFlowingFluid.Properties FLUID_PROPERTIES;
-    private static final RegistryObject<ForgeFlowingFluid.Source>  GAS_STILL   = FLUIDS.register("gas",         () -> new ForgeFlowingFluid.Source(FLUID_PROPERTIES));
-    private static final RegistryObject<ForgeFlowingFluid.Flowing> GAS_FLOWING = FLUIDS.register("gas_flowing", () -> new ForgeFlowingFluid.Flowing(FLUID_PROPERTIES));
+    private static Fluid.Properties FLUID_PROPS;
+    private static ForgeFlowingFluid.Properties FORGE_PROPS;
+    private static final RegistryObject<Fluid> GAS = FLUIDS.register("gas", () -> new ForgeFlowingFluid(FLUID_PROPS, FORGE_PROPS));
 
     private static final FluidType.Properties GAS_PROPERTIES = FluidType.Properties.create()
         .lightLevel(10)
@@ -78,7 +78,7 @@ public class FluidBucketModelTest extends BaseTestMod {
     });
 
     public static final RegistryObject<LiquidBlock> GAS_BLOCK = BLOCKS.register("gas", () -> new LiquidBlock(
-        GAS_STILL,
+        () -> (FlowingFluid) GAS.get(),
         Block.Properties.of()
             .replaceable()
             .noCollision()
@@ -86,14 +86,15 @@ public class FluidBucketModelTest extends BaseTestMod {
             .pushReaction(PushReaction.POPPED)
             .noLootTable()
             .liquid()
-            .sound(SoundType.EMPTY)
+            .noSound()
             .setId(BLOCKS.key("gas"))
     ));
 
-    public static final RegistryObject<BucketItem> GAS_BUCKET = ITEMS.register("gas_bucket", () -> new BucketItem(GAS_STILL, new Item.Properties().setId(ITEMS.key("gas_bucket"))));
+    public static final RegistryObject<BucketItem> GAS_BUCKET = ITEMS.register("gas_bucket", () -> new BucketItem(GAS, new Item.Properties().setId(ITEMS.key("gas_bucket"))));
 
     static {
-        FLUID_PROPERTIES = new ForgeFlowingFluid.Properties(GAS_TYPE, GAS_STILL, GAS_FLOWING).block(GAS_BLOCK).bucket(GAS_BUCKET);
+        FLUID_PROPS = Fluid.Properties.of().bucketItem(ITEMS.key("gas_bucket")).explosionResistance(100.0F);
+        FORGE_PROPS = new ForgeFlowingFluid.Properties(GAS_TYPE).block(GAS_BLOCK);
     }
 
 
@@ -113,7 +114,6 @@ public class FluidBucketModelTest extends BaseTestMod {
             null
         );
         var gas_baked = gas_model.bake(event.materials(), () -> "Gas");
-        event.register(GAS_STILL.get(), gas_baked);
-        event.register(GAS_FLOWING.get(), gas_baked);
+        event.register(GAS.get(), gas_baked);
     }
 }

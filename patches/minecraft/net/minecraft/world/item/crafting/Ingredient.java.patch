@@ -14,7 +14,7 @@
 -            ingredient -> ingredient.size() == 0 ? Optional.empty() : Optional.of(new Ingredient((HolderSet<Item>)ingredient)),
 -            ingredient -> ingredient.<HolderSet<Item>>map(i -> i.values).orElse(HolderSet.empty())
 +            ingredient -> ingredient.items().count() == 0 ? Optional.empty() : Optional.of(ingredient),
-+            ingredient -> ingredient.orElseGet(() -> Ingredient.of())
++            ingredient -> ingredient.orElseGet(() -> Ingredient.of(new ItemLike[0]))
          );
      public static final Codec<HolderSet<Item>> NON_AIR_HOLDER_SET_CODEC = HolderSetCodec.create(Registries.ITEM, Item.CODEC, false);
 -    public static final Codec<Ingredient> CODEC = ExtraCodecs.nonEmptyHolderSet(NON_AIR_HOLDER_SET_CODEC).xmap(Ingredient::new, i -> i.values);
@@ -33,7 +33,7 @@
          values.unwrap().ifRight(directValues -> {
              if (directValues.isEmpty()) {
                  throw new UnsupportedOperationException("Ingredients can't be empty");
-@@ -111,6 +_,36 @@
+@@ -120,6 +_,36 @@
          } else {
              return inputDisplay;
          }

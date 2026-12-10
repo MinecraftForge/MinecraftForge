@@ -37,8 +37,13 @@ import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
 import io.netty.handler.codec.DecoderException;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.CrashReport;
+import net.minecraft.ReportedException;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.ConnectionProtocol;
+import net.minecraft.network.DisconnectionDetails;
+import net.minecraft.network.PacketProcessor;
+import net.minecraft.server.permissions.PermissionSetSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder.Reference;
@@ -613,9 +618,9 @@ public final class ForgeHooks {
     public static FluidType getVanillaFluidType(Fluid fluid) {
         if (fluid == Fluids.EMPTY)
             return ForgeMod.EMPTY_TYPE.get();
-        if (fluid == Fluids.WATER || fluid == Fluids.FLOWING_WATER)
+        if (fluid == Fluids.WATER)
             return ForgeMod.WATER_TYPE.get();
-        if (fluid == Fluids.LAVA || fluid == Fluids.FLOWING_LAVA)
+        if (fluid == Fluids.LAVA)
             return ForgeMod.LAVA_TYPE.get();
         if (ForgeMod.MILK.filter(milk -> milk == fluid).isPresent() || ForgeMod.FLOWING_MILK.filter(milk -> milk == fluid).isPresent())
             return ForgeMod.MILK_TYPE.get();
@@ -978,7 +983,7 @@ public final class ForgeHooks {
         return biomeLocation != null && !biomeLocation.getNamespace().equals(Identifier.DEFAULT_NAMESPACE);
     }
 
-    public static boolean canUseEntitySelectors(SharedSuggestionProvider provider) {
+    public static boolean canUseEntitySelectors(PermissionSetSupplier provider) {
         if (provider.permissions().hasPermission(Permissions.COMMANDS_ENTITY_SELECTORS))
             return true;
         else if (provider instanceof CommandSourceStack source && source.source instanceof ServerPlayer player)
@@ -1298,8 +1303,7 @@ public final class ForgeHooks {
             );
         }
 
-        var ret = new StructureTemplate();
-        ret.load(new HolderGetter<Block>() {
+        var ret = StructureTemplate.load(new HolderGetter<Block>() {
             @SuppressWarnings("deprecation")
             @Override
             public Optional<Reference<Block>> get(ResourceKey<Block> key) {
@@ -1320,7 +1324,7 @@ public final class ForgeHooks {
     public static <MSG> void enqueuePacket(BiConsumer<MSG, CustomPayloadEvent.Context> handler, MSG packet, CustomPayloadEvent.Context context) {
         var processor = LogicalSidedProvider.PACKETS.get(context.isClientSide());
         if (!processor.isSameThread())
-            processor.scheduleIfPossible(context.getConnection().getPacketListener(), new DummyPacket<>(handler, packet, context));
+            processor.scheduleIfPossible(new EnqueueListener(), new DummyPacket<>(handler, packet, context));
         else
             handler.accept(packet, context);
     }
@@ -1340,6 +1344,38 @@ public final class ForgeHooks {
         @Override
         public void handle(PacketListener listener) {
             handler.accept(packet, context);
+        }
+    }
+
+    /**
+     * Sentinel listener used solely to satisfy the {@link PacketProcessor#scheduleIfPossible(PacketListener, Packet)}
+     * type bound (the listener must also be a {@link PacketProcessor.Handler}), since the real connection listener's
+     * static type does not implement {@code Handler}. The actual work is performed by {@link DummyPacket#handle}.
+     */
+    private static final class EnqueueListener implements PacketListener, PacketProcessor.Handler {
+        @Override
+        public PacketFlow flow() {
+            return PacketFlow.CLIENTBOUND;
+        }
+
+        @Override
+        public ConnectionProtocol protocol() {
+            return ConnectionProtocol.PLAY;
+        }
+
+        @Override
+        public void onDisconnect(DisconnectionDetails details) {
+            // No real connection to disconnect; this sentinel only satisfies the scheduleIfPossible bound.
+        }
+
+        @Override
+        public boolean isAcceptingMessages() {
+            return true;
+        }
+
+        @Override
+        public void onPacketError(Packet<?> packet, Exception cause) throws ReportedException {
+            throw new ReportedException(CrashReport.forThrowable(cause, "Failed to handle Forge enqueued packet"));
         }
     }
 }

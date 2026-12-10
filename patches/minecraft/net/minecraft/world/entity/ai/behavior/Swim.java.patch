@@ -4,8 +4,8 @@
      }
  
      protected boolean checkExtraStartConditions(final ServerLevel level, final Mob body) {
--        return body.isInFluidDeeperThan(body.getFluidJumpThreshold(), this.fluid) || body.isInLava();
-+        return body.isInFluidDeeperThan(body.getFluidJumpThreshold(), this.fluid) || body.isInLava() || body.isInFluidType((fluidType, height) -> body.canSwimInFluidType(fluidType) && height > body.getFluidJumpThreshold());
+-        return body.isFluidDeepEnoughToSwim(this.fluid) || body.isInLava();
++        return body.isFluidDeepEnoughToSwim(this.fluid) || body.isInLava() || body.isInFluidType((fluidType, height) -> body.canSwimInFluidType(fluidType) && height > body.getFluidJumpThreshold());
      }
  
      protected boolean canStillUse(final ServerLevel level, final Mob body, final long timestamp) {

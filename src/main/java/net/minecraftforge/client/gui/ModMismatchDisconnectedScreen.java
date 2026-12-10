@@ -99,12 +99,12 @@ public class ModMismatchDisconnectedScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         int textYOffset = hasMismatches ? 18 : 0;
         guiGraphics.centeredText(this.font, this.title, this.width / 2, (this.height - this.listHeight - this.textHeight) / 2 - textYOffset - 9 * 2, 0xAAAAAA);
         var lineCollector = guiGraphics.textRenderer(GuiGraphicsExtractor.HoveredTextEffects.notClickable(false), null);
         this.message.visitLines(TextAlignment.CENTER, this.width / 2, (this.height - this.listHeight - this.textHeight) / 2 - textYOffset, 9, lineCollector);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        super.extractRenderState(guiGraphics);
     }
 
     class MismatchInfoPanel extends ScrollPanel {
@@ -272,8 +272,10 @@ public class ModMismatchDisconnectedScreen extends Screen {
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-            super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+            int mouseX = guiGraphics.mouseX();
+            int mouseY = guiGraphics.mouseY();
+            super.extractRenderState(guiGraphics);
             Style style = getComponentStyleAt(mouseX, mouseY);
             if (style != null && style.getHoverEvent() != null)
                 guiGraphics.componentHoverEffect(font, style, mouseX, mouseY);
@@ -302,11 +304,6 @@ public class ModMismatchDisconnectedScreen extends Screen {
                 return true;
             }
             return super.mouseClicked(info, recent);
-        }
-
-        @Override
-        public NarrationPriority narrationPriority() {
-            return NarrationPriority.NONE;
         }
 
         @Override

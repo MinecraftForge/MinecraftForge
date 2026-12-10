@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/level/ThreadedLevelLightEngine.java
 +++ b/net/minecraft/server/level/ThreadedLevelLightEngine.java
-@@ -175,6 +_,7 @@
+@@ -176,6 +_,7 @@
          }, () -> "lightChunk " + pos + " " + lighted));
          return CompletableFuture.supplyAsync(() -> {
              centerChunk.setLightCorrect(true);

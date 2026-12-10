@@ -1,6 +1,6 @@
 --- a/net/minecraft/core/Holder.java
 +++ b/net/minecraft/core/Holder.java
-@@ -13,7 +_,22 @@
+@@ -14,7 +_,22 @@
  import net.minecraft.tags.TagKey;
  import org.jspecify.annotations.Nullable;
  
@@ -24,7 +24,7 @@
      T value();
  
      boolean isBound();
-@@ -262,6 +_,10 @@
+@@ -263,6 +_,10 @@
          @Override
          public Stream<TagKey<T>> tags() {
              return this.boundTags().stream();

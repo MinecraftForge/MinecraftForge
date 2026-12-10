@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/LiquidBlock.java
 +++ b/net/minecraft/world/level/block/LiquidBlock.java
-@@ -37,13 +_,15 @@
+@@ -38,13 +_,15 @@
  
  public class LiquidBlock extends Block implements BucketPickup {
      public static final IntegerProperty LEVEL = BlockStateProperties.LEVEL;
@@ -17,9 +17,9 @@
      public LiquidBlock(final FlowingFluid fluid, final BlockBehaviour.Properties properties) {
          super(properties);
          this.fluid = fluid;
-@@ -56,6 +_,19 @@
+@@ -57,6 +_,19 @@
  
-         this.stateCache.add(fluid.getFlowing(8, true));
+         this.stateCache.add(fluid.getFlowing(8));
          this.registerDefaultState(this.stateDefinition.any().setValue(LEVEL, 0));
 +        fluidStateCacheInitialized = true;
 +        supplier = () -> fluid;
@@ -31,13 +31,13 @@
 +    public LiquidBlock(final java.util.function.Supplier<? extends FlowingFluid> fluid, final BlockBehaviour.Properties properties) {
 +        super(properties);
 +        this.fluid = null;
-+        this.stateCache = Lists.newArrayList();
++        this.stateCache = new ArrayList<>();
 +        this.registerDefaultState(this.stateDefinition.any().setValue(LEVEL, Integer.valueOf(0)));
 +        this.supplier = fluid;
      }
  
      @Override
-@@ -104,6 +_,7 @@
+@@ -105,6 +_,7 @@
      @Override
      protected FluidState getFluidState(final BlockState state) {
          int level = state.getValue(LEVEL);
@@ -45,7 +45,7 @@
          return this.stateCache.get(Math.min(level, 8));
      }
  
-@@ -129,7 +_,7 @@
+@@ -130,7 +_,7 @@
  
      @Override
      protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
@@ -54,7 +54,7 @@
              level.scheduleTick(pos, state.getFluidState().getType(), this.fluid.getTickDelay(level));
          }
  
-@@ -177,7 +_,7 @@
+@@ -178,7 +_,7 @@
      protected void neighborChanged(
          final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
      ) {
@@ -63,15 +63,15 @@
              level.scheduleTick(pos, state.getFluidState().getType(), this.fluid.getTickDelay(level));
          }
  
-@@ -193,6 +_,7 @@
+@@ -194,6 +_,7 @@
          }
      }
  
 +    @Deprecated // FORGE: Use FluidInteractionRegistry#canInteract instead
      private boolean shouldSpreadLiquid(final Level level, final BlockPos pos, final BlockState state) {
-         if (this.fluid.is(FluidTags.LAVA)) {
+         if (this.fluid == Fluids.LAVA) {
              boolean isOverSoulSoil = level.getBlockState(pos.below()).is(Blocks.SOUL_SOIL);
-@@ -239,5 +_,24 @@
+@@ -250,5 +_,24 @@
      @Override
      public Optional<SoundEvent> getPickupSound() {
          return this.fluid.getPickupSound();
@@ -85,13 +85,13 @@
 +    private boolean fluidStateCacheInitialized = false;
 +    protected synchronized void initFluidStateCache() {
 +        if (fluidStateCacheInitialized == false) {
-+            this.stateCache.add(getFluid().getSource(false));
++            this.stateCache.add(getFluid().getSource());
 +
 +            for (int i = 1; i < 8; ++i) {
-+                this.stateCache.add(getFluid().getFlowing(8 - i, false));
++                this.stateCache.add(getFluid().getFlowing(8 - i));
 +            }
 +
-+            this.stateCache.add(getFluid().getFlowing(8, true));
++            this.stateCache.add(getFluid().getFlowing(8));
 +            fluidStateCacheInitialized = true;
 +        }
      }

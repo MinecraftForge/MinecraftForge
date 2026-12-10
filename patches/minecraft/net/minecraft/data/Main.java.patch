@@ -1,6 +1,6 @@
 --- a/net/minecraft/data/Main.java
 +++ b/net/minecraft/data/Main.java
-@@ -74,14 +_,17 @@
+@@ -76,14 +_,17 @@
          OptionSpec<Void> allOption = parser.accepts("all", "Include all generators");
          OptionSpec<String> outputOption = parser.accepts("output", "Output folder").withRequiredArg().defaultsTo("generated");
          OptionSpec<String> inputOption = parser.accepts("input", "Input folder").withRequiredArg();

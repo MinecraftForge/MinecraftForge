@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/projectile/Projectile.java
 +++ b/net/minecraft/world/entity/projectile/Projectile.java
-@@ -422,7 +_,7 @@
+@@ -444,7 +_,7 @@
      @Override
      public boolean mayInteract(final ServerLevel level, final BlockPos pos) {
          Entity owner = this.getOwner();

@@ -26,6 +26,7 @@ import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.level.SignalGetter;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.FluidState;
@@ -34,6 +35,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.Vec3;
@@ -192,7 +194,7 @@ public interface IForgeBlock {
      * @return True to treat this as a bed
      */
     default boolean isBed(BlockState state, BlockGetter level, BlockPos pos, @Nullable Entity player) {
-        return self() instanceof BedBlock; //TODO: Forge: Keep isBed function?
+        return self() instanceof AbstractBedBlock; //TODO: Forge: Keep isBed function?
     }
 
     /**
@@ -208,10 +210,19 @@ public interface IForgeBlock {
      * @return The spawn position or the empty optional if respawning here is not possible
      */
     default Optional<Vec3> getRespawnPosition(BlockState state, EntityType<?> type, LevelReader levelReader, BlockPos pos, float orientation, @Nullable LivingEntity entity) {
-        if (isBed(state, levelReader, pos, entity) && levelReader instanceof Level level && level.environmentAttributes().getValue(EnvironmentAttributes.BED_RULE, pos).canSetSpawn(level)) {
-            return BedBlock.findStandUpPosition(type, levelReader, pos, state.getValue(BedBlock.FACING), orientation);
-        }
-        return Optional.empty();
+        if (!isBed(state, levelReader, pos, entity) || !(levelReader instanceof Level level))
+            return Optional.empty();
+
+        final var rule = self() instanceof AbstractBedBlock bed
+            ? bed.getBedRule(level, pos)
+            : level.environmentAttributes().getValue(EnvironmentAttributes.BED_RULE, pos);
+
+        if (!rule.canSetSpawn(level))
+            return Optional.empty();
+
+        final var facing = state.getOptionalValue(AbstractBedBlock.FACING).orElse(Direction.NORTH);
+        return AbstractBedBlock.findStandUpPosition(type, levelReader, pos, facing, orientation);
+
     }
 
     /**
@@ -452,14 +463,27 @@ public interface IForgeBlock {
     }
 
     /**
+     * Sensitive version of getSoundsAsHolder
+     * @param level The level
+     * @param pos The position. Note that the level may not necessarily have {@code state} here!
+     * @param entity The entity that is breaking/stepping on/placing/hitting/falling on this block, or null if no entity is in this context
+     * @return A BlockSoundSet to use
+     */
+    default Optional<Holder<BlockSoundSet>> getSoundsAsHolder(final BlockState state, final LevelReader level, final BlockPos pos, final @Nullable Entity entity) {
+        return state.getSoundsAsHolder(level);
+    }
+
+    /**
      * Sensitive version of getSoundType
      * @param state The state
      * @param level The level
      * @param pos The position. Note that the level may not necessarily have {@code state} here!
      * @param entity The entity that is breaking/stepping on/placing/hitting/falling on this block, or null if no entity is in this context
-     * @return A SoundType to use
+     * @return A BlockSoundSet to use
      */
-    SoundType getSoundType(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity);
+    default BlockSoundSet getSounds(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity) {
+    	return state.getSounds(level);
+    }
 
     /**
      * @param state The state
@@ -471,7 +495,7 @@ public interface IForgeBlock {
     @Nullable
     default int getBeaconColorMultiplier(BlockState state, LevelReader level, BlockPos pos, BlockPos beaconPos) {
         if (self() instanceof BeaconBeamBlock beam)
-            return beam.getColor().getTextureDiffuseColor();
+            return beam.getColor();
         return -1;
     }
 

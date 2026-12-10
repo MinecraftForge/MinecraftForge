@@ -1,15 +1,48 @@
 --- a/net/minecraft/world/level/block/MushroomBlock.java
 +++ b/net/minecraft/world/level/block/MushroomBlock.java
-@@ -72,7 +_,7 @@
+@@ -46,14 +_,14 @@
+             BlockPos offset = pos.offset(random.nextInt(3) - 1, random.nextInt(2) - random.nextInt(2), random.nextInt(3) - 1);
+ 
+             for (int i = 0; i < 4; i++) {
+-                if (canSpreadTo(level, offset)) {
++                if (canSpreadTo(level, offset, state)) {
+                     pos = offset;
+                 }
+ 
+                 offset = pos.offset(random.nextInt(3) - 1, random.nextInt(2) - random.nextInt(2), random.nextInt(3) - 1);
+             }
+ 
+-            if (canSpreadTo(level, offset)) {
++            if (canSpreadTo(level, offset, state)) {
+                 level.setBlock(offset, state, 2);
+             }
+         }
+@@ -69,11 +_,14 @@
+ 
+     @Override
      protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
-         BlockPos belowPos = pos.below();
-         BlockState below = level.getBlockState(belowPos);
--        return below.is(BlockTags.OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT) ? true : level.getRawBrightness(pos, 0) < 13 && this.mayPlaceOn(below, level, belowPos);
-+        return below.is(BlockTags.OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT) ? true : level.getRawBrightness(pos, 0) < 13 && below.canSustainPlant(level, belowPos, net.minecraft.core.Direction.UP, this);
+-        return canSupportCenter(level, pos);
++        return level.getBlockState(pos.below()).canSustainPlant(level, pos.below(), net.minecraft.core.Direction.UP, this);
      }
  
-     public boolean growMushroom(final ServerLevel level, final BlockPos pos, final BlockState state, final RandomSource random) {
-@@ -81,8 +_,10 @@
+     @VisibleForTesting
+     public static boolean canSpreadTo(final LevelReader level, final BlockPos pos) {
++        return canSpreadTo(level, pos, Blocks.RED_MUSHROOM.defaultBlockState());
++    }
++    private static boolean canSpreadTo(final LevelReader level, final BlockPos pos, final BlockState plant) {
+         if (!level.isEmptyBlock(pos)) {
+             return false;
+         } else {
+@@ -82,7 +_,7 @@
+             if (below.is(BlockTags.OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT)) {
+                 return true;
+             } else {
+-                return level.getRawBrightness(pos, 0) >= 13 ? false : canSupportCenter(level, pos);
++                return level.getRawBrightness(pos, 0) >= 13 ? false : plant.canSurvive(level, pos);
+             }
+         }
+     }
+@@ -93,8 +_,10 @@
              return false;
          }
  

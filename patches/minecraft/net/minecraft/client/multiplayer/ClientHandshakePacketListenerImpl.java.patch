@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/multiplayer/ClientHandshakePacketListenerImpl.java
 +++ b/net/minecraft/client/multiplayer/ClientHandshakePacketListenerImpl.java
-@@ -211,6 +_,7 @@
+@@ -226,6 +_,7 @@
          Component title = this.wasTransferredTo ? CommonComponents.TRANSFER_CONNECT_FAILED : CommonComponents.CONNECT_FAILED;
          if (this.serverData != null && this.serverData.isRealm()) {
              this.minecraft.gui.setScreen(new DisconnectedScreen(this.parent, title, details.reason(), CommonComponents.GUI_BACK));
@@ -8,7 +8,7 @@
          } else {
              this.minecraft.gui.setScreen(new DisconnectedScreen(this.parent, title, details));
          }
-@@ -235,6 +_,7 @@
+@@ -248,6 +_,7 @@
  
      @Override
      public void handleCustomQuery(final ClientboundCustomQueryPacket packet) {

@@ -1,11 +1,11 @@
 --- a/net/minecraft/network/protocol/common/ServerboundCustomPayloadPacket.java
 +++ b/net/minecraft/network/protocol/common/ServerboundCustomPayloadPacket.java
-@@ -13,7 +_,7 @@
+@@ -14,7 +_,7 @@
  public record ServerboundCustomPayloadPacket(CustomPacketPayload payload) implements Packet<ServerCommonPacketListener> {
      private static final int MAX_PAYLOAD_SIZE = 32767;
      public static final StreamCodec<FriendlyByteBuf, ServerboundCustomPayloadPacket> STREAM_CODEC = CustomPacketPayload.<FriendlyByteBuf>codec(
--            id -> DiscardedPayload.codec(id, 32767),
-+            id -> net.minecraftforge.common.ForgeHooks.getCustomPayloadCodec(id, 32767),
-             Util.make(Lists.newArrayList(new CustomPacketPayload.TypeAndCodec<>(BrandPayload.TYPE, BrandPayload.STREAM_CODEC)), types -> {})
-         )
-         .map(ServerboundCustomPayloadPacket::new, ServerboundCustomPayloadPacket::payload);
+-            id -> DiscardedPayload.codec(id, 32767), Util.make(new ArrayList<>(), types -> {
++            id -> net.minecraftforge.common.ForgeHooks.getCustomPayloadCodec(id, 32767), Util.make(new ArrayList<>(), types -> {
+                 types.add(new CustomPacketPayload.TypeAndCodec<>(BrandPayload.TYPE, BrandPayload.STREAM_CODEC));
+                 types.add(new CustomPacketPayload.TypeAndCodec<>(ModListPayload.TYPE, ModListPayload.STREAM_CODEC));
+             })

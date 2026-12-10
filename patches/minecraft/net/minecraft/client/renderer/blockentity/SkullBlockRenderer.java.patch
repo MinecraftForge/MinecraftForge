@@ -6,7 +6,7 @@
      );
 +    private static Map<SkullBlock.Type, Function<EntityModelSet, SkullModelBase>> customModels;
      private final Function<SkullBlock.Type, SkullModelBase> modelByType;
-     public static final Map<SkullBlock.Type, Identifier> SKIN_BY_TYPE = Util.make(Maps.newHashMap(), map -> {
+     public static final Map<SkullBlock.Type, Identifier> SKIN_BY_TYPE = Util.make(new HashMap<>(), map -> {
          map.put(SkullBlock.Types.SKELETON, Identifier.withDefaultNamespace("textures/entity/skeleton/skeleton.png"));
 @@ -67,7 +_,9 @@
                  case PIGLIN -> new PiglinHeadModel(modelSet.bakeLayer(ModelLayers.PIGLIN_HEAD));

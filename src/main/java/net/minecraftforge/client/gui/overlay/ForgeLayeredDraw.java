@@ -432,7 +432,7 @@ public final class ForgeLayeredDraw implements ForgeLayer {
         BooleanSupplier spectator = () -> minecraft.gameMode.isSpectator();
         var hotbarCluster = new ForgeLayeredDraw(HOTBAR_AND_DECOS)
                 .addWithCondition(SPECTATOR_HOTBAR,  (gg, _) -> gui.getSpectatorGui().extractHotbar(gg), spectator)
-                .addWithCondition(ITEM_HOTBAR, gui::extractItemHotbar, () -> !spectator.getAsBoolean())
+                .addWithCondition(ITEM_HOTBAR, (gg, _) -> gui.extractItemHotbar(gg), () -> !spectator.getAsBoolean())
                 .addWithCondition(HEALTH_BAR, (gg, _) -> gui.extractPlayerHealth(gg), () -> minecraft.gameMode.canHurtPlayer())
                 .add(VEHICLE_HEALTH, (gg, _) -> gui.extractVehicleHealth(gg))
                 .add(BACKGROUND, gui::updateContextualInfo)
@@ -441,23 +441,23 @@ public final class ForgeLayeredDraw implements ForgeLayer {
                 .addWithCondition(SELECTED_ITEM_NAME, (gg, _) -> gui.extractSelectedItemName(gg), () -> !spectator.getAsBoolean())
                 .addWithCondition(SPECTATOR_ACTION, (gg, _) -> gui.getSpectatorGui().extractAction(gg), spectator);
         var preSleepDraw = new ForgeLayeredDraw(PRE_SLEEP_STACK)
-            .add(CAMERA_OVERLAY, gui::extractCameraOverlays)
-            .add(CROSSHAIR, gui::extractCrosshair)
+            .add(CAMERA_OVERLAY, (gg, _) -> gui.extractCameraOverlays(gg))
+            .add(CROSSHAIR, (gg, _) -> gui.extractCrosshair(gg))
             .add(CHANGE_STRATUM, (gg, _) -> gg.nextStratum())
             .add(HOTBAR_AND_DECOS, hotbarCluster)
-            .add(POTION_EFFECTS, gui::extractEffects)
-            .add(BOSS_OVERLAY, gui::extractBossOverlay);
+            .add(POTION_EFFECTS, (gg, _) -> gui.extractEffects(gg))
+            .add(BOSS_OVERLAY, (gg, _) -> gui.extractBossOverlay(gg));
         var postSleepDraw = new ForgeLayeredDraw(POST_SLEEP_STACK)
-            .add(DEMO_OVERLAY, gui::extractDemoOverlay)
-            .add(SCOREBOARD, gui::extractScoreboardSidebar)
-            .add(HOTBAR_MESSAGE, gui::extractOverlayMessage)
-            .add(TITLE_OVERLAY, gui::extractTitle)
-            .add(CHAT_OVERLAY, gui::extractChat)
-            .add(TAB_LIST, gui::extractTabList)
+            .add(DEMO_OVERLAY, (gg, _) -> gui.extractDemoOverlay(gg))
+            .add(SCOREBOARD, (gg, _) -> gui.extractScoreboardSidebar(gg))
+            .add(HOTBAR_MESSAGE, (gg, _) -> gui.extractOverlayMessage(gg))
+            .add(TITLE_OVERLAY, (gg, _) -> gui.extractTitle(gg))
+            .add(CHAT_OVERLAY, (gg, _) -> gui.extractChat(gg))
+            .add(TAB_LIST, (gg, _) -> gui.getTabList().extractRenderState(gg))
             .add(SUBTITLE_OVERLAY, (gfx, _) -> gui.extractSubtitleOverlay(gfx, minecraft.gui.screen() != null && minecraft.gui.screen().isInGameUi()));
         instance
             .add(PRE_SLEEP_STACK, preSleepDraw, () -> !gui.isHidden())
-            .add(SLEEP_OVERLAY, gui::extractSleepOverlay)
+            .add(SLEEP_OVERLAY, (gg, _) -> gui.extractSleepOverlay(gg))
             .add(POST_SLEEP_STACK, postSleepDraw, () -> !gui.isHidden())
             .add(SUBTITLE_OVERLAY, (gfx, _) -> {
                 if (!gui.isHidden() && minecraft.gui.screen() != null && minecraft.gui.screen().isInGameUi())

@@ -4,8 +4,8 @@
                  }
  
                  if (this.tickCount % 10 == 0) {
--                    this.level().playLocalSound(this, stateBelow.getSoundType().getHitSound(), this.getSoundSource(), 0.5F, 0.5F);
-+                    this.level().playLocalSound(this, stateBelow.getSoundType(this.level(), head.below(), this).getHitSound(), this.getSoundSource(), 0.5F, 0.5F);
+-                    BlockSoundSet blockSoundSet = stateBelow.getSounds(this.level());
++                    BlockSoundSet blockSoundSet = stateBelow.getSounds(this.level(), head.below(), this);
+                     blockSoundSet.hitSound()
+                         .ifPresent(hitSound -> this.level().playLocalSound(this, (Holder<SoundEvent>)hitSound, this.getSoundSource(), 0.5F, 0.5F));
                  }
-             }
-         }

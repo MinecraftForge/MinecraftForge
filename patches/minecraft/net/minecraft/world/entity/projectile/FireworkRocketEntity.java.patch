@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/projectile/FireworkRocketEntity.java
 +++ b/net/minecraft/world/entity/projectile/FireworkRocketEntity.java
-@@ -315,6 +_,13 @@
+@@ -313,6 +_,13 @@
      }
  
      @Override

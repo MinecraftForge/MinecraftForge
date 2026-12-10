@@ -1,19 +1,19 @@
 --- a/net/minecraft/server/network/ServerHandshakePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerHandshakePacketListenerImpl.java
-@@ -24,6 +_,7 @@
- 
+@@ -27,6 +_,7 @@
      @Override
      public void handleIntention(final ClientIntentionPacket packet) {
+         ServerConnectionDetails details = ServerConnectionDetails.fromIntentPacket(packet);
 +        if (!net.minecraftforge.server.ServerLifecycleHooks.handleServerLogin(packet, this.connection)) return;
-         switch (packet.intention()) {
-             case LOGIN:
-                 this.beginLogin(packet, false);
-@@ -32,7 +_,7 @@
-                 ServerStatus status = this.server.getStatus();
-                 this.connection.setupOutboundProtocol(StatusProtocols.CLIENTBOUND);
-                 if (this.server.repliesToStatus() && status != null) {
--                    this.connection.setupInboundProtocol(StatusProtocols.SERVERBOUND, new ServerStatusPacketListenerImpl(status, this.connection));
-+                    this.connection.setupInboundProtocol(StatusProtocols.SERVERBOUND, new ServerStatusPacketListenerImpl(status, this.connection, this.server.getStatusJson()));
-                 } else {
-                     this.connection.disconnect(IGNORE_STATUS_REASON);
-                 }
+         if (!this.server.acceptsConnection(this.connection, details)) {
+             this.connection.disconnect(CONNECTION_REJECTED_REASON);
+         } else {
+@@ -38,7 +_,7 @@
+                     ServerStatus status = this.server.getStatus();
+                     this.connection.setupOutboundProtocol(StatusProtocols.CLIENTBOUND);
+                     if (this.server.repliesToStatus() && status != null) {
+-                        this.connection.setupInboundProtocol(StatusProtocols.SERVERBOUND, new ServerStatusPacketListenerImpl(status, this.connection));
++                        this.connection.setupInboundProtocol(StatusProtocols.SERVERBOUND, new ServerStatusPacketListenerImpl(status, this.connection, this.server.getStatusJson()));
+                     } else {
+                         this.connection.disconnect(IGNORE_STATUS_REASON);
+                     }

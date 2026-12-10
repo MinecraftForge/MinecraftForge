@@ -1,11 +1,11 @@
 --- a/net/minecraft/client/renderer/LevelEventHandler.java
 +++ b/net/minecraft/client/renderer/LevelEventHandler.java
-@@ -312,7 +_,7 @@
+@@ -306,7 +_,7 @@
              case 2001:
                  BlockState blockState = Block.stateById(data);
                  if (!blockState.isAir()) {
--                    SoundType soundType = blockState.getSoundType();
-+                    SoundType soundType = blockState.getSoundType(this.level, pos, null);
-                     this.level
-                         .playLocalSound(
-                             pos, soundType.getBreakSound(), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F, false
+-                    BlockSoundSet blockSoundSet = blockState.getSounds(this.level);
++                    BlockSoundSet blockSoundSet = blockState.getSounds(this.level, pos, null);
+                     blockSoundSet.breakSound()
+                         .ifPresent(
+                             breakSound -> this.level

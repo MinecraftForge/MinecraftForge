@@ -58,10 +58,8 @@ import java.util.stream.Stream;
  * the {@link net.minecraft.client.particle.ParticleRenderType}, can then reference
  * the necessary texture during rendering.
  *
- * <p>Particles with a particle description must have their particle providers
- * attached to a {@link ParticleType} as a {@linkplain net.minecraftforge.client.event.RegisterParticleProvidersEvent#registerSprite(ParticleType, ParticleProvider.Sprite) sprite}
- * or {@linkplain net.minecraftforge.client.event.RegisterParticleProvidersEvent#registerSpriteSet(ParticleType, ParticleEngine.SpriteParticleRegistration) sprite set}
- * consumer.
+ * <p>Particle providers are registered to the client {@link net.minecraft.client.core.registries.ClientRegistries#PARTICLE_PROVIDER} registry,
+ * for example via a {@link net.minecraftforge.registries.DeferredRegister}.
  *
  * @see DataProvider
  * @see net.minecraft.client.particle.ParticleDescription
@@ -96,8 +94,8 @@ public abstract class ParticleDescriptionProvider implements DataProvider {
      * Creates a new particle description that contains a single texture for the
      * associated {@link ParticleType}.
      *
-     * <p>Particle types with this description should be attached to a particle provider
-     * via {@link net.minecraftforge.client.event.RegisterParticleProvidersEvent#registerSprite(ParticleType, ParticleProvider.Sprite)}.
+     * <p>Particle types with this description should have their provider registered to the client
+     * {@link net.minecraft.client.core.registries.ClientRegistries#PARTICLE_PROVIDER} registry, for example via a {@link net.minecraftforge.registries.DeferredRegister}.
      *
      * @param type                      the particle type the textures are applied
      *                                  for
@@ -123,8 +121,8 @@ public abstract class ParticleDescriptionProvider implements DataProvider {
      * // ...
      * }</pre>
      *
-     * <p>Particle types with this description should be attached to a particle provider
-     * via {@link net.minecraftforge.client.event.RegisterParticleProvidersEvent#registerSpriteSet(ParticleType, ParticleEngine.SpriteParticleRegistration)}.
+     * <p>Particle types with this description should have their provider registered to the client
+     * {@link net.minecraft.client.core.registries.ClientRegistries#PARTICLE_PROVIDER} registry, for example via a {@link net.minecraftforge.registries.DeferredRegister}.
      *
      * @param type                      the particle type the textures are applied
      *                                  for
@@ -162,8 +160,8 @@ public abstract class ParticleDescriptionProvider implements DataProvider {
      * associated {@link ParticleType}. The textures are passed as varargs with
      * at least one texture present.
      *
-     * <p>Particle types with this description should be attached to a particle provider
-     * via {@link net.minecraftforge.client.event.RegisterParticleProvidersEvent#registerSpriteSet(ParticleType, ParticleEngine.SpriteParticleRegistration)}.
+     * <p>Particle types with this description should have their provider registered to the client
+     * {@link net.minecraft.client.core.registries.ClientRegistries#PARTICLE_PROVIDER} registry, for example via a {@link net.minecraftforge.registries.DeferredRegister}.
      *
      * @param type                      the particle type the textures are applied
      *                                  for
@@ -183,8 +181,8 @@ public abstract class ParticleDescriptionProvider implements DataProvider {
      * Creates a new particle description that contains multiple textures for the
      * associated {@link ParticleType}. The textures are passed as an iterable.
      *
-     * <p>Particle types with this description should be attached to a particle provider
-     * via {@link net.minecraftforge.client.event.RegisterParticleProvidersEvent#registerSpriteSet(ParticleType, ParticleEngine.SpriteParticleRegistration)}.
+     * <p>Particle types with this description should have their provider registered to the client
+     * {@link net.minecraft.client.core.registries.ClientRegistries#PARTICLE_PROVIDER} registry, for example via a {@link net.minecraftforge.registries.DeferredRegister}.
      *
      * @param type                      the particle type the textures are applied
      *                                  for

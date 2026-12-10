@@ -1,30 +1,30 @@
 --- a/net/minecraft/commands/Commands.java
 +++ b/net/minecraft/commands/Commands.java
-@@ -269,7 +_,7 @@
-             ChaseCommand.register(this.dispatcher);
+@@ -239,7 +_,7 @@
+             ChaseCommand.register(dispatcher);
          }
  
--        if (SharedConstants.DEBUG_DEV_COMMANDS || SharedConstants.IS_RUNNING_IN_IDE) {
+-        if (SharedConstants.DEBUG_DEV_COMMANDS || DevUtil.IS_RUNNING_IN_IDE) {
 +        if (SharedConstants.DEBUG_DEV_COMMANDS || net.minecraftforge.gametest.ForgeGameTestHooks.isGametestEnabled()) {
-             RaidCommand.register(this.dispatcher, context);
-             DebugPathCommand.register(this.dispatcher);
-             DebugMobSpawningCommand.register(this.dispatcher);
-@@ -303,6 +_,7 @@
-             PublishCommand.register(this.dispatcher);
-             UnpublishCommand.register(this.dispatcher);
+             RaidCommand.register(dispatcher);
+             DebugPathCommand.register(dispatcher);
+             DebugMobSpawningCommand.register(dispatcher);
+@@ -273,6 +_,7 @@
+             PublishCommand.register(dispatcher);
+             UnpublishCommand.register(dispatcher);
          }
-+        net.minecraftforge.event.ForgeEventFactory.onCommandRegister(this.dispatcher, commandSelection, context);
- 
-         this.dispatcher.setConsumer(ExecutionCommandSource.resultConsumer());
++        net.minecraftforge.event.ForgeEventFactory.onCommandRegister(dispatcher, commandSelection, context);
      }
-@@ -325,9 +_,18 @@
-     public void performCommand(final ParseResults<CommandSourceStack> command, final String commandString) {
-         CommandSourceStack sender = command.getContext().getSource();
+ 
+     public void performPrefixedCommand(final CommandSourceStack sender, String command) {
+@@ -286,9 +_,18 @@
+ 
+     public static void performCommand(final CommandSourceStack executionContext, final ParseBox.Result command, final String commandString) {
          Profiler.get().push(() -> "/" + commandString);
--        ContextChain<CommandSourceStack> commandChain = finishParsing(command, commandString, sender);
+-        ContextChain<CommandSourceStack> commandChain = finishParsing(command, executionContext);
  
          try {
-+            var event = new net.minecraftforge.event.CommandEvent(command);
++            var event = new net.minecraftforge.event.CommandEvent(command, executionContext);
 +            if (net.minecraftforge.event.CommandEvent.BUS.post(event)) {
 +                if (event.getException() instanceof Exception exception) {
 +                    throw exception;
@@ -33,19 +33,7 @@
 +                }
 +                return;
 +            }
-+            ContextChain<CommandSourceStack> commandChain = finishParsing(event.getParseResults(), commandString, sender);
++            ContextChain<CommandSourceStack> commandChain = finishParsing(event.getParseResults(), executionContext);
              if (commandChain != null) {
                  executeCommandInContext(
-                     sender,
-@@ -418,7 +_,10 @@
-         Map<CommandNode<CommandSourceStack>, CommandNode<CommandSourceStack>> playerCommands = new HashMap<>();
-         RootCommandNode<CommandSourceStack> root = new RootCommandNode<>();
-         playerCommands.put(this.dispatcher.getRoot(), root);
--        fillUsableCommands(this.dispatcher.getRoot(), root, player.createCommandSourceStack(), playerCommands);
-+        // FORGE: Use our own command node merging method to handle redirect nodes properly, see issue #7551
-+        net.minecraftforge.server.command.CommandHelper.mergeCommandNode(this.dispatcher.getRoot(), root, playerCommands, player.createCommandSourceStack(), ctx -> 0, suggest -> suggest);
-+        // FORGE: Clean any modded command content if the client is vanilla
-+        root = net.minecraftforge.server.command.CommandHelper.filterCommandList(player.connection.getConnection(), root);
-         player.connection.send(new ClientboundCommandsPacket(root, COMMAND_NODE_INSPECTOR));
-     }
- 
+                     executionContext,

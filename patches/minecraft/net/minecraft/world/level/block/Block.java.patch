@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/Block.java
 +++ b/net/minecraft/world/level/block/Block.java
-@@ -75,10 +_,11 @@
+@@ -78,10 +_,11 @@
  import org.jspecify.annotations.Nullable;
  import org.slf4j.Logger;
  
@@ -10,11 +10,11 @@
      private final Holder.Reference<Block> builtInRegistryHolder = BuiltInRegistries.BLOCK.createIntrusiveHolder(this);
 -    public static final IdMapper<BlockState> BLOCK_STATE_REGISTRY = new IdMapper<>();
 +    @Deprecated //Forge: Do not use, use GameRegistry
-+    public static final IdMapper<BlockState> BLOCK_STATE_REGISTRY = net.minecraftforge.registries.GameData.BlockCallbacks.getBlockStateIDMap();
-     private static final LoadingCache<VoxelShape, Boolean> SHAPE_FULL_BLOCK_CACHE = CacheBuilder.newBuilder()
-         .maximumSize(512L)
-         .weakKeys()
-@@ -241,6 +_,7 @@
++    public static final IdMapper<BlockState> BLOCK_STATE_REGISTRY = net.minecraftforge.registries.GameData.getBlockStateIDMap(); // Forge: touch the outer GameData class so its <clinit> (registry creation) runs before we read the slave map
+     public static final StreamCodec<RegistryFriendlyByteBuf, BlockState> BLOCK_STATE_REGISTRY_STREAM_CODEC = ByteBufCodecs.idMapper(
+             BLOCK_STATE_REGISTRY::byIdOrThrow, BLOCK_STATE_REGISTRY::getIdOrThrow
+         )
+@@ -248,6 +_,7 @@
                  LOGGER.error("Block classes should end with Block and {} doesn't.", className);
              }
          }
@@ -22,7 +22,7 @@
      }
  
      public static boolean isExceptionForConnection(final BlockState state) {
-@@ -293,7 +_,12 @@
+@@ -300,7 +_,12 @@
          }
      }
  
@@ -35,7 +35,7 @@
          VoxelShape occluder = neighborState.getFaceOcclusionShape(direction.getOpposite());
          if (occluder == Shapes.block()) {
              return false;
-@@ -392,17 +_,22 @@
+@@ -387,17 +_,22 @@
          }
      }
  
@@ -55,12 +55,12 @@
      ) {
          if (level instanceof ServerLevel serverLevel) {
              getDrops(state, serverLevel, pos, blockEntity, breaker, tool).forEach(stack -> popResource(level, pos, stack));
--            state.spawnAfterBreak(serverLevel, pos, tool, true);
-+            state.spawnAfterBreak(serverLevel, pos, tool, dropXp);
+-            state.spawnAfterBreak(serverLevel, pos, tool, true, breaker);
++            state.spawnAfterBreak(serverLevel, pos, tool, dropXp, breaker);
          }
      }
  
-@@ -432,7 +_,7 @@
+@@ -427,7 +_,7 @@
      }
  
      private static void popResource(final Level level, final Supplier<ItemEntity> entityFactory, final ItemStack itemStack) {
@@ -69,7 +69,7 @@
              ItemEntity entity = entityFactory.get();
              entity.setDefaultPickUpDelay();
              level.addFreshEntity(entity);
-@@ -440,11 +_,12 @@
+@@ -435,11 +_,12 @@
      }
  
      public void popExperience(final ServerLevel level, final BlockPos pos, final int amount) {
@@ -83,7 +83,7 @@
      public float getExplosionResistance() {
          return this.explosionResistance;
      }
-@@ -469,7 +_,8 @@
+@@ -464,7 +_,8 @@
      ) {
          player.awardStat(Stats.BLOCK_MINED.get(this));
          player.causeFoodExhaustion(0.005F);
@@ -93,7 +93,7 @@
      }
  
      public void setPlacedBy(final Level level, final BlockPos pos, final BlockState state, final @Nullable LivingEntity by, final ItemStack itemStack) {
-@@ -499,6 +_,7 @@
+@@ -494,6 +_,7 @@
          return this.fallDistanceReduction;
      }
  
@@ -101,7 +101,7 @@
      public float getFriction() {
          return this.friction;
      }
-@@ -567,7 +_,7 @@
+@@ -562,7 +_,7 @@
              this.item = Item.byBlock(this);
          }
  
@@ -110,7 +110,7 @@
      }
  
      public boolean hasDynamicShape() {
-@@ -632,6 +_,79 @@
+@@ -627,6 +_,74 @@
          public int hashCode() {
              return System.identityHashCode(this.first) * 31 + System.identityHashCode(this.second);
          }
@@ -161,7 +161,7 @@
 +        } else if (net.minecraftforge.common.PlantType.CROP.equals(type)) {
 +             return state.is(BlockTags.GROWS_CROPS);
 +        } else if (net.minecraftforge.common.PlantType.CAVE.equals(type)) {
-+             return state.isFaceSturdy(world, pos, Direction.UP) && state.canOcclude();
++            return state.isFaceSturdy(world, pos, Direction.UP, SupportType.CENTER);
 +        } else if (net.minecraftforge.common.PlantType.PLAINS.equals(type)) {
 +            return state.is(BlockTags.DIRT) || this == Blocks.FARMLAND;
 +        } else if (net.minecraftforge.common.PlantType.MOIST.equals(type)) {
@@ -182,11 +182,6 @@
 +             return isBeach && hasWater;
 +        }
 +        return false;
-+    }
-+
-+    @SuppressWarnings("deprecation")
-+    public SoundType getSoundType(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity) {
-+        return getSoundType(state);
      }
  
      @Retention(RetentionPolicy.CLASS)

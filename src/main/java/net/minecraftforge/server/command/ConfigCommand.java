@@ -8,6 +8,7 @@ package net.minecraftforge.server.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.ChatFormatting;
@@ -29,7 +30,7 @@ public class ConfigCommand {
     public static class ShowFile {
         static ArgumentBuilder<CommandSourceStack, ?> register() {
             return Commands.literal("showfile").
-                    requires(Commands.hasPermission(Commands.LEVEL_ALL)).
+                    requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL)).
                     then(Commands.argument("mod", ModIdArgument.modIdArgument()).
                         then(Commands.argument("type", EnumArgument.enumArgument(ModConfig.Type.class)).
                             executes(ShowFile::showFile)

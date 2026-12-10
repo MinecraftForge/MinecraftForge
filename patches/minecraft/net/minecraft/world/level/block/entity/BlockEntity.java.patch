@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/entity/BlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/BlockEntity.java
-@@ -38,7 +_,7 @@
+@@ -39,7 +_,7 @@
  import org.jspecify.annotations.Nullable;
  import org.slf4j.Logger;
  
@@ -9,7 +9,7 @@
      private static final Codec<BlockEntityType<?>> TYPE_CODEC = BuiltInRegistries.BLOCK_ENTITY_TYPE.byNameCodec();
      private static final Logger LOGGER = LogUtils.getLogger();
      private final BlockEntityType<?> type;
-@@ -53,6 +_,7 @@
+@@ -54,6 +_,7 @@
          this.worldPosition = worldPosition.immutable();
          this.validateBlockState(blockState);
          this.blockState = blockState;
@@ -17,7 +17,7 @@
      }
  
      private void validateBlockState(final BlockState blockState) {
-@@ -62,7 +_,7 @@
+@@ -63,7 +_,7 @@
      }
  
      public boolean isValidBlockState(final BlockState blockState) {
@@ -26,23 +26,23 @@
      }
  
      public static BlockPos getPosFromTag(final ChunkPos base, final CompoundTag entityTag) {
-@@ -93,6 +_,7 @@
+@@ -94,6 +_,7 @@
      }
  
      protected void loadAdditional(final ValueInput input) {
-+        if (getCapabilities() != null) input.read("ForgeCaps", CompoundTag.CODEC).ifPresent(caps -> deserializeCaps(input.lookup(), caps));
++        if (getCapabilities() != null) input.read("ForgeCaps", CompoundTag.CODEC).ifPresent(caps -> deserializeCaps((net.minecraft.core.HolderLookup.Provider) input.lookup(), caps));
      }
  
      public final void loadWithComponents(final ValueInput input) {
-@@ -105,6 +_,7 @@
+@@ -106,6 +_,7 @@
      }
  
      protected void saveAdditional(final ValueOutput output) {
 +        if (getCapabilities() != null) output.storeNullable("ForgeCaps", CompoundTag.CODEC, serializeCaps(output));
      }
  
-     public final CompoundTag saveWithFullMetadata(final HolderLookup.Provider registries) {
-@@ -224,6 +_,13 @@
+     public final CompoundTag saveWithFullMetadata(final HolderGetter.Provider registries) {
+@@ -225,6 +_,13 @@
  
      public void setRemoved() {
          this.remove = true;

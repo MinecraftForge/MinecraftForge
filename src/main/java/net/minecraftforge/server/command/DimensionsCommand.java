@@ -5,6 +5,7 @@
 
 package net.minecraftforge.server.command;
 
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.Registries;
@@ -25,10 +26,10 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 class DimensionsCommand {
     static ArgumentBuilder<CommandSourceStack, ?> register() {
         return Commands.literal("dimensions")
-            .requires(Commands.hasPermission(Commands.LEVEL_ALL)) //permission
+            .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL)) //permission
             .executes(ctx -> {
                 ctx.getSource().sendSuccess(() -> Component.translatable("commands.forge.dimensions.list"), true);
-                final Registry<DimensionType> reg = ctx.getSource().registryAccess().lookupOrThrow(Registries.DIMENSION_TYPE);
+                final Registry<DimensionType> reg = ctx.getSource().getServer().registryAccess().lookupOrThrow(Registries.DIMENSION_TYPE);
 
                 Map<Identifier, List<Identifier>> types = new HashMap<>();
                 for (ServerLevel dim : ctx.getSource().getServer().getAllLevels()) {

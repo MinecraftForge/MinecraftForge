@@ -25,7 +25,7 @@
      }
  
      public int getBlendInDurationTicks() {
-@@ -207,5 +_,23 @@
+@@ -210,5 +_,23 @@
          public AttributeModifier create(final int amplifier) {
              return new AttributeModifier(this.id, this.amount * (amplifier + 1), this.operation);
          }

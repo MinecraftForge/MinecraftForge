@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/Options.java
 +++ b/net/minecraft/client/Options.java
-@@ -1011,6 +_,7 @@
+@@ -1034,6 +_,7 @@
      );
      public boolean syncWrites;
      public boolean startedCleanly = true;
@@ -8,7 +8,7 @@
  
      public static boolean isSoundDeviceDefault(final String deviceName) {
          return deviceName.equals("");
-@@ -1510,6 +_,7 @@
+@@ -1541,6 +_,7 @@
      }
  
      public Options(final Minecraft minecraft, final File workingDirectory) {
@@ -16,7 +16,7 @@
          this.minecraft = minecraft;
          this.optionsFile = new File(workingDirectory, "options.txt");
          boolean largeDistances = Runtime.getRuntime().maxMemory() >= 1000000000L;
-@@ -1663,20 +_,32 @@
+@@ -1696,20 +_,32 @@
          this.startedCleanly = access.process("startedCleanly", this.startedCleanly);
          access.process("musicToast", this.musicToast);
          access.process("musicFrequency", this.musicFrequency);
@@ -51,7 +51,7 @@
          for (SoundSource source : SoundSource.values()) {
              access.process("soundCategory_" + source.getName(), this.soundSourceVolumes.get(source));
          }
-@@ -1691,6 +_,10 @@
+@@ -1724,6 +_,10 @@
      }
  
      public void load() {
@@ -62,7 +62,7 @@
          try {
              if (!this.optionsFile.exists()) {
                  return;
-@@ -1710,7 +_,8 @@
+@@ -1743,7 +_,8 @@
              }
  
              final CompoundTag options = this.dataFix(rawOptions);
@@ -72,7 +72,7 @@
                  new Options.FieldAccess() {
                      private @Nullable String getValue(final String name) {
                          Tag tag = options.get(name);
-@@ -1792,6 +_,17 @@
+@@ -1825,6 +_,17 @@
              );
              options.getString("fullscreenResolution").ifPresent(fullscreenResolution -> this.fullscreenVideoModeString = fullscreenResolution);
              KeyMapping.resetMapping();
@@ -90,7 +90,7 @@
          } catch (Exception e) {
              LOGGER.error("Failed to load options", e);
          }
-@@ -1821,9 +_,11 @@
+@@ -1855,9 +_,11 @@
      public void save() {
          try (final PrintWriter writer = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.optionsFile), StandardCharsets.UTF_8))) {
              writer.println("version:" + SharedConstants.getCurrentVersion().dataVersion().version());
@@ -102,7 +102,7 @@
                          writer.print(name);
                          writer.print(':');
                      }
-@@ -1879,6 +_,12 @@
+@@ -1913,6 +_,12 @@
              if (fullscreenVideoModeString != null) {
                  writer.println("fullscreenResolution:" + fullscreenVideoModeString);
              }
@@ -115,7 +115,7 @@
          } catch (Exception e) {
              LOGGER.error("Failed to save options", e);
          }
-@@ -1916,6 +_,7 @@
+@@ -1950,6 +_,7 @@
      }
  
      public void broadcastOptions() {
@@ -123,7 +123,7 @@
          if (this.minecraft.player != null) {
              this.minecraft.player.connection.broadcastClientInformation(this.buildPlayerInformation());
          }
-@@ -2029,6 +_,23 @@
+@@ -2088,6 +_,23 @@
  
      public static Component genericValueLabel(final Component caption, final int value) {
          return genericValueLabel(caption, Component.literal(Integer.toString(value)));

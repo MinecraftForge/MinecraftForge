@@ -4,8 +4,8 @@
  
      public Eula(final Path file) {
          this.file = file;
--        this.agreed = SharedConstants.IS_RUNNING_IN_IDE || this.readFile();
-+        this.agreed = SharedConstants.IS_RUNNING_IN_IDE || net.minecraftforge.gametest.ForgeGameTestHooks.isGametestServer() || this.readFile(); // Forge: Automatically agree to EULA for gametest servers to aid CI
+-        this.agreed = DevUtil.IS_RUNNING_IN_IDE || this.readFile();
++        this.agreed = DevUtil.IS_RUNNING_IN_IDE || net.minecraftforge.gametest.ForgeGameTestHooks.isGametestServer() || this.readFile(); // Forge: Automatically agree to EULA for gametest servers to aid CI
      }
  
      private boolean readFile() {

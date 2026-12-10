@@ -1,12 +1,12 @@
 --- a/net/minecraft/network/RegistryFriendlyByteBuf.java
 +++ b/net/minecraft/network/RegistryFriendlyByteBuf.java
-@@ -16,6 +_,11 @@
-         return this.registryAccess;
+@@ -28,6 +_,11 @@
+         return this.ids;
      }
  
 +    @Override
 +    public RegistryFriendlyByteBuf wrap(ByteBuf data) {
-+        return new RegistryFriendlyByteBuf(data, this.registryAccess);
++        return new RegistryFriendlyByteBuf(data, this.registries, this.ids);
 +    }
 +
      public static Function<ByteBuf, RegistryFriendlyByteBuf> decorator(final RegistryAccess registryAccess) {

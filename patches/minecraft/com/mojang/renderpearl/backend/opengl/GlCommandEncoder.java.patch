@@ -1,12 +1,12 @@
 --- a/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java
 +++ b/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java
-@@ -208,6 +_,9 @@
+@@ -220,6 +_,9 @@
          }
  
-         GlStateManager._glFramebufferTexture2D(36160, 36064, 3553, 0, 0);
+         GL33C.glFramebufferTexture2D(36160, 36064, 3553, 0, 0);
 +        // Forge: if using stencil, clear it as well (3553 = GlConst.GL_TEXTURE_2D)
 +        if (colorTexture.isStencilEnabled())
-+            GlStateManager._glFramebufferTexture2D(GlConst.GL_FRAMEBUFFER, org.lwjgl.opengl.GL30.GL_STENCIL_ATTACHMENT, GlConst.GL_TEXTURE_2D, 0, 0);
-         GlStateManager._glBindFramebuffer(36160, 0);
++            GL33C.glFramebufferTexture2D(36160, 36096, 3553, 0, 0);
+         this.stateManager._glBindFramebuffer(36160, 0);
      }
  

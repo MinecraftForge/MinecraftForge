@@ -1,0 +1,15 @@
+--- a/net/minecraft/server/ReloadableServerRegistries.java
++++ b/net/minecraft/server/ReloadableServerRegistries.java
+@@ -27,8 +_,11 @@
+             context.getAccessForLoading(RegistryLayer.RELOADABLE), updatedContextTags
+         );
+         HolderLookup.Provider loadingContextWithTags = HolderLookup.Provider.create(contextRegistriesWithTags.stream());
++        // Forge: publish the condition context so tag-based conditions (e.g. forge:tag_empty) see staged tags during the load
++        net.minecraftforge.common.crafting.conditions.ConditionContextHolder.set(new net.minecraftforge.common.crafting.conditions.ConditionContext(updatedContextTags));
+         return RegistryDataLoader.load(manager, contextRegistriesWithTags, RegistryDataLoader.RELOADABLE_REGISTRIES, executor)
+-            .thenApplyAsync(newlyLoadedRegistries -> createAndValidateFullContext(context, loadingContextWithTags, newlyLoadedRegistries), executor);
++            .thenApplyAsync(newlyLoadedRegistries -> createAndValidateFullContext(context, loadingContextWithTags, newlyLoadedRegistries), executor)
++            .whenComplete((result, throwable) -> net.minecraftforge.common.crafting.conditions.ConditionContextHolder.clear());
+     }
+ 
+     private static ReloadableServerRegistries.LoadResult createAndValidateFullContext(

@@ -111,7 +111,7 @@ public class PacketTest extends BaseTestMod {
 
     private static ServerPlayer mockPlayer(GameTestHelper helper) {
         ServerPlayer ret = helper.makeMockServerPlayer();
-        CommonListenerCookie cookie = new CommonListenerCookie(null, 0, null, false);
+        CommonListenerCookie cookie = CommonListenerCookie.createInitial(null, false);
 
         helper.getLevel().getServer().getPlayerList().placeNewPlayer(ret.connection.getConnection(), ret, cookie);
         // Ignore all the packets sent during connection

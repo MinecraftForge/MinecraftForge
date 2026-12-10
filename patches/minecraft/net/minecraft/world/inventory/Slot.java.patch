@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/inventory/Slot.java
 +++ b/net/minecraft/world/inventory/Slot.java
-@@ -79,7 +_,7 @@
+@@ -82,7 +_,7 @@
      }
  
      public @Nullable Identifier getNoItemIcon() {
@@ -8,8 +8,8 @@
 +        return background;
      }
  
-     public ItemStack remove(final int amount) {
-@@ -167,5 +_,36 @@
+     public @Nullable Component getNarrationName() {
+@@ -178,6 +_,37 @@
  
      public boolean isFake() {
          return false;
@@ -45,4 +45,5 @@
 +        this.background = sprite;
 +        return this;
      }
- }
+ 
+     public enum Section {

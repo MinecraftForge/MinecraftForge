@@ -57,9 +57,9 @@ public class SpawnEntity {
         this.yaw = (byte) Mth.floor(e.getYRot() * 256.0F / 360.0F);
         this.headYaw = (byte) (e.getYHeadRot() * 256.0F / 360.0F);
         Vec3 vec3d = e.getDeltaMovement();
-        double d1 = Mth.clamp(vec3d.x, -3.9D, 3.9D);
-        double d2 = Mth.clamp(vec3d.y, -3.9D, 3.9D);
-        double d3 = Mth.clamp(vec3d.z, -3.9D, 3.9D);
+        double d1 = Math.clamp(vec3d.x, -3.9D, 3.9D);
+        double d2 = Math.clamp(vec3d.y, -3.9D, 3.9D);
+        double d3 = Math.clamp(vec3d.z, -3.9D, 3.9D);
         this.velX = (int) (d1 * 8000.0D);
         this.velY = (int) (d2 * 8000.0D);
         this.velZ = (int) (d3 * 8000.0D);

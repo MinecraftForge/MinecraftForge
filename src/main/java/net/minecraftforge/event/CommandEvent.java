@@ -6,8 +6,10 @@
 package net.minecraftforge.event;
 
 import com.mojang.brigadier.ParseResults;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.ParseBox;
 import net.minecraftforge.eventbus.api.bus.CancellableEventBus;
 import net.minecraftforge.eventbus.api.event.MutableEvent;
 import net.minecraftforge.eventbus.api.event.characteristic.Cancellable;
@@ -27,21 +29,27 @@ import org.jspecify.annotations.Nullable;
 public final class CommandEvent extends MutableEvent implements Cancellable {
     public static final CancellableEventBus<CommandEvent> BUS = CancellableEventBus.create(CommandEvent.class);
 
-    private ParseResults<CommandSourceStack> parse;
+    private final CommandSourceStack context;
+    private ParseBox.Result parse;
     private @Nullable Throwable exception;
 
-    public CommandEvent(ParseResults<CommandSourceStack> parse) {
+    public CommandEvent(ParseBox.Result parse, CommandSourceStack context) {
         this.parse = parse;
+        this.context = context;
+    }
+
+    public CommandSourceStack getContext() {
+    	return this.context;
     }
 
     /**
      * {@return the parsed command results}
      */
-    public ParseResults<CommandSourceStack> getParseResults() {
+    public ParseBox.Result getParseResults() {
         return this.parse;
     }
 
-    public void setParseResults(ParseResults<CommandSourceStack> parse) {
+    public void setParseResults(ParseBox.Result parse) {
         this.parse = parse;
     }
 

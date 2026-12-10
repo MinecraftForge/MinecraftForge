@@ -1,7 +1,7 @@
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -1363,9 +_,10 @@
-                     }
+@@ -1362,9 +_,10 @@
+                     break;
                  case SWAP_ITEM_WITH_OFFHAND:
                      if (!this.player.isSpectator()) {
 -                        ItemStack swap = this.player.getItemInHand(InteractionHand.OFF_HAND);
@@ -13,8 +13,8 @@
 +                        this.player.setItemInHand(InteractionHand.MAIN_HAND, event.getItemSwappedToMainHand());
                          this.player.stopUsingItem();
                      }
- 
-@@ -1583,8 +_,9 @@
+                     break;
+@@ -1587,8 +_,9 @@
                  }
  
                  CompletableFuture<FilteredText> filteredFuture = this.filterTextPacket(signedMessage.signedContent());
@@ -25,11 +25,3 @@
                      PlayerChatMessage filteredMessage = signedMessage.withUnsignedContent(decorated).filter(filtered.mask());
                      this.broadcastChatMessage(filteredMessage);
                  });
-@@ -2266,6 +_,7 @@
- 
-     @Override
-     public void handleCustomPayload(final ServerboundCustomPayloadPacket packet) {
-+        net.minecraftforge.common.ForgeHooks.onCustomPayload(packet.payload(), this.connection);
-     }
- 
-     @Override

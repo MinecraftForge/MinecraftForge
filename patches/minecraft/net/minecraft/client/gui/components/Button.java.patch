@@ -13,7 +13,7 @@
      @Override
      public void onPress(final InputWithModifiers input) {
          this.onPress.onPress(this);
-@@ -102,9 +_,12 @@
+@@ -107,9 +_,12 @@
          }
  
          public Button build() {
@@ -29,7 +29,7 @@
          }
      }
  
-@@ -130,6 +_,10 @@
+@@ -135,6 +_,10 @@
              final Button.CreateNarration createNarration
          ) {
              super(x, y, width, height, message, onPress, createNarration);

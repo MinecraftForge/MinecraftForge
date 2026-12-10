@@ -10,15 +10,15 @@
      EntityAccess,
      ScoreHolder,
      SyncedDataHolder,
-@@ -209,6 +_,7 @@
+@@ -205,6 +_,7 @@
+     private static final int MAX_BLOCK_ITERATIONS_ALONG_TRAVEL_PER_TICK = 16;
      private static final double MAX_MOVEMENT_RESETTING_TRACE_DISTANCE = 8.0;
-     private static final Set<TagKey<Fluid>> FLUIDS_WITH_CURRENT = Set.of(FluidTags.WATER, FluidTags.LAVA);
      private static double viewScale = 1.0;
 +    @Deprecated // Forge: Use the getter to allow overriding in mods
      private final EntityType<?> type;
      private boolean requiresPrecisePosition;
      private int id = 0;
-@@ -328,6 +_,8 @@
+@@ -323,6 +_,8 @@
          this.interpolationHandler = this.createInterpolationHandler();
          this.setPos(0.0, 0.0, 0.0);
          this.eyeHeight = this.dimensions.eyeHeight();
@@ -27,7 +27,7 @@
      }
  
      public boolean isColliding(final BlockPos pos, final BlockState state) {
-@@ -435,6 +_,7 @@
+@@ -430,6 +_,7 @@
  
      public void remove(final Entity.RemovalReason reason) {
          this.setRemoved(reason);
@@ -35,16 +35,7 @@
      }
  
      public void onClientRemoval() {
-@@ -567,7 +_,7 @@
-         }
- 
-         if (this.isInLava()) {
--            this.fallDistance *= 0.5;
-+            this.fallDistance *= this.getFluidFallDistanceModifier(net.minecraftforge.common.ForgeMod.LAVA_TYPE.get());
-         }
- 
-         this.checkBelowWorld();
-@@ -1100,9 +_,7 @@
+@@ -1086,9 +_,7 @@
              }
  
              BlockState belowState = this.level().getBlockState(getOnPos);
@@ -55,80 +46,69 @@
                  ? getOnPos.atY(Mth.floor(this.position.y - offset))
                  : getOnPos;
          } else {
-@@ -1483,19 +_,19 @@
+@@ -1475,21 +_,19 @@
          return !aboveState.is(BlockTags.INSIDE_STEP_SOUND_BLOCKS) && !aboveState.is(BlockTags.COMBINATION_STEP_SOUND_BLOCKS) ? affectingPos : abovePos;
      }
  
 -    protected void playCombinationStepSounds(final BlockState primaryStepSound, final BlockState secondaryStepSound) {
--        SoundType primaryStepSoundType = primaryStepSound.getSoundType();
-+    protected void playCombinationStepSounds(final BlockState primaryStepSound, final BlockState secondaryStepSound, final BlockPos primaryPos, final BlockPos secondaryPos) {
-+        SoundType primaryStepSoundType = primaryStepSound.getSoundType(this.level(), primaryPos, this);
-         this.playSound(primaryStepSoundType.getStepSound(), primaryStepSoundType.getVolume() * 0.15F, primaryStepSoundType.getPitch());
+-        BlockSoundSet primaryStepSoundSet = primaryStepSound.getSounds(this.level());
+-        primaryStepSoundSet.stepSound()
+-            .ifPresent(stepSound -> this.playSound((Holder<SoundEvent>)stepSound, primaryStepSoundSet.volume() * 0.15F, primaryStepSoundSet.pitch()));
 -        this.playMuffledStepSound(secondaryStepSound);
++    protected void playCombinationStepSounds(final BlockState primaryStepSound, final BlockState secondaryStepSound, final BlockPos primaryPos, final BlockPos secondaryPos) {
++        BlockSoundSet primaryStepSoundSet = primaryStepSound.getSounds(this.level(), primaryPos, this);
++        primaryStepSoundSet.stepSound().ifPresent(stepSound -> this.playSound((Holder<SoundEvent>)stepSound, primaryStepSoundSet.volume() * 0.15F, primaryStepSoundSet.pitch()));
 +        this.playMuffledStepSound(secondaryStepSound, secondaryPos);
      }
  
 -    protected void playMuffledStepSound(final BlockState blockState) {
--        SoundType secondaryStepSoundType = blockState.getSoundType();
+-        BlockSoundSet secondaryStepSoundSet = blockState.getSounds(this.level());
+-        secondaryStepSoundSet.stepSound()
+-            .ifPresent(stepSound -> this.playSound((Holder<SoundEvent>)stepSound, secondaryStepSoundSet.volume() * 0.05F, secondaryStepSoundSet.pitch() * 0.8F));
 +    protected void playMuffledStepSound(final BlockState blockState, final BlockPos pos) {
-+        SoundType secondaryStepSoundType = blockState.getSoundType(this.level(), pos, this);
-         this.playSound(secondaryStepSoundType.getStepSound(), secondaryStepSoundType.getVolume() * 0.05F, secondaryStepSoundType.getPitch() * 0.8F);
++        BlockSoundSet secondaryStepSoundSet = blockState.getSounds(this.level(), pos, this);
++        secondaryStepSoundSet.stepSound().ifPresent(stepSound -> this.playSound((Holder<SoundEvent>)stepSound, secondaryStepSoundSet.volume() * 0.05F, secondaryStepSoundSet.pitch() * 0.8F));
      }
  
      protected void playStepSound(final BlockPos pos, final BlockState blockState) {
--        SoundType soundType = blockState.getSoundType();
-+        SoundType soundType = blockState.getSoundType(this.level(), pos, this);
-         this.playSound(soundType.getStepSound(), soundType.getVolume() * 0.15F, soundType.getPitch());
+-        BlockSoundSet blockSoundSet = blockState.getSounds(this.level());
++        BlockSoundSet blockSoundSet = blockState.getSounds(this.level(), pos, this);
+         blockSoundSet.stepSound().ifPresent(stepSound -> this.playSound((Holder<SoundEvent>)stepSound, blockSoundSet.volume() * 0.15F, blockSoundSet.pitch()));
      }
  
-@@ -1634,6 +_,10 @@
-         return this.wasTouchingWater;
-     }
- 
-+    public boolean isInWaterOrSwimmable() {
-+        return this.isInWater() || isInFluidType((fluidType, height) -> canSwimInFluidType(fluidType));
-+    }
-+
-     private boolean isInRain() {
-         BlockPos pos = this.blockPosition();
-         return this.level().isRainingAt(pos) || this.level().isRainingAt(BlockPos.containing(pos.getX(), this.getBoundingBox().maxY, pos.getZ()));
-@@ -1675,10 +_,10 @@
- 
-     public void updateSwimming() {
-         if (this.isSwimming()) {
--            this.setSwimming(this.isSprinting() && this.isInWater() && !this.isPassenger());
-+            this.setSwimming(this.isSprinting() && this.isInWaterOrSwimmable() && !this.isPassenger());
-         } else {
-             this.setSwimming(
--                this.isSprinting() && this.isUnderWater() && !this.isPassenger() && this.level().getFluidState(this.blockPosition).is(FluidTags.WATER)
-+                this.isSprinting() && (this.isUnderWater() || this.canStartSwimming()) && !this.isPassenger()
-             );
-         }
-     }
-@@ -1695,16 +_,7 @@
+@@ -1594,7 +_,7 @@
+             this.fallDistance -= movementY;
          }
  
-         this.wasTouchingWater = inWater;
+-        this.fallDistance = this.fallDistance * this.fluidInteraction.getFallDistanceMultiplier();
++        this.fallDistance = this.fallDistance * this.fluidInteraction.getFallDistanceMultiplier(this);
+         this.checkFallDamage(onGround, state, pos);
+     }
+ 
+@@ -1655,7 +_,7 @@
+     }
+ 
+     public boolean isInSwimmableLiquid() {
+-        return this.fluidInteraction.isInFluid(FluidTags.SWIMMABLE);
++        return this.fluidInteraction.isInFluid(FluidTags.SWIMMABLE) || isInFluidType((fluidType, _) -> canSwimInFluidType(fluidType));
+     }
+ 
+     public boolean isInFloatableFluid() {
+@@ -1711,7 +_,7 @@
+             this.fluidInteraction.forEnteredFluids(this::onEnterFluid);
+         }
+ 
 -        if (this.isPushedByFluid()) {
--            if (inWater) {
--                this.fluidInteraction.applyCurrentTo(FluidTags.WATER, this, 0.014);
--            }
--
--            if (inLava) {
--                double lavaFlowScale = this.level.environmentAttributes().getDimensionValue(EnvironmentAttributes.FAST_LAVA) ? 0.007 : 0.0023333333333333335;
--                this.fluidInteraction.applyCurrentTo(FluidTags.LAVA, this, lavaFlowScale);
--            }
--        }
-+        this.fluidInteraction.applyCurrentTo(this);
++        {
+             this.fluidInteraction.applyCurrentsTo(this);
+         }
  
-         return inAnyFluid;
-     }
-@@ -1752,12 +_,13 @@
+@@ -1768,12 +_,13 @@
      }
  
      public boolean canSpawnSprintParticle() {
--        return this.isSprinting() && !this.isInWater() && !this.isSpectator() && !this.isCrouching() && !this.isInLava() && this.isAlive();
-+        return this.isSprinting() && !this.isInWater() && !this.isSpectator() && !this.isCrouching() && !this.isInLava() && this.isAlive() && !this.isInFluidType();
+-        return this.isSprinting() && !this.isInLiquid() && !this.isSpectator() && !this.isCrouching() && this.isAlive();
++        return this.isSprinting() && !this.isInLiquid() && !this.isSpectator() && !this.isCrouching() && this.isAlive() && !this.isInFluidType();
      }
  
      protected void spawnSprintParticle() {
@@ -138,7 +118,7 @@
          if (blockState.getRenderShape() != RenderShape.INVISIBLE) {
              Vec3 movement = this.getDeltaMovement();
              BlockPos entityPosition = this.blockPosition();
-@@ -1772,7 +_,7 @@
+@@ -1788,7 +_,7 @@
              }
  
              this.level()
@@ -147,7 +127,7 @@
          }
      }
  
-@@ -2165,6 +_,10 @@
+@@ -2173,6 +_,10 @@
                  output.putBoolean("HasVisualFire", this.hasVisualFire);
              }
  
@@ -158,7 +138,7 @@
              if (!this.tags.isEmpty()) {
                  output.store("Tags", TAG_LIST_CODEC, List.copyOf(this.tags));
              }
-@@ -2237,6 +_,9 @@
+@@ -2245,6 +_,9 @@
                  this.setGlowingTag(input.getBooleanOr("Glowing", false));
                  this.setTicksFrozen(input.getIntOr("TicksFrozen", 0));
                  this.hasVisualFire = input.getBooleanOr("HasVisualFire", false);
@@ -168,16 +148,16 @@
                  this.customData = input.read("data", CustomData.CODEC).orElse(CustomData.EMPTY);
                  this.tags.clear();
                  input.read("Tags", TAG_LIST_CODEC).ifPresent(this.tags::addAll);
-@@ -2298,6 +_,8 @@
- 
-         ItemEntity entity = new ItemEntity(level, this.getX() + offset.x, this.getY() + offset.y, this.getZ() + offset.z, itemStack);
-         entity.setDefaultPickUpDelay();
-+        if (captureDrops() != null) captureDrops().add(entity);
-+        else
-         level.addFreshEntity(entity);
-         return entity;
-     }
-@@ -2355,11 +_,11 @@
+@@ -2303,6 +_,8 @@
+         if (!itemStack.isEmpty() && !itemStack.isBroken()) {
+             ItemEntity entity = new ItemEntity(level, this.getX() + offset.x, this.getY() + offset.y, this.getZ() + offset.z, itemStack);
+             entity.setDefaultPickUpDelay();
++            if (captureDrops() != null) captureDrops().add(entity);
++            else
+             level.addFreshEntity(entity);
+             return entity;
+         } else {
+@@ -2363,11 +_,11 @@
          }
  
          ItemStack heldItem = player.getItemInHand(hand);
@@ -191,7 +171,7 @@
              && target.canShearEquipment(player)
              && !player.isSecondaryUseActive()
              && target.attemptToShearEquipment(player, hand, heldItem)) {
-@@ -2443,6 +_,7 @@
+@@ -2451,6 +_,7 @@
  
      public void rideTick() {
          this.setDeltaMovement(Vec3.ZERO);
@@ -199,7 +179,7 @@
          this.tick();
          if (this.isPassenger()) {
              this.getVehicle().positionRider(this);
-@@ -2508,6 +_,7 @@
+@@ -2516,6 +_,7 @@
              }
          }
  
@@ -207,7 +187,7 @@
          if (force || this.canRide(entityToRide) && entityToRide.canAddPassenger(this)) {
              if (this.isPassenger()) {
                  this.stopRiding();
-@@ -2552,6 +_,7 @@
+@@ -2560,6 +_,7 @@
      public void removeVehicle() {
          if (this.vehicle != null) {
              Entity oldVehicle = this.vehicle;
@@ -215,7 +195,7 @@
              this.vehicle = null;
              oldVehicle.removePassenger(this);
              Entity.RemovalReason removalReason = this.getRemovalReason();
-@@ -2602,6 +_,8 @@
+@@ -2610,6 +_,8 @@
          return this.passengers.isEmpty();
      }
  
@@ -224,16 +204,7 @@
      protected boolean couldAcceptPassenger() {
          return true;
      }
-@@ -2816,7 +_,7 @@
-     }
- 
-     public boolean isVisuallyCrawling() {
--        return this.isVisuallySwimming() && !this.isInWater();
-+        return this.isVisuallySwimming() && !this.isInWaterOrSwimmable();
-     }
- 
-     public void setSwimming(final boolean swimming) {
-@@ -2932,7 +_,7 @@
+@@ -2946,7 +_,7 @@
              this.igniteForSeconds(8.0F);
          }
  
@@ -242,7 +213,7 @@
      }
  
      public void onAboveBubbleColumn(final boolean dragDown, final BlockPos pos) {
-@@ -3061,7 +_,7 @@
+@@ -3075,7 +_,7 @@
      }
  
      protected Component getTypeName() {
@@ -250,8 +221,8 @@
 +        return this.getType().getDescription(); // Forge: Use getter to allow overriding by mods;
      }
  
-     public boolean is(final Entity other) {
-@@ -3392,6 +_,7 @@
+     public float getYHeadRot() {
+@@ -3402,6 +_,7 @@
          return this.stringUUID;
      }
  
@@ -259,7 +230,7 @@
      public boolean isPushedByFluid() {
          return true;
      }
-@@ -3813,6 +_,10 @@
+@@ -3840,6 +_,10 @@
          return this.fluidInteraction.getFluidHeight(type);
      }
  
@@ -270,7 +241,7 @@
      public double getFluidJumpThreshold() {
          return this.getEyeHeight() < 0.4 ? 0.0 : 0.4;
      }
-@@ -3825,7 +_,9 @@
+@@ -3852,7 +_,9 @@
          return this.dimensions.height();
      }
  
@@ -280,7 +251,7 @@
          return new ClientboundAddEntityPacket(this, serverEntity);
      }
  
-@@ -3964,6 +_,11 @@
+@@ -3995,6 +_,11 @@
                  }
              }
          }
@@ -292,11 +263,12 @@
      }
  
      public void checkDespawn() {
-@@ -4151,6 +_,83 @@
-         float xRot = (float)Mth.lerp(alpha, this.getXRot(), targetXRot);
-         this.setPos(x, y, z);
-         this.setRot(yRot, xRot);
+@@ -4287,6 +_,84 @@
+     @FunctionalInterface
+     public interface MoveFunction {
+         void accept(Entity target, double x, double y, double z);
 +    }
++
 +
 +    private boolean canUpdate = true;
 +    @Override
@@ -375,4 +347,4 @@
 +        return this.fluidInteraction.isInFluid(predicate, forAllTypes);
      }
  
-     public RandomSource getRandom() {
+     protected record Movement(Vec3 from, Vec3 to, Optional<Vec3> axisDependentOriginalMovement) {

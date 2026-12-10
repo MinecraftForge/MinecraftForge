@@ -6,36 +6,36 @@
 package net.minecraftforge.fluids;
 
 import java.util.Optional;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.material.FlowingFluid;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import java.util.function.Supplier;
+
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FlowingFluid;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraftforge.common.SoundActions;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.function.Supplier;
-
-public abstract class ForgeFlowingFluid extends FlowingFluid {
+/**
+ * A flowing fluid for 26.4, which uses the single-class {@link FlowingFluid} model.
+ * <p>
+ * The 26.3 {@code Source}/{@code Flowing} subclasses, no-arg {@code getFlowing()}/{@code getSource()},
+ * {@code getBucket()} (now a {@code ResourceKey<Item>}) and {@code isSame(Fluid)} are gone in 26.4;
+ * the flow/source state handling is provided by {@link FlowingFluid} itself.
+ */
+public class ForgeFlowingFluid extends FlowingFluid {
     private final Supplier<? extends FluidType> fluidType;
-    private final Supplier<? extends Fluid> flowing;
-    private final Supplier<? extends Fluid> still;
-    @Nullable
-    private final Supplier<? extends Item> bucket;
     @Nullable
     private final Supplier<? extends LiquidBlock> block;
     private final int slopeFindDistance;
@@ -43,11 +43,9 @@ public abstract class ForgeFlowingFluid extends FlowingFluid {
     private final float explosionResistance;
     private final int tickRate;
 
-    protected ForgeFlowingFluid(Properties properties) {
+    public ForgeFlowingFluid(Fluid.Properties fluidProperties, Properties properties) {
+        super(fluidProperties);
         this.fluidType = properties.fluidType;
-        this.flowing = properties.flowing;
-        this.still = properties.still;
-        this.bucket = properties.bucket;
         this.block = properties.block;
         this.slopeFindDistance = properties.slopeFindDistance;
         this.levelDecreasePerBlock = properties.levelDecreasePerBlock;
@@ -58,16 +56,6 @@ public abstract class ForgeFlowingFluid extends FlowingFluid {
     @Override
     public FluidType getFluidType() {
         return this.fluidType.get();
-    }
-
-    @Override
-    public Fluid getFlowing() {
-        return flowing.get();
-    }
-
-    @Override
-    public Fluid getSource() {
-        return still.get();
     }
 
     @Override
@@ -97,14 +85,9 @@ public abstract class ForgeFlowingFluid extends FlowingFluid {
     }
 
     @Override
-    public Item getBucket() {
-        return bucket != null ? bucket.get() : Items.AIR;
-    }
-
-    @Override
-    protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid fluidIn, Direction direction) {
+    public boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, FluidState other, Direction direction) {
         // Based on the water implementation, may need to be overriden for mod fluids that shouldn't behave like water.
-        return direction == Direction.DOWN && !isSame(fluidIn);
+        return direction == Direction.DOWN && other.getType() != this;
     }
 
     @Override
@@ -124,71 +107,23 @@ public abstract class ForgeFlowingFluid extends FlowingFluid {
         return Blocks.AIR.defaultBlockState();
     }
 
-    @Override
-    public boolean isSame(Fluid fluidIn) {
-        return fluidIn == still.get() || fluidIn == flowing.get();
-    }
-
     @NotNull
     @Override
     public Optional<SoundEvent> getPickupSound() {
         return Optional.ofNullable(getFluidType().getSound(SoundActions.BUCKET_FILL));
     }
 
-    public static class Flowing extends ForgeFlowingFluid {
-        public Flowing(Properties properties) {
-            super(properties);
-            registerDefaultState(getStateDefinition().any().setValue(LEVEL, 7));
-        }
-
-        protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
-            super.createFluidStateDefinition(builder);
-            builder.add(LEVEL);
-        }
-
-        public int getAmount(FluidState state) {
-            return state.getValue(LEVEL);
-        }
-
-        public boolean isSource(FluidState state) {
-            return false;
-        }
-    }
-
-    public static class Source extends ForgeFlowingFluid {
-        public Source(Properties properties) {
-            super(properties);
-        }
-
-        public int getAmount(FluidState state) {
-            return 8;
-        }
-
-        public boolean isSource(FluidState state) {
-            return true;
-        }
-    }
-
     public static class Properties {
         private Supplier<? extends FluidType> fluidType;
-        private Supplier<? extends Fluid> still;
-        private Supplier<? extends Fluid> flowing;
-        private Supplier<? extends Item> bucket;
+        @Nullable
         private Supplier<? extends LiquidBlock> block;
         private int slopeFindDistance = 4;
         private int levelDecreasePerBlock = 1;
         private float explosionResistance = 1;
         private int tickRate = 5;
 
-        public Properties(Supplier<? extends FluidType> fluidType, Supplier<? extends Fluid> still, Supplier<? extends Fluid> flowing) {
+        public Properties(Supplier<? extends FluidType> fluidType) {
             this.fluidType = fluidType;
-            this.still = still;
-            this.flowing = flowing;
-        }
-
-        public Properties bucket(Supplier<? extends Item> bucket) {
-            this.bucket = bucket;
-            return this;
         }
 
         public Properties block(Supplier<? extends LiquidBlock> block) {

@@ -25,15 +25,9 @@ public final class ForgeFluidTagsProvider extends FluidTagsProvider {
     @Override
     public void addTags(HolderLookup.Provider lookupProvider) {
         tag(WATER)
-            .add(
-                FluidIds.WATER,
-                FluidIds.FLOWING_WATER
-            );
+            .add(FluidIds.WATER);
         tag(LAVA)
-            .add(
-                FluidIds.LAVA,
-                FluidIds.FLOWING_LAVA
-            );
+            .add(FluidIds.LAVA);
         tag(MILK)
             .addOptional(ForgeMod.MILK.getKey().identifier())
             .addOptional(ForgeMod.FLOWING_MILK.getKey().identifier());

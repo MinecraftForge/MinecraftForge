@@ -1,6 +1,6 @@
 --- a/com/mojang/renderpearl/backend/opengl/GlConst.java
 +++ b/com/mojang/renderpearl/backend/opengl/GlConst.java
-@@ -239,6 +_,10 @@
+@@ -240,6 +_,10 @@
      }
  
      public static int toGlInternalId(final GpuFormat gpuFormat) {
@@ -11,7 +11,7 @@
          return switch (gpuFormat) {
              case R8_UNORM -> 33321;
              case R8_SNORM -> 36756;
-@@ -291,6 +_,10 @@
+@@ -292,6 +_,10 @@
      }
  
      public static int toGlExternalId(final GpuFormat gpuFormat) {
@@ -22,7 +22,7 @@
          return switch (gpuFormat) {
              case R8_UNORM, R8_SNORM, R16_UNORM, R16_SNORM, R16_FLOAT, R32_FLOAT -> 6403;
              case RG8_UNORM, RG8_SNORM, RG16_UNORM, RG16_SNORM, RG16_FLOAT, RG32_FLOAT -> 33319;
-@@ -308,6 +_,10 @@
+@@ -309,6 +_,10 @@
      }
  
      public static int toGlType(final GpuFormat gpuFormat) {

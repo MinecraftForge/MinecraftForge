@@ -8,7 +8,7 @@
 +    private final net.minecraft.sounds.SoundEvent closeSound;
  
      public FenceGateBlock(final WoodType type, final BlockBehaviour.Properties properties) {
--        super(properties.sound(type.soundType()));
+-        super(properties.sound(type.blockSoundSet()));
 +        this(type, properties, type.fenceGateOpen(), type.fenceGateClose());
 +    }
 +

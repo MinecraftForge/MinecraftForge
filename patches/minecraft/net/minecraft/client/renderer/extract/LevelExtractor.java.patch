@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/renderer/extract/LevelExtractor.java
 +++ b/net/minecraft/client/renderer/extract/LevelExtractor.java
-@@ -83,6 +_,7 @@
+@@ -87,6 +_,7 @@
  @OnlyIn(Dist.CLIENT)
  public class LevelExtractor implements ResourceManagerReloadListener {
      private static final float CHUNK_VISIBILITY_THRESHOLD = 0.3F;
@@ -8,7 +8,7 @@
      private final Minecraft minecraft;
      private final LevelRenderer levelRenderer;
      private @Nullable ClientLevel level;
-@@ -188,7 +_,7 @@
+@@ -192,7 +_,7 @@
          profiler.popPush("entities");
          this.extractVisibleEntities(camera, cullFrustum, deltaTracker, this.levelRenderState);
          profiler.popPush("blockEntities");
@@ -17,7 +17,7 @@
          profiler.popPush("blockOutline");
          this.extractBlockOutline(camera, this.levelRenderState);
          profiler.popPush("blockBreaking");
-@@ -311,7 +_,7 @@
+@@ -315,7 +_,7 @@
          return this.levelRenderer.entityRenderDispatcher().extractEntity(entity, partialTickTime);
      }
  
@@ -26,7 +26,7 @@
          Vec3 cameraPos = camera.position();
          double camX = cameraPos.x();
          double camY = cameraPos.y();
-@@ -323,6 +_,7 @@
+@@ -327,6 +_,7 @@
              List<BlockEntity> renderableBlockEntities = section.getSectionMesh().getRenderableBlockEntities();
              if (!renderableBlockEntities.isEmpty() && !(section.getVisibility(Util.getMillis(), chunkFadeDuration) < 0.3F)) {
                  for (BlockEntity blockEntity : renderableBlockEntities) {
@@ -34,7 +34,7 @@
                      BlockPos blockPos = blockEntity.getBlockPos();
                      SortedSet<BlockDestructionProgress> progresses = this.level.destructionProgress().get(blockPos.asLong());
                      ModelFeatureRenderer.CrumblingOverlay breakProgress;
-@@ -352,6 +_,7 @@
+@@ -356,6 +_,7 @@
              if (blockEntity.isRemoved()) {
                  iterator.remove();
              } else {
@@ -42,7 +42,7 @@
                  BlockEntityRenderState state = this.levelRenderer
                      .blockEntityRenderDispatcher()
                      .tryExtractRenderState(blockEntity, deltaPartialTick, null, true);
-@@ -369,13 +_,21 @@
+@@ -373,13 +_,21 @@
          double camZ = cameraPos.z();
          levelRenderState.blockBreakingRenderStates.clear();
  
@@ -65,7 +65,7 @@
                  }
              }
          }
-@@ -383,6 +_,12 @@
+@@ -387,6 +_,12 @@
  
      private void extractBlockOutline(final Camera camera, final LevelRenderState levelRenderState) {
          levelRenderState.blockOutlineRenderState = null;
@@ -78,7 +78,7 @@
          if (this.minecraft.hitResult instanceof BlockHitResult blockHitResult) {
              if (blockHitResult.getType() != HitResult.Type.MISS) {
                  BlockPos pos = blockHitResult.getBlockPos();
-@@ -444,24 +_,32 @@
+@@ -455,24 +_,32 @@
                  }
  
                  if (!(camera.entity() instanceof LivingEntity livingEntity && livingEntity.isSleeping())) {
@@ -113,7 +113,7 @@
                      }
                  }
              } else {
-@@ -475,6 +_,15 @@
+@@ -486,11 +_,20 @@
              return null;
          }
  
@@ -126,15 +126,13 @@
 +        if (player.noPhysics) // Spectator mode gets no overlays
 +            return null;
 +
-         AABB nearPlaneBB = frustum.getNearPlaneBounds().move(player.getEyePosition());
-         BlockPos.MutableBlockPos testPos = new BlockPos.MutableBlockPos();
- 
-@@ -486,7 +_,7 @@
-             );
-             BlockState blockState = player.level().getBlockState(testPos);
-             if (blockState.getRenderShape() != RenderShape.INVISIBLE && blockState.isViewBlocking(player.level(), testPos, nearPlaneBB)) {
--                return blockState;
-+                return new OverlayInfo(blockState, testPos.immutable());
-             }
-         }
- 
+         AABB nearPlaneBB = frustum.getNearPlaneBounds().move(frustum.getCamX(), frustum.getCamY(), frustum.getCamZ());
+-        MutableObject<BlockState> outState = new MutableObject<>();
++        MutableObject<OverlayInfo> outState = new MutableObject<>();
+         player.level().findBlocksIn(nearPlaneBB).filterState(state -> state.getRenderShape() != RenderShape.INVISIBLE).forEachUntil((pos, state) -> {
+             if (state.isViewBlocking(player.level(), pos, nearPlaneBB)) {
+-                outState.setValue(state);
++                outState.setValue(new OverlayInfo(state, pos.immutable()));
+                 return Continuation.ABORT;
+             } else {
+                 return Continuation.CONTINUE;

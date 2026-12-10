@@ -1,15 +1,162 @@
 --- a/net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen.java
 +++ b/net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen.java
-@@ -117,6 +_,8 @@
-     private final Set<TagKey<Item>> visibleTags = new HashSet<>();
-     private final boolean displayOperatorCreativeTab;
+@@ -103,6 +_,8 @@
      private final EffectsInInventory effects;
+     private TabNavigationBar tabBarTop;
+     private TabNavigationBar tabBarBottom;
 +    private final List<net.minecraftforge.client.gui.CreativeTabsScreenPage> pages = new java.util.ArrayList<>();
 +    private net.minecraftforge.client.gui.CreativeTabsScreenPage currentPage = new net.minecraftforge.client.gui.CreativeTabsScreenPage(new java.util.ArrayList<>());
+     private final TabManager tabManager = new TabManager(var0 -> {}, var0 -> {}, tab -> {
+         if (tab instanceof CreativeModeInventoryScreen.CreativeModeTabAdapter tabAdapter) {
+             this.showTab(tabAdapter.tab());
+@@ -159,39 +_,13 @@
+             this.minecraft.gui.setScreen(new InventoryScreen(this.minecraft.player));
+         } else {
+             super.init();
+-            TabNavigationBar.Builder tabBarTopBuilder = TabNavigationBar.builder(
+-                    this.tabManager, this.leftPos, this.topPos - 32 + 4, this.imageWidth, 32, LinearLayout.Orientation.HORIZONTAL
+-                )
+-                .spacing(1)
+-                .name(TOP_TAB_BAR_NAME);
+-            TabNavigationBar.Builder tabBarBottomBuilder = TabNavigationBar.builder(
+-                    this.tabManager, this.leftPos, this.topPos + this.imageHeight - 4, this.imageWidth, 32, LinearLayout.Orientation.HORIZONTAL
+-                )
+-                .spacing(1)
+-                .name(BOTTOM_TAB_BAR_NAME);
+-
+-            for (CreativeModeTab tab : CreativeModeTabs.tabs()) {
+-                boolean isTop = tab.row() == CreativeModeTab.Row.TOP;
+-                int index = Math.clamp(tab.column(), 0, 6) + 1;
+-                String row = isTop ? "top" : "bottom";
+-                WidgetSprites tabSprite = new WidgetSprites(
+-                    Identifier.withDefaultNamespace("container/creative_inventory/tab_" + row + "_unselected_" + index),
+-                    Identifier.withDefaultNamespace("container/creative_inventory/tab_" + row + "_selected_" + index)
+-                );
+-                CreativeModeInventoryScreen.CreativeModeTabAdapter tabAdapter = new CreativeModeInventoryScreen.CreativeModeTabAdapter(tab);
+-                ItemTabButton tabButton = ItemTabButton.builder(this.tabManager, tabAdapter, tabSprite)
+-                    .size(26, 32)
+-                    .icon(tab.getIconItem())
+-                    .iconYOffset(isTop ? 1 : -1)
+-                    .message(tab.getDisplayName())
+-                    .build();
+-                TabNavigationBar.Builder tabBarBuilder = isTop ? tabBarTopBuilder : tabBarBottomBuilder;
+-                TabNavigationBar.Align align = tab.isAlignedRight() ? TabNavigationBar.Align.RIGHT_OR_BOTTOM : TabNavigationBar.Align.LEFT_OR_TOP;
+-                tabBarBuilder.addTabToGroup(align, tabButton, tabAdapter);
++            this.initForgeCreativeTabs();
++            if (this.pages.size() > 1) {
++                this.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("<"), b -> this.setCurrentPage(this.pages.get(Math.max(this.pages.indexOf(this.currentPage) - 1, 0)))).pos(this.leftPos, this.topPos - 50).size(20, 20).build());
++                this.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal(">"), b -> this.setCurrentPage(this.pages.get(Math.min(this.pages.indexOf(this.currentPage) + 1, this.pages.size() - 1)))).pos(this.leftPos + this.imageWidth - 20, this.topPos - 50).size(20, 20).build());
+             }
  
-     public CreativeModeInventoryScreen(final LocalPlayer player, final FeatureFlagSet enabledFeatures, final boolean displayOperatorCreativeTab) {
-         super(new CreativeModeInventoryScreen.ItemPickerMenu(player), player.getInventory(), CommonComponents.EMPTY, 195, 136);
-@@ -165,7 +_,7 @@
+-            this.tabBarTop = this.addWidget(tabBarTopBuilder.build());
+-            this.tabBarBottom = this.addWidget(tabBarBottomBuilder.build());
++            this.rebuildTabBars();
+             this.searchBox = new EditBox(this.font, this.leftPos + 82, this.topPos + 6, 80, 9, Component.translatable("itemGroup.search"));
+             this.searchBox.setMaxLength(50);
+             this.searchBox.setBordered(false);
+@@ -215,6 +_,101 @@
+         }
+     }
+ 
++    private void initForgeCreativeTabs() {
++        this.pages.clear();
++        java.util.List<CreativeModeTab> pageSource = new java.util.ArrayList<>(net.minecraftforge.common.CreativeModeTabRegistry.getSortedCreativeModeTabs());
++        if (pageSource.isEmpty()) {
++            pageSource = new java.util.ArrayList<>(CreativeModeTabs.tabs());
++            pageSource.removeAll(net.minecraftforge.common.CreativeModeTabRegistry.getDefaultTabs());
++        }
++
++        java.util.List<CreativeModeTab> pageTabs = new java.util.ArrayList<>();
++
++        for (CreativeModeTab tab : pageSource) {
++            if (!tab.shouldDisplay()) {
++                continue;
++            }
++
++            pageTabs.add(tab);
++            if (pageTabs.size() == 10) {
++                this.pages.add(new net.minecraftforge.client.gui.CreativeTabsScreenPage(pageTabs));
++                pageTabs = new java.util.ArrayList<>();
++            }
++        }
++
++        if (!pageTabs.isEmpty()) {
++            this.pages.add(new net.minecraftforge.client.gui.CreativeTabsScreenPage(pageTabs));
++        }
++
++        if (this.pages.isEmpty()) {
++            this.currentPage = new net.minecraftforge.client.gui.CreativeTabsScreenPage(new java.util.ArrayList<>());
++        } else {
++            this.currentPage = this.pages.get(0);
++        }
++
++        this.currentPage = this.pages.stream().filter(page -> page.getVisibleTabs().contains(selectedTab)).findFirst().orElse(this.currentPage);
++        if (!this.currentPage.getVisibleTabs().contains(selectedTab)) {
++            selectedTab = this.currentPage.getVisibleTabs().isEmpty() ? CreativeModeTabs.getDefaultTab() : this.currentPage.getVisibleTabs().get(0);
++        }
++    }
++
++    private void rebuildTabBars() {
++        if (this.tabBarTop != null) {
++            this.removeWidget(this.tabBarTop);
++        }
++
++        if (this.tabBarBottom != null) {
++            this.removeWidget(this.tabBarBottom);
++        }
++
++        TabNavigationBar.Builder tabBarTopBuilder = TabNavigationBar.builder(
++                this.tabManager, this.leftPos, this.topPos - 32 + 4, this.imageWidth, 32, LinearLayout.Orientation.HORIZONTAL
++            )
++            .spacing(1)
++            .name(TOP_TAB_BAR_NAME);
++        TabNavigationBar.Builder tabBarBottomBuilder = TabNavigationBar.builder(
++                this.tabManager, this.leftPos, this.topPos + this.imageHeight - 4, this.imageWidth, 32, LinearLayout.Orientation.HORIZONTAL
++            )
++            .spacing(1)
++            .name(BOTTOM_TAB_BAR_NAME);
++
++        for (CreativeModeTab tab : this.currentPage.getVisibleTabs()) {
++            boolean isTop = this.currentPage.isTop(tab);
++            int index = Math.clamp(this.currentPage.getColumn(tab), 0, 6) + 1;
++            String row = isTop ? "top" : "bottom";
++            WidgetSprites tabSprite = new WidgetSprites(
++                Identifier.withDefaultNamespace("container/creative_inventory/tab_" + row + "_unselected_" + index),
++                Identifier.withDefaultNamespace("container/creative_inventory/tab_" + row + "_selected_" + index)
++            );
++            CreativeModeInventoryScreen.CreativeModeTabAdapter tabAdapter = new CreativeModeInventoryScreen.CreativeModeTabAdapter(tab);
++            ItemTabButton tabButton = ItemTabButton.builder(this.tabManager, tabAdapter, tabSprite)
++                .size(26, 32)
++                .icon(tab.getIconItem())
++                .iconYOffset(isTop ? 1 : -1)
++                .message(tab.getDisplayName())
++                .build();
++            TabNavigationBar.Builder tabBarBuilder = isTop ? tabBarTopBuilder : tabBarBottomBuilder;
++            TabNavigationBar.Align align = tab.isAlignedRight() ? TabNavigationBar.Align.RIGHT_OR_BOTTOM : TabNavigationBar.Align.LEFT_OR_TOP;
++            tabBarBuilder.addTabToGroup(align, tabButton, tabAdapter);
++        }
++
++        this.tabBarTop = this.addWidget(tabBarTopBuilder.build());
++        this.tabBarBottom = this.addWidget(tabBarBottomBuilder.build());
++    }
++
++    public net.minecraftforge.client.gui.CreativeTabsScreenPage getCurrentPage() {
++        return this.currentPage;
++    }
++
++    public void setCurrentPage(net.minecraftforge.client.gui.CreativeTabsScreenPage page) {
++        if (this.pages.indexOf(page) < 0) {
++            return;
++        }
++
++        this.currentPage = page;
++        this.rebuildTabBars();
++    }
++
+     private boolean hasPermissions(final Player player) {
+         return player.canUseGameMasterBlocks() && this.displayOperatorCreativeTab;
+     }
+@@ -254,7 +_,7 @@
      private void refreshCurrentTabContents(final Collection<ItemStack> displayList) {
          int oldRowIndex = this.menu.getRowIndexForScroll(this.scrollOffs);
          this.menu.items.clear();
@@ -18,70 +165,24 @@
              this.refreshSearchResults();
          } else {
              this.menu.items.addAll(displayList);
-@@ -331,6 +_,36 @@
-     protected void init() {
-         if (this.minecraft.player.hasInfiniteMaterials()) {
-             super.init();
-+            this.pages.clear();
-+            int tabIndex = 0;
-+            List<CreativeModeTab> currentPage = new java.util.ArrayList<>();
-+            for (CreativeModeTab sortedCreativeModeTab : net.minecraftforge.common.CreativeModeTabRegistry.getSortedCreativeModeTabs()) {
-+               if (!sortedCreativeModeTab.shouldDisplay()) continue;
-+               currentPage.add(sortedCreativeModeTab);
-+               tabIndex++;
-+               if (tabIndex == 10) {
-+                  this.pages.add(new net.minecraftforge.client.gui.CreativeTabsScreenPage(currentPage));
-+                  currentPage = new java.util.ArrayList<>();
-+                  tabIndex = 0;
-+               }
-+            }
-+            if (tabIndex != 0) {
-+               this.pages.add(new net.minecraftforge.client.gui.CreativeTabsScreenPage(currentPage));
-+            }
-+            if (this.pages.isEmpty()) {
-+               this.currentPage = new net.minecraftforge.client.gui.CreativeTabsScreenPage(new java.util.ArrayList<>());
-+            } else {
-+               this.currentPage = this.pages.get(0);
-+            }
-+            if (this.pages.size() > 1) {
-+               addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("<"), b -> setCurrentPage(this.pages.get(Math.max(this.pages.indexOf(this.currentPage) - 1, 0)))).pos(leftPos,  topPos - 50).size(20, 20).build());
-+               addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal(">"), b -> setCurrentPage(this.pages.get(Math.min(this.pages.indexOf(this.currentPage) + 1, this.pages.size() - 1)))).pos(leftPos + imageWidth - 20, topPos - 50).size(20, 20).build());
-+            }
-+            this.currentPage = this.pages.stream().filter(page -> page.getVisibleTabs().contains(selectedTab)).findFirst().orElse(this.currentPage);
-+            if (!this.currentPage.getVisibleTabs().contains(selectedTab)) {
-+               selectedTab = this.currentPage.getVisibleTabs().get(0);
-+            }
-+
-             this.searchBox = new EditBox(this.font, this.leftPos + 82, this.topPos + 6, 80, 9, Component.translatable("itemGroup.search"));
-             this.searchBox.setMaxLength(50);
-             this.searchBox.setBordered(false);
-@@ -380,7 +_,7 @@
-             return false;
+@@ -468,7 +_,7 @@
+             return true;
          }
  
--        if (selectedTab.getType() != CreativeModeTab.Type.SEARCH) {
-+        if (!selectedTab.hasSearchBar()) {
-             return false;
-         }
- 
-@@ -408,7 +_,7 @@
-     @Override
-     public boolean keyPressed(final KeyEvent event) {
-         this.ignoreTextInput = false;
 -        if (selectedTab.getType() != CreativeModeTab.Type.SEARCH) {
 +        if (!selectedTab.hasSearchBar()) {
              if (this.minecraft.options.keyChat.matches(event)) {
                  this.ignoreTextInput = true;
                  this.selectTab(CreativeModeTabs.searchTab());
-@@ -449,6 +_,7 @@
+@@ -523,6 +_,7 @@
      }
  
      private void refreshSearchResults() {
 +        if (!selectedTab.hasSearchBar()) return;
          this.menu.items.clear();
          this.visibleTags.clear();
-         String searchTerm = this.searchBox.getValue();
-@@ -461,10 +_,10 @@
+         String searchTerm = this.searchBox.getValue().toLowerCase(Locale.ROOT);
+@@ -535,10 +_,10 @@
                  SearchTree<ItemStack> tree;
                  if (searchTerm.startsWith("#")) {
                      searchTerm = searchTerm.substring(1);
@@ -93,147 +194,54 @@
 +                    tree = searchTrees.getSearchTree(net.minecraftforge.client.CreativeModeTabSearchRegistry.getNameSearchKey(selectedTab));
                  }
  
-                 this.menu.items.addAll(tree.search(searchTerm.toLowerCase(Locale.ROOT)));
-@@ -492,7 +_,7 @@
+                 this.menu.items.addAll(tree.search(searchTerm));
+@@ -566,7 +_,7 @@
      @Override
-     protected void extractLabels(final GuiGraphicsExtractor graphics, final int xm, final int ym) {
+     protected void extractLabels(final GuiGraphicsExtractor graphics) {
          if (selectedTab.showTitle()) {
 -            graphics.text(this.font, selectedTab.getDisplayName(), 8, 6, -12566464, false);
 +            graphics.text(this.font, selectedTab.getDisplayName(), 8, 6, selectedTab.getLabelColor(), false);
          }
      }
  
-@@ -502,7 +_,7 @@
-             double xm = event.x() - this.leftPos;
-             double ym = event.y() - this.topPos;
- 
--            for (CreativeModeTab tab : CreativeModeTabs.tabs()) {
-+            for (CreativeModeTab tab : currentPage.getVisibleTabs()) {
-                 if (this.checkTabClicked(tab, xm, ym)) {
-                     return true;
-                 }
-@@ -524,7 +_,7 @@
-             double ym = event.y() - this.topPos;
-             this.scrolling = false;
- 
--            for (CreativeModeTab tab : CreativeModeTabs.tabs()) {
-+            for (CreativeModeTab tab : currentPage.getVisibleTabs()) {
-                 if (this.checkTabClicked(tab, xm, ym)) {
-                     this.selectTab(tab);
-                     return true;
-@@ -617,13 +_,15 @@
-             this.originalSlots = null;
+@@ -666,13 +_,15 @@
+             this.menu.slots.add(this.destroyItemSlot);
          }
  
 -        if (selectedTab.getType() == CreativeModeTab.Type.SEARCH) {
 +        if (selectedTab.hasSearchBar()) {
              this.searchBox.setVisible(true);
-             this.searchBox.setCanLoseFocus(false);
-             this.searchBox.setFocused(true);
-             if (oldTab != tab) {
-                 this.searchBox.setValue("");
-             }
+             this.searchBox.setValue("");
+         } else {
+             this.searchBox.setVisible(false);
+             this.searchBox.setValue("");
+         }
 +            this.searchBox.setWidth(selectedTab.getSearchBarWidth());
 +            this.searchBox.setX(this.leftPos + (82 /*default left*/ + 89 /*default width*/) - this.searchBox.getWidth());
  
-             this.refreshSearchResults();
-         } else {
-@@ -688,7 +_,14 @@
-         this.effects.extractRenderState(graphics, mouseX, mouseY);
-         super.extractRenderState(graphics, mouseX, mouseY, a);
+         this.updateSlotWidgets();
+         this.scrollOffs = 0.0F;
+@@ -729,7 +_,7 @@
+             return true;
+         }
  
--        for (CreativeModeTab tab : CreativeModeTabs.tabs()) {
-+        if (this.pages.size() != 1) {
+-        if (!this.canScroll()) {
++        if (!selectedTab.hasSearchBar()) {
+             return false;
+         }
+ 
+@@ -772,6 +_,10 @@
+     public void extractRenderState(final GuiGraphicsExtractor graphics) {
+         this.effects.extractRenderState(graphics);
+         super.extractRenderState(graphics);
++        if (this.pages.size() > 1) {
 +            Component page = Component.literal(String.format("%d / %d", this.pages.indexOf(this.currentPage) + 1, this.pages.size()));
-+            graphics.pose().pushMatrix();
-+            graphics.text(font, page.getVisualOrderText(), leftPos + (imageWidth / 2) - (font.width(page) / 2), topPos - 44, -1);
-+            graphics.pose().popMatrix();
++            graphics.text(this.font, page, this.leftPos + (this.imageWidth / 2) - (this.font.width(page) / 2), this.topPos - 44, -1);
 +        }
-+
-+        for (CreativeModeTab tab : currentPage.getVisibleTabs()) {
-             if (this.checkTabHovering(graphics, tab, mouseX, mouseY)) {
-                 break;
-             }
-@@ -710,7 +_,7 @@
-     public List<Component> getTooltipFromContainerItem(final ItemStack itemStack) {
-         boolean isCreativeSlot = this.hoveredSlot != null && this.hoveredSlot instanceof CreativeModeInventoryScreen.CustomCreativeSlot;
-         boolean isSingleCategoryTab = selectedTab.getType() == CreativeModeTab.Type.CATEGORY;
--        boolean isSearchTab = selectedTab.getType() == CreativeModeTab.Type.SEARCH;
-+        boolean isSearchTab = selectedTab.hasSearchBar();
-         TooltipFlag.Default originalTooltipStyle = this.minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL;
-         TooltipFlag tooltipStyle = isCreativeSlot ? originalTooltipStyle.asCreative() : originalTooltipStyle;
-         List<Component> originalLines = itemStack.getTooltipLines(Item.TooltipContext.of(this.minecraft.level), this.minecraft.player, tooltipStyle);
-@@ -734,7 +_,7 @@
-         int i = 1;
- 
-         for (CreativeModeTab tab : CreativeModeTabs.tabs()) {
--            if (tab.getType() != CreativeModeTab.Type.SEARCH && tab.contains(itemStack)) {
-+            if (!tab.hasSearchBar() && tab.contains(itemStack)) {
-                 linesToDisplay.add(i++, tab.getDisplayName().copy().withStyle(ChatFormatting.BLUE));
-             }
-         }
-@@ -746,7 +_,7 @@
-     public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-         super.extractBackground(graphics, mouseX, mouseY, a);
- 
--        for (CreativeModeTab tab : CreativeModeTabs.tabs()) {
-+        for (CreativeModeTab tab : currentPage.getVisibleTabs()) {
-             if (tab != selectedTab) {
-                 this.extractTabButton(graphics, mouseX, mouseY, tab);
-             }
-@@ -781,6 +_,7 @@
-             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, xscr, yscr + (int)((yscr2 - yscr - 17) * this.scrollOffs), 12, 15);
-         }
- 
-+        if (currentPage.getVisibleTabs().contains(selectedTab)) //Forge: only display tab selection when the selected tab is on the current page
-         this.extractTabButton(graphics, mouseX, mouseY, selectedTab);
-         if (selectedTab.getType() == CreativeModeTab.Type.INVENTORY) {
-             InventoryScreen.extractEntityInInventoryFollowsMouse(
-@@ -790,7 +_,7 @@
      }
  
-     private int getTabX(final CreativeModeTab tab) {
--        int pos = tab.column();
-+        int pos = currentPage.getColumn(tab);
-         int spacing = 27;
-         int x = 27 * pos;
-         if (tab.isAlignedRight()) {
-@@ -802,7 +_,7 @@
- 
-     private int getTabY(final CreativeModeTab tab) {
-         int y = 0;
--        if (tab.row() == CreativeModeTab.Row.TOP) {
-+        if (currentPage.isTop(tab)) {
-             y -= 32;
-         } else {
-             y += this.imageHeight;
-@@ -830,8 +_,8 @@
- 
-     protected void extractTabButton(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final CreativeModeTab tab) {
-         boolean selected = tab == selectedTab;
--        boolean isTop = tab.row() == CreativeModeTab.Row.TOP;
--        int pos = tab.column();
-+        boolean isTop = currentPage.isTop(tab);
-+        int pos = currentPage.getColumn(tab);
-         int x = this.leftPos + this.getTabX(tab);
-         int y = this.topPos - (isTop ? 28 : -(this.imageHeight - 4));
-         Identifier[] sprites;
-@@ -881,6 +_,14 @@
-         }
-     }
- 
-+    public net.minecraftforge.client.gui.CreativeTabsScreenPage getCurrentPage() {
-+        return currentPage;
-+    }
-+
-+    public void setCurrentPage(net.minecraftforge.client.gui.CreativeTabsScreenPage currentPage) {
-+        this.currentPage = currentPage;
-+    }
-+
-     @OnlyIn(Dist.CLIENT)
-     private static class CustomCreativeSlot extends Slot {
-         public CustomCreativeSlot(final Container container, final int slot, final int x, final int y) {
-@@ -1061,6 +_,22 @@
+     @Override
+@@ -1139,6 +_,22 @@
          @Override
          public boolean mayPickup(final Player player) {
              return this.target.mayPickup(player);

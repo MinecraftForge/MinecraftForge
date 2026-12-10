@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer.java
 +++ b/net/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer.java
-@@ -352,6 +_,7 @@
+@@ -419,6 +_,7 @@
              if (state.handRenderSelection.renderMainHand) {
                  float mainHandAttack = attackHand == InteractionHand.MAIN_HAND ? attackValue : 0.0F;
                  float mainhandInverseArmHeight = state.mainHandSwapScale * (1.0F - Mth.lerp(partialTicks, state.oldMainHandHeight, state.mainHandHeight));
@@ -8,7 +8,7 @@
                  this.submitArmWithItem(
                      playerState,
                      state,
-@@ -370,6 +_,7 @@
+@@ -437,6 +_,7 @@
              if (state.handRenderSelection.renderOffHand) {
                  float offHandAttack = attackHand == InteractionHand.OFF_HAND ? attackValue : 0.0F;
                  float offhandInverseArmHeight = state.offHandSwapScale * (1.0F - Mth.lerp(partialTicks, state.oldOffHandHeight, state.offHandHeight));
@@ -16,16 +16,16 @@
                  this.submitArmWithItem(
                      playerState,
                      state,
-@@ -418,7 +_,7 @@
+@@ -485,7 +_,7 @@
                      } else {
-                         this.renderOneHandedMap(poseStack, submitNodeCollector, lightCoords, inverseArmHeight, arm, attack, itemStack, playerState, state);
+                         this.submitOneHandedMap(poseStack, submitNodeCollector, lightCoords, inverseArmHeight, hand, arm, attack, playerState, state);
                      }
 -                } else if (itemStack.is(Items.CROSSBOW)) {
 +                } else if (itemStack.getItem() instanceof CrossbowItem) {
                      this.applyItemArmTransform(poseStack, arm, inverseArmHeight);
                      boolean charged = CrossbowItem.isCharged(itemStack);
                      boolean isRightArm = arm == HumanoidArm.RIGHT;
-@@ -457,6 +_,7 @@
+@@ -524,6 +_,7 @@
                  } else {
                      boolean isRightArm = arm == HumanoidArm.RIGHT;
                      int invert = isRightArm ? 1 : -1;

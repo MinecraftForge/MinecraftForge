@@ -7,5 +7,5 @@
 -            if (level instanceof ServerLevel serverLevel && itemStack.is(Items.SHEARS)) {
 +            if (level instanceof ServerLevel serverLevel && itemStack.canPerformAction(net.minecraftforge.common.ToolActions.SHEARS_HARVEST)) {
                  dropHoneycomb(serverLevel, itemStack, state, level.getBlockEntity(pos), player, pos);
-                 level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
+                 level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS);
                  itemStack.hurtAndBreak(1, player, hand.asEquipmentSlot());

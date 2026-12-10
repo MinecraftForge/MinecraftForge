@@ -1,12 +1,12 @@
---- a/net/minecraft/core/dispenser/BoatDispenseItemBehavior.java
-+++ b/net/minecraft/core/dispenser/BoatDispenseItemBehavior.java
-@@ -29,18 +_,22 @@
+--- a/net/minecraft/core/dispenser/PlaceBoatDispenseBehavior.java
++++ b/net/minecraft/core/dispenser/PlaceBoatDispenseBehavior.java
+@@ -35,27 +_,27 @@
          double spawnY = center.y() + direction.getStepY() * 1.125F;
          double spawnZ = center.z() + direction.getStepZ() * justOutsideDispenser;
          BlockPos frontPos = source.pos().relative(direction);
-+        AbstractBoat boat = this.type.create(level, EntitySpawnReason.DISPENSER);
++        AbstractBoat boat = type.create(level, EntitySpawnReason.DISPENSER) instanceof AbstractBoat abstractBoat ? abstractBoat : null; /* Forge: create early to query canBoatInFluid */
 +        if (boat == null) {
-+            return this.defaultDispenseItemBehavior.dispense(source, dispensed);
++            return DispenseBehavior.DispenseResult.failure();
 +        }
 +        boat.setYRot(direction.toYRot());
          double yOffset;
@@ -16,13 +16,22 @@
          } else {
 -            if (!level.getBlockState(frontPos).isAir() || !level.getFluidState(frontPos.below()).is(FluidTags.WATER)) {
 +            if (!level.getBlockState(frontPos).isAir() || !boat.canBoatInFluid(level.getFluidState(frontPos.below()))) {
-                 return this.defaultDispenseItemBehavior.dispense(source, dispensed);
+                 return DispenseBehavior.DispenseResult.failure();
              }
  
              yOffset = 0.0;
          }
  
--        AbstractBoat boat = this.type.create(level, EntitySpawnReason.DISPENSER);
-         if (boat != null) {
+-        if (type.create(level, EntitySpawnReason.DISPENSER) instanceof AbstractBoat boat) {
              boat.setInitialPos(spawnX, spawnY + yOffset, spawnZ);
              EntityType.<AbstractBoat>createDefaultStackConfig(level, dispensed, null).apply(boat);
+-            boat.setYRot(direction.toYRot());
+             level.addFreshEntity(boat);
+             dispensed.shrink(1);
+             return DispenseBehavior.DispenseResult.success(dispensed);
+-        } else {
+-            return DispenseBehavior.DispenseResult.failure();
+-        }
+     }
+ 
+     @Override

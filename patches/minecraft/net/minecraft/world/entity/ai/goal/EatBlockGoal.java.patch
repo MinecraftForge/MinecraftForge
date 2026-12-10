@@ -15,6 +15,6 @@
                  if (this.level.getBlockState(below).is(Blocks.GRASS_BLOCK)) {
 -                    if (getServerLevel(this.level).getGameRules().get(GameRules.MOB_GRIEFING)) {
 +                    if (net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(getServerLevel(this.level), this.mob)) {
-                         this.level.levelEvent(2001, below, Block.getId(Blocks.GRASS_BLOCK.defaultBlockState()));
+                         LevelEvent.playParticlesAndSoundDestroyBlock(this.mob, this.level, below, Blocks.GRASS_BLOCK.defaultBlockState());
                          this.level.setBlock(below, Blocks.DIRT.defaultBlockState(), 2);
                      }

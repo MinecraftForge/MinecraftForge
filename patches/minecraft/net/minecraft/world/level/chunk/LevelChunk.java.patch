@@ -17,7 +17,7 @@
      }
  
      public LevelChunk(final ServerLevel level, final ProtoChunk protoChunk, final LevelChunk.@Nullable PostLoadProcessor postLoad) {
-@@ -322,7 +_,7 @@
+@@ -310,7 +_,7 @@
              return null;
          }
  
@@ -26,7 +26,7 @@
              state.onPlace(this.level, pos, oldState, movedByPiston);
          }
  
-@@ -366,6 +_,12 @@
+@@ -354,6 +_,12 @@
  
      public @Nullable BlockEntity getBlockEntity(final BlockPos pos, final LevelChunk.EntityCreationType creationType) {
          BlockEntity blockEntity = this.blockEntities.get(pos);
@@ -39,7 +39,7 @@
          if (blockEntity == null) {
              CompoundTag tag = this.pendingBlockEntities.remove(pos);
              if (tag != null) {
-@@ -383,9 +_,6 @@
+@@ -371,9 +_,6 @@
                      this.addAndRegisterBlockEntity(blockEntity);
                  }
              }
@@ -49,7 +49,7 @@
          }
  
          return blockEntity;
-@@ -400,6 +_,7 @@
+@@ -388,6 +_,7 @@
  
              this.level.onBlockEntityAdded(blockEntity);
              this.updateBlockEntityTicker(blockEntity);
@@ -57,7 +57,7 @@
          }
      }
  
-@@ -451,9 +_,14 @@
+@@ -439,9 +_,14 @@
      public @Nullable CompoundTag getBlockEntityNbtForSaving(final BlockPos blockPos, final HolderLookup.Provider registryAccess) {
          BlockEntity blockEntity = this.getBlockEntity(blockPos);
          if (blockEntity != null && !blockEntity.isRemoved()) {
@@ -72,7 +72,7 @@
          }
  
          CompoundTag result = this.pendingBlockEntities.get(blockPos);
-@@ -531,7 +_,7 @@
+@@ -519,7 +_,7 @@
              chunkData.forEachBlockEntityTag(chunkX, chunkZ, (pos, type, tag) -> {
                  BlockEntity blockEntity = this.getBlockEntity(pos, LevelChunk.EntityCreationType.IMMEDIATE);
                  if (blockEntity != null && tag != null && blockEntity.getType() == type) {
@@ -81,7 +81,7 @@
                  }
              });
          }
-@@ -670,6 +_,7 @@
+@@ -658,6 +_,7 @@
      }
  
      public void clearAllBlockEntities() {
@@ -89,7 +89,7 @@
          this.blockEntities.values().forEach(BlockEntity::setRemoved);
          this.blockEntities.clear();
          this.tickersInLevel.values().forEach(ticker -> ticker.rebind(NULL_TICKER));
-@@ -677,6 +_,7 @@
+@@ -665,6 +_,7 @@
      }
  
      public void registerAllBlockEntitiesAfterLevelLoad() {
@@ -97,7 +97,7 @@
          this.blockEntities.values().forEach(blockEntity -> {
              if (this.level instanceof ServerLevel serverLevel) {
                  this.addGameEventListener(blockEntity, serverLevel);
-@@ -722,6 +_,24 @@
+@@ -710,6 +_,24 @@
          return new LevelChunk.BoundTickingBlockEntity<>(blockEntity, ticker);
      }
  
@@ -122,7 +122,7 @@
      private class BoundTickingBlockEntity<T extends BlockEntity> implements TickingBlockEntity {
          private final T blockEntity;
          private final BlockEntityTicker<T> ticker;
-@@ -739,6 +_,7 @@
+@@ -727,6 +_,7 @@
                  if (LevelChunk.this.isTicking(pos)) {
                      try {
                          ProfilerFiller profiler = Profiler.get();
@@ -130,7 +130,7 @@
                          profiler.push(this::getType);
                          BlockState blockState = LevelChunk.this.getBlockState(pos);
                          if (this.blockEntity.getType().isValid(blockState)) {
-@@ -760,6 +_,11 @@
+@@ -748,6 +_,11 @@
                          CrashReport report = CrashReport.forThrowable(t, "Ticking block entity");
                          CrashReportCategory category = report.addCategory("Block entity being ticked");
                          this.blockEntity.fillCrashReportCategory(category);
@@ -142,7 +142,7 @@
                          throw new ReportedException(report);
                      }
                  }
-@@ -833,6 +_,33 @@
+@@ -821,6 +_,33 @@
          public String toString() {
              return this.ticker + " <wrapped>";
          }

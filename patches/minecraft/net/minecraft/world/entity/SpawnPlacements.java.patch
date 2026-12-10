@@ -1,14 +1,14 @@
 --- a/net/minecraft/world/entity/SpawnPlacements.java
 +++ b/net/minecraft/world/entity/SpawnPlacements.java
-@@ -50,6 +_,7 @@
+@@ -49,6 +_,7 @@
  public class SpawnPlacements {
-     private static final Map<EntityType<?>, SpawnPlacements.Data> DATA_BY_TYPE = Maps.newHashMap();
+     private static final Map<EntityType<?>, SpawnPlacements.Data> DATA_BY_TYPE = new HashMap<>();
  
 +    /** @deprecated FORGE: use SpawnPlacementRegisterEvent to register and modify spawn placements */
      private static <T extends Mob> void register(
          final EntityType<T> type,
          final SpawnPlacementType placementType,
-@@ -84,7 +_,8 @@
+@@ -83,7 +_,8 @@
          }
  
          SpawnPlacements.Data data = DATA_BY_TYPE.get(type);
@@ -26,7 +26,7 @@
 +
 +    // ******* FORGE START. INTERNAL USE ONLY! ****** //
 +    public static void fireSpawnPlacementEvent() {
-+        Map<EntityType<?>, net.minecraftforge.event.entity.SpawnPlacementRegisterEvent.MergedSpawnPredicate<?>> map = Maps.newHashMap();
++        Map<EntityType<?>, net.minecraftforge.event.entity.SpawnPlacementRegisterEvent.MergedSpawnPredicate<?>> map = new HashMap<>();
 +        DATA_BY_TYPE.forEach((type, data) -> map.put(type, new net.minecraftforge.event.entity.SpawnPlacementRegisterEvent.MergedSpawnPredicate<>(data.predicate, data.placement, data.heightMap)));
 +        net.minecraftforge.event.entity.SpawnPlacementRegisterEvent.BUS.post(new net.minecraftforge.event.entity.SpawnPlacementRegisterEvent(map));
 +        map.forEach(((entityType, merged) -> DATA_BY_TYPE.put(entityType, new SpawnPlacements.Data(merged.getHeightmapType(), merged.getSpawnType(), merged.build()))));

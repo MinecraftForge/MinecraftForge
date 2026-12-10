@@ -1,6 +1,6 @@
 --- a/net/minecraft/client/renderer/LevelRenderer.java
 +++ b/net/minecraft/client/renderer/LevelRenderer.java
-@@ -279,6 +_,7 @@
+@@ -276,6 +_,7 @@
              }
          }
  
@@ -8,7 +8,7 @@
          profiler.popPush("executeFrameGraph");
          frame.execute(resourceAllocator, new FrameGraphBuilder.Inspector() {
              @Override
-@@ -335,7 +_,8 @@
+@@ -332,7 +_,8 @@
          levelRenderState.blockBreakingRenderStates.clear();
          this.submitTransientBlocks(poseStack, submitNodeCollector, levelRenderState);
          levelRenderState.particlesRenderState.submit(submitNodeCollector, levelRenderState.cameraRenderState);
@@ -18,7 +18,7 @@
              this.submitBlockOutline(poseStack, this.submitNodeStorage, levelRenderState);
          }
  
-@@ -1038,8 +_,12 @@
+@@ -1144,8 +_,12 @@
                      poseStack.translate(pos.getX() - camX, pos.getY() - camY, pos.getZ() - camZ);
                      poseStack.translate(state.blockState().getOffset(pos));
                      BlockStateModel model = this.modelManager.getBlockStateModelSet().get(state.blockState());
@@ -31,7 +31,7 @@
                      submitNodeCollector.submitBreakingBlockModel(poseStack, List.copyOf(parts), state.progress(), model.hasMaterialFlag(1));
                      parts.clear();
                      poseStack.popPose();
-@@ -1075,6 +_,10 @@
+@@ -1181,6 +_,10 @@
      private void submitBlockOutline(final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final LevelRenderState levelRenderState) {
          BlockOutlineRenderState state = levelRenderState.blockOutlineRenderState;
          if (state != null) {
@@ -42,7 +42,7 @@
              Vec3 cameraPos = levelRenderState.cameraRenderState.pos;
              BlockPos pos = state.pos();
              poseStack.pushPose();
-@@ -1331,6 +_,14 @@
+@@ -1436,6 +_,14 @@
  
      public SectionOcclusionGraph sectionOcclusionGraph() {
          return this.sectionOcclusionGraph;
