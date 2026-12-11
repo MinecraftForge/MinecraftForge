@@ -49,17 +49,17 @@
          }
  
 +        clearLayers();
-+        if (screen != null) {
-+           var event = net.minecraftforge.client.event.ForgeEventFactoryClient.onScreenOpening(oldScreen, screen);
++        if (newScreen != null) {
++           var event = net.minecraftforge.client.event.ForgeEventFactoryClient.onScreenOpening(oldScreen, newScreen);
 +           if (event == null) return;
-+           screen = event;
++           newScreen = event;
 +        }
 +
-+        if (screen != oldScreen) {
++        if (newScreen != oldScreen) {
 +            if (hadScreenOpen) {
 +                net.minecraftforge.client.event.ForgeEventFactoryClient.onScreenClose(oldScreen);
 +                if (oldScreen.isInputCaptured()) {
-+                	oldScreen.clearFocus();
++                    oldScreen.clearFocus();
 +                }
 +                this.minecraft.textInputManager().stopTextInput();
 +                oldScreen.removed();
