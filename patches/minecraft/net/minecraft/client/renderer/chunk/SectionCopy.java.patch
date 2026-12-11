@@ -1,0 +1,27 @@
+--- a/net/minecraft/client/renderer/chunk/SectionCopy.java
++++ b/net/minecraft/client/renderer/chunk/SectionCopy.java
+@@ -22,12 +_,14 @@
+ @OnlyIn(Dist.CLIENT)
+ public class SectionCopy {
+     private final Map<BlockPos, BlockEntity> blockEntities;
++    private final Map<BlockPos, net.minecraftforge.client.model.data.ModelData> modelData;
+     private final @Nullable PalettedContainer<BlockState> section;
+     private final LevelHeightAccessor levelHeightAccessor;
+ 
+     public SectionCopy(final LevelChunk levelChunk, final int sectionIndex) {
+         this.levelHeightAccessor = levelChunk;
+         this.blockEntities = ImmutableMap.copyOf(levelChunk.getBlockEntities());
++        this.modelData = ImmutableMap.copyOf(levelChunk.getLevel().getModelDataManager().getAt(levelChunk.getPos()));
+         if (levelChunk instanceof EmptyLevelChunk) {
+             this.section = null;
+         } else {
+@@ -61,5 +_,9 @@
+             category.setDetail("Location", () -> CrashReportUtil.formatLocation(this.levelHeightAccessor, x, y, z));
+             throw new ReportedException(report);
+         }
++    }
++
++    public net.minecraftforge.client.model.data.ModelData getModelData(final BlockPos pos) {
++        return this.modelData.getOrDefault(pos, net.minecraftforge.client.model.data.ModelData.EMPTY);
+     }
+ }
