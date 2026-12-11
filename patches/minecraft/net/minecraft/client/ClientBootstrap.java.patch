@@ -1,0 +1,10 @@
+--- a/net/minecraft/client/ClientBootstrap.java
++++ b/net/minecraft/client/ClientBootstrap.java
+@@ -18,6 +_,7 @@
+             InputControlHandlers.bootstrap();
+             DialogBodyHandlers.bootstrap();
+             BuiltInClientRegistries.bootStrap();
++            net.minecraftforge.registries.GameData.vanillaSnapshotClient();
+         }
+     }
+ }

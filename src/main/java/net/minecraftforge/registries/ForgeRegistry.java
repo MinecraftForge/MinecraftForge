@@ -104,9 +104,14 @@ public class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IForgeRegist
 
     private final Codec<V> codec = new RegistryCodec();
 
+    private static final Identifier CLIENT_ROOT = Identifier.withDefaultNamespace("client_root"); // Copy of ClientRegistries.ROOT_REGISTRY_NAME but without sided worries
+
     ForgeRegistry(RegistryManager stage, Identifier name, RegistryBuilder<V> builder) {
         this.name = name;
-        this.key = ResourceKey.createRegistryKey(name);
+        if (builder.getClient())
+            this.key = ResourceKey.createRegistryKey(CLIENT_ROOT, name);
+        else
+            this.key = ResourceKey.createRegistryKey(name);
         this.builder = builder;
         this.stage = stage;
         this.defaultKey = builder.getDefault();

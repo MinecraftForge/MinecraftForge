@@ -5,12 +5,15 @@
 
 package net.minecraftforge.registries;
 
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -234,6 +237,14 @@ public final class RegistryObject<T> implements Supplier<T> {
             return;
         }
 
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            vanillaRegistry = (Registry<? extends T>) BuiltInClientRegistries.REGISTRY.getValue(registryName);
+            if (vanillaRegistry != null) {
+                updateReference(vanillaRegistry);
+                return;
+            }
+        }
+
         this.value = null;
         this.holder = null;
     }
@@ -259,7 +270,8 @@ public final class RegistryObject<T> implements Supplier<T> {
 
     private static boolean registryExists(Identifier registryName) {
         return RegistryManager.ACTIVE.getRegistry(registryName) != null
-                || BuiltInRegistries.REGISTRY.containsKey(registryName);
+                || BuiltInRegistries.REGISTRY.containsKey(registryName)
+                || (FMLEnvironment.dist == Dist.CLIENT && BuiltInClientRegistries.REGISTRY.containsKey(registryName));
     }
 
     public Identifier getId() {

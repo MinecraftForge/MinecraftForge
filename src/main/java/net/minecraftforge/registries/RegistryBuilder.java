@@ -38,6 +38,7 @@ public class RegistryBuilder<T> {
 
     private Identifier registryName;
     private Identifier optionalDefaultKey;
+    private boolean client = false;
     private int minId = 0;
     private int maxId = MAX_ID;
     private final List<AddCallback<T>> addCallback = new ArrayList<>();
@@ -57,6 +58,13 @@ public class RegistryBuilder<T> {
 
     public RegistryBuilder<T> setName(Identifier name) {
         this.registryName = name;
+        return this;
+    }
+
+    /// Marks this registry as one to be collected with client registries.
+    /// Specifically it makes the RegistryKey use ClientRegistries.ROOT_REGISTRY_NAME as the root
+    public RegistryBuilder<T> client() {
+        this.client = true;
         return this;
     }
 
@@ -327,5 +335,9 @@ public class RegistryBuilder<T> {
 
     boolean getHasWrapper() {
         return this.hasWrapper;
+    }
+
+    boolean getClient() {
+        return this.client;
     }
 }

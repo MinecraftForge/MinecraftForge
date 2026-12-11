@@ -10,7 +10,9 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Multimap;
 import com.mojang.serialization.MapCodec;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,6 +28,8 @@ import java.util.stream.Collectors;
 
 import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.Holder;
 import net.minecraft.core.IdMapper;
@@ -49,8 +53,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.levelgen.DebugLevelSource;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.CreativeModeTabRegistry;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.loot.IGlobalLootModifier;
@@ -59,6 +63,7 @@ import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.fml.ModLoader;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.StartupMessageManager;
+import net.minecraftforge.fml.loading.FMLLoader;
 import net.minecraftforge.fml.util.EnhancedRuntimeException;
 import net.minecraftforge.fml.util.thread.EffectiveSide;
 import net.minecraftforge.registries.ForgeRegistries.Keys;
@@ -89,7 +94,8 @@ public class GameData {
     private static boolean hasInit = false;
     private static final boolean DISABLE_VANILLA_REGISTRIES = Boolean.parseBoolean(System.getProperty("forge.disableVanillaGameData", "false")); // Use for unit tests/debugging
     private static final BiConsumer<Identifier, ForgeRegistry<?>> LOCK_VANILLA = (_, reg) -> reg.slaves.values().stream().filter(o -> o instanceof ILockableRegistry).forEach(o -> ((ILockableRegistry)o).lock());
-    private static Set<Identifier> vanillaRegistryOrder = null;
+    private static Set<ResourceKey<? extends Registry<?>>> vanillaRegistryOrder = null;
+    private static Set<ResourceKey<? extends Registry<?>>> vanillaRegistryOrderClient = null;
 
     static {
         init();
@@ -240,34 +246,37 @@ public class GameData {
 
         // Capture the vanilla registry order.
         vanillaRegistryOrder = new LinkedHashSet<>(MappedRegistry.getKnownRegistries());
+        vanillaRegistryOrder.removeIf(id -> !Registries.ROOT_REGISTRY_NAME.equals(id.registry()));
+
         LOGGER.debug(REGISTRIES, "Vanilla registry order:");
         for (var key : vanillaRegistryOrder)
-            LOGGER.info(REGISTRIES, "\t" + key);
+            LOGGER.debug(REGISTRIES, "\t" + key);
         LOGGER.debug(REGISTRIES, "Vanilla freeze snapshot created");
     }
 
-    @SuppressWarnings("deprecation")
+    public static void vanillaSnapshotClient() {
+        vanillaRegistryOrderClient = new LinkedHashSet<>(MappedRegistry.getKnownRegistries());
+        vanillaRegistryOrderClient.removeIf(id -> !ClientRegistries.ROOT_REGISTRY_NAME.equals(id.registry()));
+
+        LOGGER.debug(REGISTRIES, "Vanilla Client registry order:");
+        for (var key : vanillaRegistryOrderClient)
+            LOGGER.debug(REGISTRIES, "\t" + key);
+    }
+
     public static void unfreezeData() {
         LOGGER.debug(REGISTRIES, "Unfreezing vanilla registries");
-        for (var reg : BuiltInRegistries.REGISTRY) {
-            if (reg instanceof MappedRegistry mapped)
-                mapped.unfreeze();
-        }
+        unfreeze(BuiltInRegistries.REGISTRY);
+
+        if (FMLLoader.getDist() == Dist.CLIENT)
+            unfreeze(BuiltInClientRegistries.REGISTRY);
     }
 
     public static void freezeData() {
         LOGGER.debug(REGISTRIES, "Freezing registries");
-        for (var reg : BuiltInRegistries.REGISTRY) {
-            if (reg instanceof NamespacedWrapper<?> named) {
-                // This is called after we fire our register events, but before the game loads any tags.
-                // So lets skip the validation for this pass and just make every unbound tag empty
-                // Tags will be bound later when tag data is reloaded/synced
-                if (named.isFrozen())
-                    named.unfreeze();
-                named.freeze();
-            } else if (reg instanceof MappedRegistry maped)
-                maped.freeze();
-        }
+        freeze(BuiltInRegistries.REGISTRY);
+
+        if (FMLLoader.getDist() == Dist.CLIENT)
+            freeze(BuiltInClientRegistries.REGISTRY);
 
         for (var r : RegistryManager.ACTIVE.registries.entrySet())
             loadRegistry(r.getKey(), RegistryManager.ACTIVE, RegistryManager.FROZEN, true);
@@ -287,6 +296,28 @@ public class GameData {
         fireRemapEvent(ImmutableMap.of(), true);
 
         LOGGER.debug(REGISTRIES, "All registries frozen");
+    }
+
+    private static void freeze(Registry<? extends Registry<?>> root) {
+        for (var reg : root) {
+            if (reg instanceof NamespacedWrapper<?> named) {
+                // This is called after we fire our register events, but before the game loads any tags.
+                // So lets skip the validation for this pass and just make every unbound tag empty
+                // Tags will be bound later when tag data is reloaded/synced
+                if (named.isFrozen())
+                    named.unfreeze();
+                named.freeze();
+            } else if (reg instanceof MappedRegistry maped)
+                maped.freeze();
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void unfreeze(Registry<? extends Registry<?>> root) {
+        for (var reg : root) {
+            if (reg instanceof MappedRegistry mapped)
+                mapped.unfreeze();
+        }
     }
 
     public static void revertToFrozen() {
@@ -323,47 +354,67 @@ public class GameData {
 
     @SuppressWarnings("deprecation")
     public static void postRegisterEvents() {
-        Set<Identifier> keySet = new HashSet<>(RegistryManager.ACTIVE.registries.keySet());
-        keySet.addAll(RegistryManager.getVanillaRegistryKeys());
+        var aggregate = new ArrayList<Throwable>();
 
-        Set<Identifier> ordered = new LinkedHashSet<>(vanillaRegistryOrder);
-        ordered.retainAll(keySet);
-        ordered.addAll(keySet.stream().sorted(Identifier::compareNamespaced).toList());
+        postRegisterEvents(BuiltInRegistries.REGISTRY, vanillaRegistryOrder, aggregate);
+        if (FMLLoader.getDist() == Dist.CLIENT)
+            postRegisterEvents(BuiltInClientRegistries.REGISTRY, vanillaRegistryOrderClient, aggregate);
 
-        RuntimeException aggregate = new RuntimeException();
-        for (Identifier rootRegistryName : ordered) {
-            try {
-                ResourceKey<? extends Registry<?>> registryKey = ResourceKey.createRegistryKey(rootRegistryName);
-                ForgeRegistry<?> forgeRegistry = RegistryManager.ACTIVE.getRegistry(rootRegistryName);
-                Registry<?> vanillaRegistry = BuiltInRegistries.REGISTRY.getValue(rootRegistryName);
-                RegisterEvent registerEvent = new RegisterEvent(registryKey, forgeRegistry, vanillaRegistry);
-
-                StartupMessageManager.modLoaderConsumer().ifPresent(s -> s.accept("REGISTERING " + registryKey.identifier()));
-                if (forgeRegistry != null)
-                    forgeRegistry.unfreeze();
-
-                ModLoader.postEventWrapContainerInModOrder(registerEvent);
-
-                if (forgeRegistry != null)
-                    forgeRegistry.freeze();
-                LOGGER.debug(REGISTRIES, "Applying holder lookups: {}", registryKey.identifier());
-                ObjectHolderRegistry.applyObjectHolders(registryKey.identifier());
-                LOGGER.debug(REGISTRIES, "Holder lookups applied: {}", registryKey.identifier());
-            } catch (Throwable t) {
-                aggregate.addSuppressed(t);
-            }
-        }
-
-        if (aggregate.getSuppressed().length > 0) {
+        if (!aggregate.isEmpty()) {
             LOGGER.fatal("Failed to register some entries, see suppressed exceptions for details", aggregate);
             LOGGER.fatal("Detected errors during registry event dispatch, rolling back to VANILLA state");
             revertTo(RegistryManager.VANILLA, false);
             LOGGER.fatal("Detected errors during registry event dispatch, roll back to VANILLA complete");
-            throw aggregate;
+
+            var ex = new RuntimeException();
+            for (var e : aggregate)
+                ex.addSuppressed(e);
+            throw ex;
         } else {
             ForgeHooks.modifyAttributes();
             SpawnPlacements.fireSpawnPlacementEvent();
             CreativeModeTabRegistry.sortTabs();
+        }
+    }
+
+    private static void postRegisterEvents(Registry<? extends Registry<?>> builtin, Set<ResourceKey<? extends Registry<?>>> vanillaOrder, List<Throwable> aggregate) {
+        var root = builtin.key().identifier();
+
+        Set<Identifier> keySet = new HashSet<>(RegistryManager.ACTIVE.registries.keySet());
+        keySet.addAll(RegistryManager.getVanillaRegistryKeys());
+
+        // Find all registries with wrappers that we have for this root [client or server]
+        var modded = new ArrayList<ResourceKey<? extends Registry<?>>>();
+        for (var reg : RegistryManager.ACTIVE.registries.values()) {
+            var key = reg.getRegistryKey();
+            if (root.equals(key.registry()) && !vanillaOrder.contains(key))
+                modded.add(key);
+        }
+
+        // Add vanilla first, then add modders in sorted order
+        var ordered = new LinkedHashSet<>(vanillaOrder);
+        Collections.sort(modded, (a, b) -> a.identifier().compareNamespaced(b.identifier()));
+        ordered.addAll(modded);
+
+        for (var registryKey : ordered) {
+            try {
+                var regName = registryKey.identifier();
+                var forgeRegistry = RegistryManager.ACTIVE.getRegistry(regName);
+                var vanillaRegistry = builtin.getValue(regName);
+                var registerEvent = new RegisterEvent(registryKey, forgeRegistry, vanillaRegistry);
+
+                StartupMessageManager.modLoaderConsumer().ifPresent(s -> s.accept("REGISTERING " + regName));
+                if (forgeRegistry != null)
+                    forgeRegistry.unfreeze();
+                ModLoader.postEventWrapContainerInModOrder(registerEvent);
+                if (forgeRegistry != null)
+                    forgeRegistry.freeze();
+                LOGGER.debug(REGISTRIES, "Applying holder lookups: {}", regName);
+                ObjectHolderRegistry.applyObjectHolders(registryKey.identifier());
+                LOGGER.debug(REGISTRIES, "Holder lookups applied: {}", regName);
+            } catch (Throwable t) {
+                aggregate.add(t);
+            }
         }
     }
 

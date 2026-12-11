@@ -76,8 +76,8 @@
 +        return this.unregisteredIntrusiveHolders != null;
 +    }
 +
-+    private static final Set<Identifier> KNOWN = new java.util.LinkedHashSet<>();
-+    public static Set<Identifier> getKnownRegistries() {
++    private static final Set<ResourceKey<? extends Registry<?>>> KNOWN = new java.util.LinkedHashSet<>();
++    public static Set<ResourceKey<? extends Registry<?>>> getKnownRegistries() {
 +        return java.util.Collections.unmodifiableSet(KNOWN);
 +    }
 +
@@ -86,8 +86,8 @@
 +        // So we have to have a last-in ordering. Simplest way is to just remove and re-add our selves.
 +        // A copy of this map is then captured after vanilla bootstraping to freeze it hopefully before Modder's change the order.
 +        // https://github.com/MinecraftForge/MinecraftForge/issues/10179
-+        KNOWN.remove(key().identifier());
-+        KNOWN.add(key().identifier());
++        KNOWN.remove(key());
++        KNOWN.add(key());
 +    }
 +
 +    /** @deprecated Forge: For internal use only. Use the Register events when registering values. */
