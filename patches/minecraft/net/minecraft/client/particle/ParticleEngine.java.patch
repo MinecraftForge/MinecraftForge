@@ -1,14 +1,5 @@
 --- a/net/minecraft/client/particle/ParticleEngine.java
 +++ b/net/minecraft/client/particle/ParticleEngine.java
-@@ -63,7 +_,7 @@
-     private <T extends ParticleOptions> @Nullable Particle makeParticle(
-         final T options, final double x, final double y, final double z, final double xa, final double ya, final double za
-     ) {
--        ParticleProvider<T> provider = this.resourceManager.getProvider(options);
-+        ParticleProvider<T> provider = (ParticleProvider<T>)this.resourceManager.getProvider(options.getType());
-         return provider == null ? null : provider.createParticle(options, this.level, x, y, z, xa, ya, za, this.random);
-     }
- 
 @@ -113,6 +_,8 @@
              return new ItemPickupParticleGroup(this);
          } else if (type == ParticleRenderType.ELDER_GUARDIANS) {

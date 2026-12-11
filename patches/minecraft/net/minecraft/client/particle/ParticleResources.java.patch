@@ -1,24 +1,13 @@
 --- a/net/minecraft/client/particle/ParticleResources.java
 +++ b/net/minecraft/client/particle/ParticleResources.java
-@@ -52,6 +_,7 @@
-     private static final FileToIdConverter PARTICLE_LISTER = FileToIdConverter.json("particles");
-     private static final Map<ResourceKey<ParticleProvider<?>>, ParticleResources.MutableSpriteSet> SPRITE_SETS = new HashMap<>();
-     private final Map<ParticleType<?>, ParticleProvider<?>> providers = buildProviderLookup();
-+    private final Map<Identifier, ParticleProvider<?>> providersByName = new java.util.HashMap<>();
-     private @Nullable Runnable onReload;
- 
-     @VisibleForTesting
-@@ -320,8 +_,13 @@
-         }
+@@ -324,6 +_,10 @@
+         return (ParticleProvider<T>)this.providers.get(options.getType());
      }
  
-+    /** @deprecated Use getProvider(ProviderType) as these ids may not be in sync with servers */
-     public <T extends ParticleOptions> @Nullable ParticleProvider<T> getProvider(final T options) {
-         return (ParticleProvider<T>)this.providers.get(options.getType());
++    public <T extends ParticleOptions> @Nullable ParticleProvider<T> getProvider(ParticleType<T> type) {
++        return (ParticleProvider<T>)this.providers.get(type);
 +    }
 +
-+    public <T extends ParticleOptions> ParticleProvider<T> getProvider(ParticleType<T> type) {
-+        return (ParticleProvider<T>)this.providersByName.get(BuiltInRegistries.PARTICLE_TYPE.getKey(type));
-     }
- 
      @OnlyIn(Dist.CLIENT)
+     private static class MutableSpriteSet implements SpriteSet {
+         private List<TextureAtlasSprite> sprites;
