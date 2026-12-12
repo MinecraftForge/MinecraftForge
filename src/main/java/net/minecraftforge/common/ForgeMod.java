@@ -389,7 +389,8 @@ public class ForgeMod {
         for (var reg : registries)
             reg.register(modBusGroup);
 
-        context.registerConfig(ModConfig.Type.CLIENT, ForgeConfig.clientSpec);
+        if (FMLLoader.getDist() == Dist.CLIENT)
+            context.registerConfig(ModConfig.Type.CLIENT, ForgeConfig.clientSpec);
         context.registerConfig(ModConfig.Type.SERVER, ForgeConfig.serverSpec);
         context.registerConfig(ModConfig.Type.COMMON, ForgeConfig.commonSpec);
         if (ForgeConfig.LOGGER.isDebugEnabled()) {

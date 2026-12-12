@@ -5,9 +5,12 @@
 
 package net.minecraftforge.common;
 
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.textures.UndersizedSpriteUpscaler;
 import net.minecraftforge.fml.Logging;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
+import net.minecraftforge.fml.loading.FMLLoader;
+
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.logging.log4j.LogManager;
 
@@ -88,15 +91,15 @@ public class ForgeConfig {
                     .defineEnum("logLegacyTagWarnings", MigrationHelperMode.OFF);
 
             channelListLimit = builder
-        		.comment(
-    				"Maximum size to use to store the channel list for a network connection.",
-    				"The other end of the connection may send as many channels as it wishes.",
-    				"Some malicious actors may use this to use up all your memory causing OutOfMemoryException",
-    				"A sane default is 1KB (1024), but may need to be expanded for larger modpacks.",
-    				"Forge will auto-adjust this if mods register their channels using our channel manager."
-				)
-        		.translation("forge.configgui.channellistlimit")
-        		.defineInRange("channelListLimit", 1024, 1, Long.MAX_VALUE);
+                .comment(
+                    "Maximum size to use to store the channel list for a network connection.",
+                    "The other end of the connection may send as many channels as it wishes.",
+                    "Some malicious actors may use this to use up all your memory causing OutOfMemoryException",
+                    "A sane default is 1KB (1024), but may need to be expanded for larger modpacks.",
+                    "Forge will auto-adjust this if mods register their channels using our channel manager."
+                )
+                .translation("forge.configgui.channellistlimit")
+                .defineInRange("channelListLimit", 1024, 1, Long.MAX_VALUE);
 
             builder.pop();
         }
@@ -148,14 +151,23 @@ public class ForgeConfig {
         public final boolean allowMipmapLowering() {
             return clientSpec.isLoaded() ? allowMipmapLowering.get() : allowMipmapLowering.getDefault();
         }
+
+        public final UndersizedSpriteUpscaler.UpscaleMethod mipmapUpscalingMethod() {
+            return clientSpec.isLoaded() ? mipmapUpscalingMethod.get() : mipmapUpscalingMethod.getDefault();
+        }
     }
 
     static final ForgeConfigSpec clientSpec;
     public static final Client CLIENT;
     static {
-        final Pair<Client, ForgeConfigSpec> specPair = new ForgeConfigSpec.Builder().configure(Client::new);
-        clientSpec = specPair.getRight();
-        CLIENT = specPair.getLeft();
+        if (FMLLoader.getDist() == Dist.CLIENT) {
+            final Pair<Client, ForgeConfigSpec> specPair = new ForgeConfigSpec.Builder().configure(Client::new);
+            clientSpec = specPair.getRight();
+            CLIENT = specPair.getLeft();
+        } else {
+            clientSpec = null;
+            CLIENT = null;
+        }
     }
 
 

@@ -43,7 +43,7 @@ public class UndersizedSpriteUpscaler {
 
     @SuppressWarnings("IntegerDivisionInFloatingPointContext")
     private static void updateSprites(List<SpriteContents> sprites, List<SpriteTargetData> targets, int targetMips) {
-        UpscaleFunction upscaleFunction = ForgeConfig.CLIENT.mipmapUpscalingMethod.get().method;
+        UpscaleFunction upscaleFunction = ForgeConfig.CLIENT.mipmapUpscalingMethod().method;
         for (SpriteTargetData target : targets) {
             var original = sprites.get(target.index);
             int newWidth = original.width() << (Math.max(0, targetMips - target.availableMips));
