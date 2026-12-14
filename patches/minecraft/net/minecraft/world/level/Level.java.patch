@@ -111,7 +111,7 @@
              CrashReport report = CrashReport.forThrowable(t, "Ticking entity");
              CrashReportCategory category = report.addCategory("Entity being ticked");
              entity.fillCrashReportCategory(category);
-+            if (net.minecraftforge.common.ForgeConfig.SERVER.removeErroringEntities.get()) {
++            if (net.minecraftforge.common.ForgeConfig.SERVER.removeErroringEntities.getOrDefault()) {
 +                com.mojang.logging.LogUtils.getLogger().error("{}", report.getFriendlyReport(net.minecraft.ReportType.CRASH));
 +                entity.discard();
 +            } else

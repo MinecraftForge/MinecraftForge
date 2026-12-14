@@ -284,7 +284,7 @@ public final class ForgeHooks {
         if (isSpectator) return Optional.empty();
         if (entity.isFallFlying() && state.is(BlockTags.CAN_GLIDE_THROUGH))
             return Optional.empty();
-        if (!ForgeConfig.SERVER.fullBoundingBoxLadders.get())
+        if (!ForgeConfig.SERVER.fullBoundingBoxLadders.getOrDefault())
             return state.isLadder(level, pos, entity) ? Optional.of(pos) : Optional.empty();
         else {
             AABB bb = entity.getBoundingBox();

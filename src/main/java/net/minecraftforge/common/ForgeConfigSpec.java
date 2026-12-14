@@ -874,6 +874,10 @@ public class ForgeConfigSpec extends UnmodifiableConfigWrapper<UnmodifiableConfi
             return cachedValue;
         }
 
+        public T getOrDefault() {
+            return this.spec.isLoaded() ? get() : this.getDefault();
+        }
+
         protected T getRaw(Config config, List<String> path, Supplier<T> defaultSupplier) {
             return config.getOrElse(path, defaultSupplier);
         }
