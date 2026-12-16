@@ -6,7 +6,6 @@
 package net.minecraftforge.internal;
 
 import net.minecraftforge.common.ForgeI18n;
-import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.fml.I18NParser;
 import net.minecraftforge.fml.IBindingsProvider;
 import net.minecraftforge.fml.config.IConfigEvent;
@@ -29,11 +28,6 @@ public final class ForgeBindings implements IBindingsProvider {
         };
 
         private LazyInit() {}
-    }
-
-    @Override
-    public Supplier<BusGroup> getForgeBusSupplier() {
-        return () -> BusGroup.DEFAULT;
     }
 
     @Override

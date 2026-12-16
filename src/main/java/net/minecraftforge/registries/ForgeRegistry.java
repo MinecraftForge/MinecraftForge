@@ -33,7 +33,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.tags.TagKey;
 import net.minecraftforge.common.util.LogMessageAdapter;
-import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.ActiveModContainer;
 import net.minecraftforge.registries.tags.ITagManager;
 import org.apache.commons.lang3.Validate;
 
@@ -365,8 +365,7 @@ public class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IForgeRegist
     }
 
     int add(int id, Identifier key, V value) {
-        @SuppressWarnings("removal")
-        final String owner = ModLoadingContext.get().getActiveNamespace();
+        final String owner = ActiveModContainer.getNamespace();
         return add(id, key, value, owner);
     }
 

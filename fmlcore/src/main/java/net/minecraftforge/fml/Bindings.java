@@ -5,7 +5,6 @@
 
 package net.minecraftforge.fml;
 
-import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.fml.config.IConfigEvent;
 import net.minecraftforge.fml.loading.FMLLoader;
 
@@ -26,12 +25,6 @@ public final class Bindings {
     private static final IBindingsProvider PROVIDER = ServiceLoader.load(FMLLoader.getGameLayer(), IBindingsProvider.class)
             .findFirst().orElseThrow(() -> new IllegalStateException("Could not find bindings provider"));
 
-    /**
-     * @return A supplier of {@link BusGroup#DEFAULT}
-     */
-    public static Supplier<BusGroup> getForgeBus() {
-        return PROVIDER.getForgeBusSupplier();
-    }
 
     public static Supplier<I18NParser> getMessageParser() {
         return PROVIDER.getMessageParser();

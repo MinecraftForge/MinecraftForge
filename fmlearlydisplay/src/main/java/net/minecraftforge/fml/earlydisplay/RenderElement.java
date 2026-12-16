@@ -266,11 +266,6 @@ public class RenderElement {
         bb.draw();
     }
 
-    @Deprecated(since = "1.21.5", forRemoval = true)
-    public static float clamp(float num, float min, float max) {
-        return Math.clamp(num, min, max);
-    }
-
     public static int clamp(int num, int min, int max) {
         return Math.min(max, Math.max(num, min));
     }

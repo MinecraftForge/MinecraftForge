@@ -39,7 +39,7 @@ import org.jspecify.annotations.NullMarked;
 @NullMarked
 public sealed interface LevelEvent extends InheritableEvent
         permits ChunkEvent, LevelEvent.CreateSpawnPosition, LevelEvent.Load, LevelEvent.PotentialSpawns, LevelEvent.Save,
-        LevelEvent.Unload, BlockFeatureGrowEvent, SleepFinishedTimeEvent {
+        LevelEvent.Unload, SleepFinishedTimeEvent {
     EventBus<LevelEvent> BUS = EventBus.create(LevelEvent.class);
 
     /**

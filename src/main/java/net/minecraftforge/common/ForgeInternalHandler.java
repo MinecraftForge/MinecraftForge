@@ -79,11 +79,6 @@ public final class ForgeInternalHandler {
     */
 
     @SubscribeEvent
-    static void playerLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        UsernameCache.setUsername(event.getEntity().getUUID(), event.getEntity().getGameProfile().name());
-    }
-
-    @SubscribeEvent
     static void onCommandsRegister(RegisterCommandsEvent event) {
         new ForgeCommand(event.getDispatcher());
         ConfigCommand.register(event.getDispatcher());

@@ -60,8 +60,8 @@ import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.loot.IGlobalLootModifier;
 import net.minecraftforge.common.util.LogMessageAdapter;
 import net.minecraftforge.fluids.FluidType;
+import net.minecraftforge.fml.ActiveModContainer;
 import net.minecraftforge.fml.ModLoader;
-import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.StartupMessageManager;
 import net.minecraftforge.fml.loading.FMLLoader;
 import net.minecraftforge.fml.util.EnhancedRuntimeException;
@@ -800,8 +800,7 @@ public class GameData {
         int index = name.lastIndexOf(':');
         String oldPrefix = index == -1 ? "" : name.substring(0, index).toLowerCase(Locale.ROOT);
         name = index == -1 ? name : name.substring(index + 1);
-        @SuppressWarnings("removal")
-        String prefix = ModLoadingContext.get().getActiveNamespace();
+        String prefix = ActiveModContainer.getNamespace();
         if (warnOverrides && !oldPrefix.equals(prefix) && !oldPrefix.isEmpty()) {
             LogManager.getLogger().debug("Mod `{}` attempting to register `{}` to the namespace `{}`. This could be intended, but likely means an EventBusSubscriber without a modid.", prefix, name, oldPrefix);
             prefix = oldPrefix;

@@ -7,6 +7,7 @@ package net.minecraftforge.common.util;
 
 import com.google.common.collect.Streams;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -16,33 +17,31 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /// Utility to format data into a textual (markdown-compliant) table.
-///
-/// @deprecated This class is scheduled for removal in 26.4 due to a lack of adoption by mods, in order to ease porting.
-///             Please reach out to the Forge team if you are relying on this and would like to see it remain in Forge.
-///             We may keep it or add it back in a future version if there is enough demand.
-@Deprecated(forRemoval = true, since = "26.4")
-public class TextTable
-{
-    public static Column column(String header)
-    {
+@ApiStatus.Internal
+public class TextTable {
+    private static Column column(String header) {
         return new Column(header);
     }
 
-    public static Column column(String header, Alignment alignment)
-    {
+    private static Column column(String header, Alignment alignment) {
         return new Column(header, alignment);
     }
 
     private final List<Column> columns;
     private final List<Row> rows = new ArrayList<>();
 
-    public TextTable(List<Column> columns)
-    {
+    private TextTable(List<Column> columns) {
         this.columns = columns;
     }
 
-    public String build(String lineEnding)
-    {
+    public static TextTable of(String... headers) {
+        List<Column> columns = new ArrayList<>(headers.length);
+        for (String header : headers)
+            columns.add(column(header));
+        return new TextTable(columns);
+    }
+
+    public String build(String lineEnding) {
         StringBuilder destination = new StringBuilder();
         append(destination, lineEnding);
         return destination.toString();
@@ -59,52 +58,22 @@ public class TextTable
      * @param destination a string builder to append the table to
      * @param lineEnding  the line ending to use for each row of the table
      */
-    public void append(StringBuilder destination, String lineEnding)
-    {
+    public void append(StringBuilder destination, String lineEnding) {
         List<String> headers = columns.stream().map(c -> c.formatHeader(" ")).collect(Collectors.toList());
         printRow(destination, headers);
         destination.append(lineEnding);
         printSeparators(destination);
-        for (Row row : rows)
-        {
+        for (Row row : rows) {
             destination.append(lineEnding);
             printRow(destination, row.format(columns, " "));
         }
     }
 
-    private void printSeparators(StringBuilder destination)
-    {
-        destination.append('|');
-        for (Column column : columns)
-        {
-            destination.append(column.alignment != Alignment.RIGHT ? ':' : ' ');
-            destination.append(column.getSeparator('-'));
-            destination.append(column.alignment != Alignment.LEFT ? ':' : ' ');
-            destination.append('|');
-        }
-    }
-
-    private void printRow(StringBuilder destination, List<String> values)
-    {
-        destination.append('|');
-        for (String value : values)
-        {
-            destination.append(' ');
-            destination.append(value);
-            destination.append(' ');
-            destination.append('|');
-        }
-    }
-
-    public void add(@NotNull Object... values)
-    {
+    public void add(@NotNull Object... values) {
         if (values.length != columns.size())
-        {
-            throw new IllegalArgumentException("Received wrong amount of values for table row, expected " + columns.size() + ", received " + columns.size() + ".");
-        }
+            throw new IllegalArgumentException("Received wrong amount of values for table row, expected " + columns.size() + ", received " + values.length + ".");
         Row row = new Row();
-        for (int i = 0; i < values.length; i++)
-        {
+        for (int i = 0; i < values.length; i++) {
             String value = Objects.toString(values[i]);
             row.values.add(value);
             columns.get(i).fit(value);
@@ -112,47 +81,57 @@ public class TextTable
         rows.add(row);
     }
 
-    public void clear()
-    {
+    private void clear() {
         for (Column column : columns)
-        {
             column.resetWidth();
-        }
         rows.clear();
     }
 
-    public List<Column> getColumns()
-    {
+    private List<Column> getColumns() {
         return Collections.unmodifiableList(columns);
     }
 
-    public static class Column
-    {
+    private void printSeparators(StringBuilder destination) {
+        destination.append('|');
+        for (Column column : columns) {
+            destination.append(column.alignment != Alignment.RIGHT ? ':' : ' ');
+            destination.append(column.getSeparator('-'));
+            destination.append(column.alignment != Alignment.LEFT ? ':' : ' ');
+            destination.append('|');
+        }
+    }
+
+    private void printRow(StringBuilder destination, List<String> values) {
+        destination.append('|');
+        for (String value : values) {
+            destination.append(' ');
+            destination.append(value);
+            destination.append(' ');
+            destination.append('|');
+        }
+    }
+
+    private static class Column {
         private final String header;
         private int width;
         private final Alignment alignment;
 
-        public Column(String header)
-        {
+        private Column(String header) {
             this(header, Alignment.LEFT);
         }
 
-        public Column(String header, Alignment alignment)
-        {
+        private Column(String header, Alignment alignment) {
             this.header = header;
             this.width = header.length();
             this.alignment = alignment;
         }
 
-        public String formatHeader(String padding)
-        {
+        private String formatHeader(String padding) {
             return format(header, padding);
         }
 
-        public String format(String value, String padding)
-        {
-            switch (alignment)
-            {
+        private String format(String value, String padding) {
+            switch (alignment) {
                 case LEFT:
                     return StringUtils.rightPad(value, width, padding);
                 case RIGHT:
@@ -165,46 +144,35 @@ public class TextTable
             }
         }
 
-        public String getSeparator(char character)
-        {
+        private String getSeparator(char character) {
             return StringUtils.leftPad("", width, character);
         }
 
-        public void fit(String value)
-        {
+        private void fit(String value) {
             if (value.length() > width)
-            {
                 width = value.length();
-            }
         }
 
-        public void resetWidth()
-        {
+        private void resetWidth() {
             this.width = header.length();
         }
 
-        public int getWidth()
-        {
+        private int getWidth() {
             return width;
         }
     }
 
-    public static class Row
-    {
+    private static class Row {
         private final ArrayList<String> values = new ArrayList<>();
 
-        public List<String> format(List<Column> columns, String padding)
-        {
+        private List<String> format(List<Column> columns, String padding) {
             if (columns.size() != values.size())
-            {
-                throw new IllegalArgumentException("Received wrong amount of columns for table row, expected " + columns.size() + ", received " + columns.size() + ".");
-            }
+                throw new IllegalArgumentException("Received wrong amount of columns for table row, expected " + columns.size() + ", received " + values.size() + ".");
             return Streams.zip(values.stream(), columns.stream(), (v, c) -> c.format(v, padding)).collect(Collectors.toList());
         }
     }
 
-    public enum Alignment
-    {
+    private enum Alignment {
         LEFT, CENTER, RIGHT
     }
 }

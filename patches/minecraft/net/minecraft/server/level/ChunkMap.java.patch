@@ -1,13 +1,5 @@
 --- a/net/minecraft/server/level/ChunkMap.java
 +++ b/net/minecraft/server/level/ChunkMap.java
-@@ -379,6 +_,7 @@
-             this.modified = true;
-         }
- 
-+        net.minecraftforge.event.ForgeEventFactory.fireChunkTicketLevelUpdated(this.level, node, oldLevel, level, chunk);
-         return chunk;
-     }
- 
 @@ -509,6 +_,7 @@
                  if (this.pendingUnloads.remove(pos, chunkHolder) && chunk != null) {
                      if (chunk instanceof LevelChunk levelChunk) {

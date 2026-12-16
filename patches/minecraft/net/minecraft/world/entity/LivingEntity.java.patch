@@ -13,20 +13,11 @@
      public static final float ELYTRA_VERTICAL_AIR_DRAG = 0.98F;
      public static final float BASE_SWIM_SPEED = 0.02F;
      private int currentImpulseContextResetGraceTime = 0;
-+    /** Forge: Use a variant that calls {@link ItemStack#isMonsterDisguise(Player, net.minecraft.world.entity.monster.Monster)} and {@link net.minecraftforge.event.entity.living.MonsterDisguiseEvent} */
++    /** Forge: Use a variant that calls {@link ItemStack#isMonsterDisguise(Player, net.minecraft.world.entity.monster.Monster)} */
 +    @Deprecated
      public static final Predicate<LivingEntity> PLAYER_NOT_WEARING_DISGUISE_ITEM = livingEntity -> {
          if (livingEntity instanceof Player player) {
              ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
-@@ -291,7 +_,7 @@
-         this.reapplyPosition();
-         this.setYRot(this.random.nextFloat() * 360.0F);
-         this.yHeadRot = this.getYRot();
--        this.brain = this.makeBrain(Brain.Packed.EMPTY);
-+        this.brain = net.minecraftforge.common.ForgeHooks.onLivingMakeBrain(this, this.makeBrain(Brain.Packed.EMPTY), Brain.Packed.EMPTY);
-     }
- 
-     @Override
 @@ -355,7 +_,8 @@
              .add(Attributes.AIR_DRAG_MODIFIER)
              .add(Attributes.FRICTION_MODIFIER)
@@ -75,15 +66,6 @@
              this.level().addFreshEntity(entity);
          }
  
-@@ -815,7 +_,7 @@
-                 this.stopSleeping();
-             }
-         }, this::clearSleepingPos);
--        input.read("Brain", Brain.Packed.CODEC).ifPresent(packedBrain -> this.brain = this.makeBrain(packedBrain));
-+        input.read("Brain", Brain.Packed.CODEC).ifPresent(packedBrain -> this.brain = net.minecraftforge.common.ForgeHooks.onLivingMakeBrain(this, this.makeBrain(packedBrain), packedBrain));
-         this.lastHurtByPlayer = EntityReference.read(input, "last_hurt_by_player");
-         this.lastHurtByPlayerMemoryTime = input.getIntOr("last_hurt_by_player_memory_time", 0);
-         this.lastHurtByMob = EntityReference.read(input, "last_hurt_by_mob");
 @@ -841,8 +_,10 @@
                      Holder<MobEffect> mobEffect = iterator.next();
                      MobEffectInstance effect = this.activeEffects.get(mobEffect);
@@ -562,17 +544,6 @@
          if (!this.level().isClientSide()) {
              boolean wasUsingItem = this.isUsingItem();
              this.recentKineticEnemies = null;
-@@ -3729,7 +_,9 @@
-             }
- 
-             if (this.canRandomlyTeleportTo(x, y, z)) {
--                this.teleportTo(x, y, z);
-+                var event = net.minecraftforge.event.ForgeEventFactory.onEntityRandomTeleport(this, x, y, z);
-+                if (event == null) return false;
-+                this.teleportTo(event.getTargetX(), event.getTargetY(), event.getTargetZ());
-                 if (showParticles) {
-                     level.broadcastEntityEvent(this, (byte)46);
-                 }
 @@ -3812,8 +_,7 @@
  
      public boolean startSleeping(final BlockPos bedPosition) {

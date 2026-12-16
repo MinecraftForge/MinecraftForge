@@ -9,15 +9,6 @@
                  if (category != MobCategory.MISC) {
                      BlockPos pos = entity.blockPosition();
                      chunkGetter.query(ChunkPos.pack(pos), chunk -> {
-@@ -207,7 +_,7 @@
-                                     groupSize++;
-                                     level.addFreshEntityWithPassengers(mob);
-                                     spawnCallback.run(mob, chunk);
--                                    if (clusterSize >= mob.getMaxSpawnClusterSize()) {
-+                                    if (clusterSize >= net.minecraftforge.event.ForgeEventFactory.getMaxSpawnPackSize(mob)) {
-                                         return;
-                                     }
- 
 @@ -284,7 +_,7 @@
          return nearestPlayerDistanceSqr > mob.getType().getCategory().getDespawnDistance() * mob.getType().getCategory().getDespawnDistance()
                  && mob.removeWhenFarAway(nearestPlayerDistanceSqr)

@@ -8,10 +8,10 @@ package net.minecraftforge.event;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.eventbus.api.bus.EventBus;
+import net.minecraftforge.fml.ActiveModContainer;
 import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.event.IModBusEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.forgespi.language.IModInfo;
@@ -106,7 +106,7 @@ public final class ModMismatchEvent implements IModBusEvent {
      * Marks the mod version mismatch as having been resolved safely by the current mod.
      */
     public void markResolved(String modId) {
-        final var resolvedBy = ModLoadingContext.get().getContainer();
+        final var resolvedBy = ActiveModContainer.get();
         resolved.putIfAbsent(modId, resolvedBy);
     }
 

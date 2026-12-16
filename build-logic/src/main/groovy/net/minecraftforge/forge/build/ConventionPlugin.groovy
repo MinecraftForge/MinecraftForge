@@ -6,8 +6,10 @@
 package net.minecraftforge.forge.build
 
 import groovy.transform.CompileStatic
+import net.minecraftforge.forgedev.tasks.ValidateDeprecations
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.tasks.bundling.Jar
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 
@@ -36,6 +38,11 @@ class ConventionPlugin implements Plugin<Project>, Meta {
             final versions = extensions.create("versions", VersionsExtension, project)
             final convention = extensions.create('convention', ConventionExtension, project)
 
+            // Ensure no deprecated members marked for removal in this or an earlier Minecraft version remain.
+            forgedev.with {
+                validateDeprecations().configure { it.mcVersion.set(versions.minecraft) }
+            }
+
             logger.lifecycle(name + " " + version)
 
             gradleutils.with {
@@ -59,6 +66,7 @@ class ConventionPlugin implements Plugin<Project>, Meta {
                 it.options.with {
                     encoding = 'UTF-8'
                     compilerArgs << '-Xlint:-unchecked' // This is mainly for vanilla code, but just makes it quiet down outside the IDE
+                    compilerArgs << '-Xlint:-removal' // Vanilla has a bunch of stuff marked for removal
                 }
             }
 

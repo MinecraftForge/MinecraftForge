@@ -126,10 +126,9 @@ final class ModStateTransitionHelper {
                 parent = CompletableFuture.allOf(deps);
             }
 
-            @SuppressWarnings("removal")
             var dispatch = parent
                 .thenRunAsync(() -> {
-                    ModLoadingContext.get().setActiveContainer(mod);
+                    ActiveModContainer.set(mod);
                     var handler = mod.activityMap.get(mod.modLoadingStage);
                     if (handler != null)
                         handler.run();
@@ -138,7 +137,7 @@ final class ModStateTransitionHelper {
                 .whenComplete((_, exception) -> {
                     mod.modLoadingStage = nextState.apply(mod.modLoadingStage, exception);
                     progressBar.increment();
-                    ModLoadingContext.get().setActiveContainer(null);
+                    ActiveModContainer.set(null);
                 });
 
             modFutures.put(mod.getModId(), dispatch);

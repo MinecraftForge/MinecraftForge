@@ -81,7 +81,7 @@ public final class AutomaticEventSubscriber {
             if (Objects.equals(mod.getModId(), modId) && sides.contains(FMLEnvironment.dist)) {
                 try {
                     LOGGER.debug(Logging.LOADING, "Auto-subscribing {} to {}", data.clazz().getClassName(), busTarget);
-                    EventBusSubscriberLogic.register(busTarget.bus().get(), Class.forName(data.clazz().getClassName(), true, loader));
+                    EventBusSubscriberLogic.register(busTarget, mod.getModBusGroup(), Class.forName(data.clazz().getClassName(), true, loader));
                 } catch (ClassNotFoundException e) {
                     LOGGER.fatal(Logging.LOADING, "Failed to load mod class {} for @EventBusSubscriber annotation", data.clazz(), e);
                     throw new RuntimeException(e);
@@ -122,13 +122,13 @@ public final class AutomaticEventSubscriber {
         /** The method type of the {@link ObjBooleanBiConsumer} functional interface ({@code void accept(Object, boolean)}) */
         private static final MethodType MONITOR_FI_TYPE = MethodType.methodType(void.class, Object.class, boolean.class);
 
-        public static void register(@Nullable BusGroup busGroup, Class<?> listenerClass) {
-            if (STRICT_REGISTRATION_CHECKS) registerStrict(busGroup, listenerClass);
-            else registerLenient(busGroup, listenerClass);
+        public static void register(Bus bus, @Nullable BusGroup modBusGroup, Class<?> listenerClass) {
+            if (STRICT_REGISTRATION_CHECKS) registerStrict(bus, modBusGroup, listenerClass);
+            else registerLenient(bus, modBusGroup, listenerClass);
         }
 
-        @SuppressWarnings({"unchecked", "rawtypes"})
-        public static void registerLenient(@Nullable BusGroup busGroup, Class<?> listenerClass) {
+        @SuppressWarnings({"unchecked"})
+        private static void registerLenient(Bus bus, @Nullable BusGroup modBusGroup, Class<?> listenerClass) {
             Method[] declaredMethods = listenerClass.getDeclaredMethods();
             if (declaredMethods.length == 0)
                 throw new IllegalArgumentException("No declared methods found in " + listenerClass);
@@ -161,7 +161,7 @@ public final class AutomaticEventSubscriber {
                 Class<? extends Event> eventType = (Class<? extends Event>) parameterTypes[0];
                 var subscribeEventAnnotation = method.getAnnotation(SubscribeEvent.class);
 
-                registerListener(busGroup, paramCount, returnType, eventType, subscribeEventAnnotation, method, false);
+                registerListener(bus, modBusGroup, paramCount, returnType, eventType, subscribeEventAnnotation, method, false);
                 listenersCount++;
 
                 if (firstValidListenerEventType == null)
@@ -175,7 +175,7 @@ public final class AutomaticEventSubscriber {
         }
 
         @SuppressWarnings({"unchecked"})
-        public static void registerStrict(BusGroup busGroup, Class<?> listenerClass) {
+        public static void registerStrict(Bus bus, @Nullable BusGroup modBusGroup, Class<?> listenerClass) {
             Class<? extends Event> firstValidListenerEventType = null;
 
             List<Method> declaredMethods = Arrays.stream(listenerClass.getDeclaredMethods())
@@ -247,7 +247,7 @@ public final class AutomaticEventSubscriber {
                             throw fail(method, "Return type boolean is only valid for cancellable events");
                     }
 
-                    registerListener(busGroup, paramCount, returnType, eventType, subscribeEventAnnotation, method, true);
+                    registerListener(bus, modBusGroup, paramCount, returnType, eventType, subscribeEventAnnotation, method, true);
                     listenersCount++;
 
                     if (firstValidListenerEventType == null)
@@ -262,16 +262,20 @@ public final class AutomaticEventSubscriber {
         }
 
         @SuppressWarnings({"unchecked", "rawtypes"})
-        private static EventListener registerListener(@Nullable BusGroup busGroup,
+        private static EventListener registerListener(Bus bus, @Nullable BusGroup modBusGroup,
                                                       int paramCount, Class<?> returnType, Class<? extends Event> eventType,
                                                       SubscribeEvent subscribeEventAnnotation, Method method, boolean strict) {
-            if (busGroup == null) {
-                busGroup = IModBusEvent.class.isAssignableFrom(eventType)
-                        ? FMLJavaModLoadingContext.get().getModBusGroup()
-                        : BusGroup.DEFAULT;
+            BusGroup busGroup = null;
+            if (bus == Bus.BOTH) {
+                if (!IModBusEvent.class.isAssignableFrom(eventType))
+                    busGroup = BusGroup.DEFAULT;
+                else if (modBusGroup == null)
+                    throw fail(method, "Event handler registered as EventBusSubscriber.BUS.BOTH, for an event of type IModBusEvent, but mod container returned no mod bus group. This wont work for your mod type.");
+                else
+                    busGroup = modBusGroup;
             } else if (strict) {
                 String solution = "To fix this, remove the bus param from your @EventBusSubscriber annotation or move this event listener to another class.";
-                var isDefaultBusGroup = busGroup == BusGroup.DEFAULT;
+                var isDefaultBusGroup = bus == Bus.FORGE;
                 var isModBusEvent = IModBusEvent.class.isAssignableFrom(eventType);
                 if (isDefaultBusGroup && isModBusEvent) { // requested forge bus and has IModBusEvent
                     throw fail(method, "Event type " + eventType.getName()
@@ -282,6 +286,15 @@ public final class AutomaticEventSubscriber {
                             + " is on the default BusGroup but you are asking to register it on the mod BusGroup (context.getModBusGroup()/EventBusSubscriber.Bus.MOD). "
                             + solution);
                 }
+            }
+
+            if (busGroup == null) {
+                if (bus == Bus.FORGE)
+                    busGroup = BusGroup.DEFAULT;
+                else if (modBusGroup == null)
+                    throw fail(method, "Event handler registered as EventBusSubscriber.BUS.MOD, but mod container returned no mod bus group. You probably want Bus.FORGE");
+                else
+                    busGroup = modBusGroup;
             }
 
             // determine the listener type from its parameters and return type

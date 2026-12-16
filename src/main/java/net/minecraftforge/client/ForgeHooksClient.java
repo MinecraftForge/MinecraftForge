@@ -102,7 +102,6 @@ import net.minecraftforge.client.event.SystemMessageReceivedEvent;
 import net.minecraftforge.client.event.CustomizeGuiOverlayEvent;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ForgeEventFactoryClient;
-import net.minecraftforge.client.event.GatherAtlasMetadataSectionsEvent;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.MovementInputUpdateEvent;
@@ -388,10 +387,7 @@ public final class ForgeHooksClient {
     public static Set<MetadataSectionType<?>> getAtlastMetadataSections(Identifier atlasId, Set<MetadataSectionType<?>> vanilla) {
         var ret = new HashSet<>(vanilla);
         ret.add(ForgeTextureMetadata.TYPE);
-
-        var event = new GatherAtlasMetadataSectionsEvent(ret);
-        GatherAtlasMetadataSectionsEvent.BUS.post(event);
-        return Set.of(ret.toArray(new MetadataSectionType<?>[0]));
+        return Set.copyOf(ret);
     }
 
     @Nullable

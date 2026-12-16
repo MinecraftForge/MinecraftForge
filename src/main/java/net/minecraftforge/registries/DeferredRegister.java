@@ -41,9 +41,9 @@ import java.util.function.Supplier;
  *   public static final RegistryObject<Block> ROCK_BLOCK = BLOCKS.register("rock", () -> new Block(Block.Properties.create(Material.ROCK)));
  *   public static final RegistryObject<Item> ROCK_ITEM = ITEMS.register("rock", () -> new BlockItem(ROCK_BLOCK.get(), new Item.Properties().group(ItemGroup.MISC)));
  *
- *   public ExampleMod() {
- *       ITEMS.register(FMLJavaModLoadingContext.get().getModEventBus());
- *       BLOCKS.register(FMLJavaModLoadingContext.get().getModEventBus());
+ *   public ExampleMod(FMLJavaModLoadingContext ctx) {
+ *       ITEMS.register(ctx.getModBusGroup());
+ *       BLOCKS.register(ctx.getModBusGroup());
  *   }
  *}</pre>
  *

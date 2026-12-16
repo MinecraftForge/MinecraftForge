@@ -159,6 +159,7 @@ public class ConnectedModelTest extends BaseTestMod {
         helper.succeed();
     }
 
+    @SuppressWarnings("deprecation")
     @GameTest
     public static void particle_uses_context(GameTestHelper helper) {
         // The level-aware particleMaterial overload follows the same selection as the parts

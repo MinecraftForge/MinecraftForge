@@ -9,13 +9,8 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
-import java.util.function.Supplier;
-
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.eventbus.api.bus.BusGroup;
-import net.minecraftforge.fml.Bindings;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import org.jspecify.annotations.Nullable;
 
 /**
  * This defines a Mod to FML.
@@ -72,30 +67,20 @@ public @interface Mod {
             /**
              * The main BusGroup that most game events are fired on.
              */
-            FORGE(Bindings.getForgeBus()),
+            FORGE,
 
             /**
              * The mod-specific event BusGroup, usually for mod lifecycle events.
              * @see FMLJavaModLoadingContext#getModBusGroup()
              */
-            MOD(()-> FMLJavaModLoadingContext.get().getModBusGroup()),
+            MOD,
 
             /**
              * Both the {@link #FORGE} and {@link #MOD} buses. This is slower to register events in your class but
              * allows you to listen to events from different BusGroup types without needing separate classes annotated
              * with {@link EventBusSubscriber}.
              */
-            BOTH(() -> null);
-
-            private final Supplier<@Nullable BusGroup> busSupplier;
-
-            Bus(Supplier<@Nullable BusGroup> eventBusSupplier) {
-                this.busSupplier = eventBusSupplier;
-            }
-
-            public Supplier<@Nullable BusGroup> bus() {
-                return busSupplier;
-            }
+            BOTH;
         }
     }
 }

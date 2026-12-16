@@ -42,15 +42,3 @@
              }
          }
      }
-@@ -93,8 +_,10 @@
-             return false;
-         }
- 
-+        var event = net.minecraftforge.event.ForgeEventFactory.blockGrowFeature(level, random, pos, feature.get());
-+        if (event.getResult().isDenied()) return false;
-         level.removeBlock(pos, false);
--        if (feature.get().value().place(level, level.getChunkSource().getGenerator(), random, pos)) {
-+        if (event.getFeature().value().place(level, level.getChunkSource().getGenerator(), random, pos)) {
-             return true;
-         }
- 

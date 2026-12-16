@@ -32,7 +32,7 @@ public final class ModStateManager {
         var lookup = nodes.stream().collect(Collectors.toMap(IModLoadingState::name, Function.identity()));
 
         var graph = GraphBuilder.directed().allowsSelfLoops(false).<IModLoadingState>build();
-        var dummy = ModLoadingState.empty("", "", phase);
+        var dummy = ModLoadingState.of("", phase).after("").empty();
         nodes.forEach(graph::addNode);
         graph.addNode(dummy);
         for (IModLoadingState node : nodes) {

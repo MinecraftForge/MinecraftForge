@@ -23,13 +23,12 @@ import static java.util.stream.Collectors.joining;
 import static net.minecraftforge.fml.loading.LogMarkers.LOADING;
 
 @ApiStatus.Internal
-@Deprecated(since = "1.21.3", forRemoval = true) // TODO: [FML][Loading] Convert to package private in 1.22
 public final class UniqueModListBuilder {
     private UniqueModListBuilder() {}
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static UniqueModListData buildUniqueList(List<ModFile> modFiles) {
+    public static List<ModFile> buildUniqueList(List<ModFile> modFiles) {
         // Collect mod files by module name. This will be used for deduping purposes
         final Map<String, List<ModFile>> modFilesByFirstId = modFiles.stream()
                 .filter(mf -> mf.getModFileInfo() != null)
@@ -95,13 +94,15 @@ public final class UniqueModListBuilder {
         }
 
         // Collect unique mod files by module name. This will be used for deduping purposes
+        /*
         final Map<String, List<ModFile>> uniqueModFilesByFirstId = uniqueModList.stream()
                 .collect(groupingBy(UniqueModListBuilder::getModId));
+        */
 
         final List<ModFile> loadedList = new ArrayList<>(uniqueModList);
         loadedList.addAll(uniqueLibListWithVersion);
 
-        return new UniqueModListData(loadedList, uniqueModFilesByFirstId);
+        return loadedList; //new UniqueModListData(loadedList, uniqueModFilesByFirstId);
     }
 
     private static ModFile selectNewestModInfo(Map.Entry<String, List<ModFile>> fullList) {
@@ -133,5 +134,5 @@ public final class UniqueModListBuilder {
         return mods.getFirst().getModId();
     }
 
-    public record UniqueModListData(List<ModFile> modFiles, Map<String, List<ModFile>> modFilesByFirstId) {}
+    //public record UniqueModListData(List<ModFile> modFiles, Map<String, List<ModFile>> modFilesByFirstId) {}
 }

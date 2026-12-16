@@ -23,15 +23,17 @@ public final class InterModComms {
     /**
      * Send IMC to remote. Sender will default to the active modcontainer, or minecraft if not.
      *
+     * @deprecated Use {@link #sendTo(String, String, String, Supplier)} with an explicit sender mod id.
      * @param modId the mod id to send to
      * @param method the method name to send
      * @param thing the thing associated with the method name
      * @return true if the message was enqueued for sending (the target modid is loaded)
      */
+    @Deprecated(forRemoval = true, since="26.4")
     public static boolean sendTo(final String modId, final String method, final Supplier<?> thing) {
         if (!ModList.isLoaded(modId)) return false;
         containerQueues.computeIfAbsent(modId, _ -> new ConcurrentLinkedQueue<>())
-                .add(new IMCMessage(ModLoadingContext.get().getContainer().getModId(), modId, method, thing));
+                .add(new IMCMessage(ActiveModContainer.get().getModId(), modId, method, thing));
         return true;
     }
 

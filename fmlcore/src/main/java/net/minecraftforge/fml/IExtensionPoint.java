@@ -52,41 +52,39 @@ public interface IExtensionPoint<T extends Record>
      * compatibility test to not reflect the actual likelihood of a connection successfully being established between
      * the server and the client.</p>
      *
+     * <p>These examples use {@code ctx}, the {@link ModLoadingContext} (or its
+     * {@code FMLJavaModLoadingContext} subtype) passed to the mod's constructor, and register via the
+     * {@link ModLoadingContext#registerDisplayTest(Supplier, BiPredicate)} method.</p>
+     *
      * <p>An example declaration of a display test extension registration for a regular mod (requires to be present on
      * server and client) is as follows:</p>
      * <pre>{@code
      * String compatibilityVersion = "1"; // Could be linked with a network channel version or mod version
-     * ModLoadingContext.get().registerExtensionPoint(IExtensionPoint.DisplayTest.class,
-     *         () -> new IExtensionPoint.DisplayTest(
-     *                 () -> compatibilityVersion,
-     *                 (remoteVersion, isFromServer) -> remoteVersion.equals(compatibilityVersion)
-     *         )
+     * ctx.registerDisplayTest(
+     *         () -> compatibilityVersion,
+     *         (remoteVersion, isFromServer) -> remoteVersion.equals(compatibilityVersion)
      * );
      * }</pre>
      *
      * <p>An example declaration of a display test extension registration for a <em>server-side-only</em> mod (does not
      * require to be present on the client) is as follows:</p>
      * <pre>{@code
-     * ModLoadingContext.get().registerExtensionPoint(IExtensionPoint.DisplayTest.class,
-     *         () -> new IExtensionPoint.DisplayTest(
-     *                 // Ignore this mod if not present on the client
-     *                 () -> NetworkConstants.IGNORESERVERONLY,
-     *                 // If present on the client, accept any version if from a server
-     *                 (remoteVersion, isFromServer) -> isFromServer
-     *         )
+     * ctx.registerDisplayTest(
+     *         // Ignore this mod if not present on the client
+     *         () -> NetworkConstants.IGNORESERVERONLY,
+     *         // If present on the client, accept any version if from a server
+     *         (remoteVersion, isFromServer) -> isFromServer
      * );
      * }</pre>
      *
      * <p>An example declaration of a display test extension registration for a <em>client-side-only</em> mod (does not
      * require to be present on the server) is as follows:</p>
      * <pre>{@code
-     * ModLoadingContext.get().registerExtensionPoint(IExtensionPoint.DisplayTest.class,
-     *         () -> new IExtensionPoint.DisplayTest(
-     *                 // Send any version from server to client, since we will be accepting any version as well
-     *                 () -> "dQw4w9WgXcQ",
-     *                 // Accept any version on the client, from server or from save
-     *                 (remoteVersion, isFromServer) -> true
-     *         )
+     * ctx.registerDisplayTest(
+     *         // Send any version from server to client, since we will be accepting any version as well
+     *         () -> "dQw4w9WgXcQ",
+     *         // Accept any version on the client, from server or from save
+     *         (remoteVersion, isFromServer) -> true
      * );
      * }</pre>
      *

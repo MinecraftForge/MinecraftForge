@@ -88,33 +88,6 @@ public sealed abstract class EntityTeleportEvent implements Cancellable, EntityE
     }
 
     /**
-     * EntityTeleportEvent.EntityRandom is fired before an Entity randomly teleports.
-     * <br>
-     * This event is {@linkplain Cancellable cancelable}. If the event is cancelled, the entity will not be teleported.
-     * <br>
-     * This event is only fired on the {@link LogicalSide#SERVER} side.
-     *
-     * @deprecated This event is scheduled for removal in 26.4 due to a lack of adoption by mods, in order to ease porting.
-     *             Please reach out to the Forge team if you are relying on this and would like to see it remain in Forge.
-     *             We may keep it or add it back in a future version if there is enough demand.
-     */
-    @Deprecated(forRemoval = true, since = "26.4")
-    public static final class EntityRandom extends EntityTeleportEvent {
-        public static final CancellableEventBus<EntityRandom> BUS = CancellableEventBus.create(EntityRandom.class);
-
-        private final LivingEntity entityLiving;
-
-        public EntityRandom(LivingEntity entity, double targetX, double targetY, double targetZ) {
-            super(entity, targetX, targetY, targetZ);
-            this.entityLiving = entity;
-        }
-
-        public LivingEntity getEntityLiving() {
-            return entityLiving;
-        }
-    }
-
-    /**
      * EntityTeleportEvent.EnderPearl is fired before an Entity is teleported from an EnderPearlEntity.
      * <br>
      * This event is {@linkplain Cancellable cancellable}. If the event is cancelled, the entity will not be teleported.

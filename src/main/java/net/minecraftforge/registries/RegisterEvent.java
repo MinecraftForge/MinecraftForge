@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.eventbus.api.bus.EventBus;
-import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.ActiveModContainer;
 import net.minecraftforge.fml.event.IModBusEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.jetbrains.annotations.NotNull;
@@ -110,16 +110,17 @@ public class RegisterEvent implements IModBusEvent {
     @FunctionalInterface
     public interface RegisterHelper<T> {
         /**
-         * Registers the given value with the given name to the registry.
-         * The namespace is inferred based on the active mod container.
-         * If you wish to specify a namespace, use {@link #register(Identifier, Object)} instead.
+         * If the name does not contain a namespace, it will be inferred based on the active mod container.
+         * However it is recommended that you either include the namespace, or use use {@link #register(Identifier, Object)} instead.
          *
-         * @param name the name of the object to register as its key with the namespaced inferred from the active mod container
+         * @param name the name of the object to register as its key with the namespaced inferred from the active mod container if needed
          * @param value the object value
          */
-        @SuppressWarnings("removal")
         default void register(String name, T value) {
-            register(Identifier.fromNamespaceAndPath(ModLoadingContext.get().getActiveNamespace(), name), value);
+            if (name.indexOf(':') == -1)
+                register(Identifier.fromNamespaceAndPath(ActiveModContainer.getNamespace(), name), value);
+            else
+                register(Identifier.parse(name), value);
         }
 
         /**

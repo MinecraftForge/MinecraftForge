@@ -12,43 +12,22 @@ import org.slf4j.Logger;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 
+/**
+ * Base class for the loading context provided to a mod by its language loader, bound to that mod's {@link ModContainer}.
+ *
+ * <p>Use the context instance provided to your mod's constructor (e.g. an {@code FMLJavaModLoadingContext} for Java mods)
+ * rather than any static accessor.</p>
+ */
 public class ModLoadingContext {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ThreadLocal<ModLoadingContext> context = ThreadLocal.withInitial(ModLoadingContext::new);
-    private ModContainer activeContainer;
-    private Object languageExtension;
+    private final ModContainer container;
 
-    /**
-     * @deprecated Use the context provided by your language loader in your mod's constructor. Example for Java mods: {@snippet :
-     * @Mod("examplemod")
-     * public final class ExampleMod {
-     *      public ExampleMod(FMLJavaModLoadingContext context) {
-     *           // Use context from the param instead of FMLJavaModLoadingContext.get() or ModLoadingContext.get()
-     *      }
-     * }}
-     */
-    @Deprecated(forRemoval = true, since="1.21.1")
-    public static ModLoadingContext get() {
-        return context.get();
-    }
-
-    void setActiveContainer(final ModContainer container) {
-        this.activeContainer = container;
-        this.languageExtension = container == null ? null : container.contextExtension.get();
-    }
-
-    /**
-     * @deprecated Going to be moved to ForgeHooks for Internal use.
-     */
-    @Deprecated(forRemoval = true, since="1.21.1")
-    public String getActiveNamespace() {
-        return activeContainer == null ? "minecraft" : activeContainer.getNamespace();
+    public ModLoadingContext(final ModContainer container) {
+        this.container = container;
     }
 
     public ModContainer getContainer() {
-        return activeContainer == null
-                ? ModList.getModContainerById("minecraft").orElseThrow(()->new RuntimeException("Where is minecraft???!"))
-                : activeContainer;
+        return container;
     }
 
     /**
@@ -121,6 +100,6 @@ public class ModLoadingContext {
 
     @SuppressWarnings("unchecked")
     public <T> T extension() {
-        return (T)languageExtension;
+        return (T)container.contextExtension.get();
     }
 }

@@ -380,11 +380,10 @@ public final class ModLoader {
         return e;
     }
 
-    @SuppressWarnings("removal")
     public static <T extends IModBusEvent> void postEventWrapContainerInModOrder(T event) {
         postEventWithWrapInModOrder(event,
-            (mc, _) -> ModLoadingContext.get().setActiveContainer(mc),
-            (_, _) -> ModLoadingContext.get().setActiveContainer(null)
+            (mc, _) -> ActiveModContainer.set(mc),
+            (_, _) -> ActiveModContainer.set(null)
         );
     }
 

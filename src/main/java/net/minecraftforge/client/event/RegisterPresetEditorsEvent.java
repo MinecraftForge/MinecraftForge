@@ -17,8 +17,8 @@ import org.jetbrains.annotations.ApiStatus;
 import net.minecraft.client.gui.screens.worldselection.PresetEditor;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
+import net.minecraftforge.fml.ActiveModContainer;
 import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.event.IModBusEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
@@ -48,7 +48,7 @@ public final class RegisterPresetEditorsEvent implements SelfDestructing, IModBu
     public void register(ResourceKey<WorldPreset> key, PresetEditor editor) {
         PresetEditor old = this.editors.put(key, editor);
         if (old != null) {
-            LOGGER.debug("PresetEditor {} overridden by mod {}", key.identifier(), ModLoadingContext.get().getActiveNamespace());
+            LOGGER.debug("PresetEditor {} overridden by mod {}", key.identifier(), ActiveModContainer.getNamespace());
         }
     }
 }
