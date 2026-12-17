@@ -1,0 +1,28 @@
+--- a/net/minecraft/server/network/ClientDebugInfo.java
++++ b/net/minecraft/server/network/ClientDebugInfo.java
+@@ -20,6 +_,12 @@
+         this.brand = brand;
+     }
+ 
++    private static void check(Identifier id, String name) {
++        final int len = id.getNamespace().length() + 1 + id.getPath().length();
++        if (len > 256)
++            throw new IllegalStateException("Invalid ModList " + name + " Length: " + len + " > 256");
++    }
++
+     public void appendModInfo(final Map<Identifier, PropertyMap> entries) {
+         if (!entries.isEmpty()) {
+             if (this.modProperties == null) {
+@@ -27,9 +_,12 @@
+             }
+ 
+             entries.forEach((modId, propertyMap) -> propertyMap.properties().forEach((propertyId, propertyValue) -> {
++                // Limit mod list, (256+256+128)*0x4000 = 10MB
+                 if (this.modProperties.size() >= 262144) {
+                     throw new IllegalStateException("Max number of mod properties reached");
+                 }
++                check(modId, "modId");
++                check(propertyId, "propertyId");
+ 
+                 String previous = this.modProperties.put(new ClientDebugInfo.PropertyKey(modId, propertyId), propertyValue);
+                 if (previous != null) {
