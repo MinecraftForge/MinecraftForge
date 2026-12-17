@@ -2,7 +2,7 @@ name: Publish
 
 on:
   push:
-    branches: [ '26.4' ]
+    branches: [ '26.4.1' ]
 
 permissions:
   contents: read

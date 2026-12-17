@@ -17,7 +17,7 @@
          this.demo = gameConfig.game.demo;
          this.allowsMultiplayer = !gameConfig.game.disableMultiplayer;
          this.allowsChat = !gameConfig.game.disableChat;
-@@ -568,6 +_,7 @@
+@@ -567,6 +_,7 @@
          this.keyboardHandler = new KeyboardHandler(this);
          this.options.applyGraphicsPreset(this.options.graphicsPreset().get());
          this.resourceManager = new ReloadableResourceManager(PackType.CLIENT_RESOURCES);
@@ -25,7 +25,7 @@
          this.resourcePackRepository.reload();
          this.options.loadSelectedResourcePacks(this.resourcePackRepository);
          this.languageManager = new LanguageManager(this, this.options.languageCode, var1 -> {
-@@ -663,6 +_,7 @@
+@@ -662,6 +_,7 @@
              this.window.getHeight()
          );
          this.levelExtractor = new LevelExtractor(this, this.gameRenderer.gameRenderState().levelRenderState, this.levelRenderer);
@@ -33,7 +33,7 @@
          this.resourceManager.registerReloadListener(this.levelExtractor);
          this.resourceManager.registerReloadListener(this.levelRenderer.cloudRenderer());
          this.gpuWarnlistManager = new GpuWarnlistManager();
-@@ -694,6 +_,7 @@
+@@ -693,6 +_,7 @@
              MessageBox.error(message.toString());
          }
  
@@ -41,7 +41,7 @@
          this.window.setAllowCursorChanges(this.options.allowCursorChanges().get());
          this.window.setQuitShortcuts(this.options.quitShortcuts().get());
          if (InputQuirks.EMULATE_RIGHT_CLICK_WITH_CTRL_KEY) {
-@@ -721,14 +_,15 @@
+@@ -720,14 +_,15 @@
              .createReload(Util.backgroundExecutor().forName("resourceLoad"), this, RESOURCE_RELOAD_INITIAL_TASK, packs);
          GameLoadTimesEvent.INSTANCE.beginStep(TelemetryProperty.LOAD_TIME_LOADING_OVERLAY_MS);
          GameLoadCookie loadCookie = new GameLoadCookie(realmsClient, gameConfig.quickPlay);
@@ -59,7 +59,7 @@
          this.quickPlayLog = QuickPlayLog.of(gameConfig.quickPlay.logPath());
          this.framerateLimitTracker = new FramerateLimitTracker(this.options, this);
          this.fpsPieProfiler = new ContinuousProfiler(Util.timeSource(), () -> this.fpsPieRenderTicks, this.framerateLimitTracker::isHeavilyThrottled);
-@@ -825,6 +_,7 @@
+@@ -824,6 +_,7 @@
          StringBuilder builder = new StringBuilder("Minecraft");
          if (checkModStatus().shouldReportAsModified()) {
              builder.append("*");
@@ -67,7 +67,7 @@
          }
  
          builder.append(" ");
-@@ -848,6 +_,8 @@
+@@ -847,6 +_,8 @@
      }
  
      private static UserApiService createUserApiService(final MinecraftServicesDiscoveryService discoveryService, final GameConfig config) {
@@ -76,7 +76,7 @@
          return config.game.offlineDeveloperMode ? UserApiService.OFFLINE : discoveryService.createUserApiService(config.user.user.getAccessToken());
      }
  
-@@ -864,7 +_,7 @@
+@@ -863,7 +_,7 @@
      }
  
      private void rollbackResourcePacks(final Throwable t, final @Nullable GameLoadCookie loadCookie) {
@@ -85,7 +85,7 @@
              this.clearResourcePacksOnError(t, null, loadCookie);
          } else {
              Util.throwAsRuntime(t);
-@@ -1166,6 +_,7 @@
+@@ -1165,6 +_,7 @@
              FreeTypeUtil.destroy();
              this.windowSurface.close();
              RenderSystem.shutdownRenderer();
@@ -93,7 +93,7 @@
          } catch (Throwable t) {
              LOGGER.error("Shutdown failure!", t);
              throw t;
-@@ -1325,7 +_,9 @@
+@@ -1324,7 +_,9 @@
                  profiler.popPush("gpuAsync");
                  RenderSystem.executePendingTasks();
                  profiler.pop();
@@ -103,7 +103,7 @@
              }
  
              profiler.push("swapchainBlit");
-@@ -1452,6 +_,7 @@
+@@ -1451,6 +_,7 @@
          this.window.setGuiScale(guiScale);
          if (this.gui.screen() != null) {
              this.gui.screen().resize(this.window.getGuiScaledWidth(), this.window.getGuiScaledHeight());
@@ -111,7 +111,7 @@
          }
  
          this.mouseHandler.resyncMousePosition();
-@@ -1619,6 +_,7 @@
+@@ -1618,6 +_,7 @@
      }
  
      public void stop() {
@@ -119,7 +119,7 @@
          this.running = false;
      }
  
-@@ -1646,9 +_,16 @@
+@@ -1645,9 +_,16 @@
                  if (down && this.hitResult != null && this.hitResult.getType() == HitResult.Type.BLOCK) {
                      BlockHitResult blockHit = (BlockHitResult)this.hitResult;
                      BlockPos pos = blockHit.getBlockPos();
@@ -138,7 +138,7 @@
                              this.player.swing(InteractionHand.MAIN_HAND, swingAnimation, false);
                              this.player.connection.send(ServerboundPunchPacket.INSTANCE);
                          }
-@@ -1703,6 +_,8 @@
+@@ -1702,6 +_,8 @@
                      return true;
                  }
  
@@ -147,7 +147,7 @@
                  switch (this.hitResult.getType()) {
                      case ENTITY:
                          AttackRange customItemRange = heldItem.get(DataComponents.ATTACK_RANGE);
-@@ -1713,7 +_,7 @@
+@@ -1712,7 +_,7 @@
                      case BLOCK:
                          BlockHitResult blockHit = (BlockHitResult)this.hitResult;
                          BlockPos pos = blockHit.getBlockPos();
@@ -156,7 +156,7 @@
                              this.gameMode.startDestroyBlock(pos, blockHit.getDirection());
                              if (this.level.getBlockState(pos).isAir()) {
                                  endAttack = true;
-@@ -1726,10 +_,13 @@
+@@ -1725,10 +_,13 @@
                          }
  
                          this.player.resetAttackStrengthTicker();
@@ -170,7 +170,7 @@
                  return endAttack;
              }
          }
-@@ -1750,6 +_,13 @@
+@@ -1749,6 +_,13 @@
                      }
  
                      SwingAnimation swingAnimation = heldItem.getInteractAnimation();
@@ -184,7 +184,7 @@
                      if (this.hitResult != null) {
                          switch (this.hitResult.getType()) {
                              case ENTITY:
-@@ -1761,7 +_,7 @@
+@@ -1760,7 +_,7 @@
  
                                  if (this.player.isWithinEntityInteractionRange(entity, 0.0)
                                      && this.gameMode.interact(this.player, entity, entityHit, hand) instanceof InteractionResult.Success success) {
@@ -193,7 +193,7 @@
                                          this.player.swing(hand, swingAnimation, false);
                                      }
  
-@@ -1773,7 +_,7 @@
+@@ -1772,7 +_,7 @@
                                  int oldCount = heldItem.getCount();
                                  InteractionResult useResult = this.gameMode.useItemOn(this.player, hand, blockHit);
                                  if (useResult instanceof InteractionResult.Success success) {
@@ -202,7 +202,7 @@
                                          this.player.swing(hand, swingAnimation, false);
                                          if (!heldItem.isEmpty() && (heldItem.getCount() != oldCount || this.player.hasInfiniteMaterials())) {
                                              this.player.itemUsed(hand);
-@@ -1789,6 +_,9 @@
+@@ -1788,6 +_,9 @@
                          }
                      }
  
@@ -212,7 +212,7 @@
                      if (!heldItem.isEmpty() && this.gameMode.useItem(this.player, hand) instanceof InteractionResult.Success success) {
                          if (success.swingSource() == InteractionResult.SwingSource.PREDICTED) {
                              this.player.swing(hand, swingAnimation, false);
-@@ -1817,6 +_,8 @@
+@@ -1816,6 +_,8 @@
          }
  
          ProfilerFiller profiler = Profiler.get();
@@ -221,7 +221,7 @@
          profiler.push("gameMode");
          if (!this.pause && this.level != null) {
              this.gameMode.tick();
-@@ -1869,6 +_,7 @@
+@@ -1868,6 +_,7 @@
  
                  this.tutorial.tick();
  
@@ -229,7 +229,7 @@
                  try {
                      this.level.tick(() -> true);
                  } catch (Throwable t) {
-@@ -1882,6 +_,7 @@
+@@ -1881,6 +_,7 @@
  
                      throw new ReportedException(report);
                  }
@@ -237,7 +237,7 @@
              }
  
              profiler.popPush("animateTick");
-@@ -1906,6 +_,7 @@
+@@ -1905,6 +_,7 @@
          profiler.popPush("keyboard");
          this.keyboardHandler.tick();
          profiler.pop();
@@ -245,7 +245,7 @@
      }
  
      private boolean isLevelRunningNormally() {
-@@ -2117,6 +_,7 @@
+@@ -2116,6 +_,7 @@
      }
  
      public void setLevel(final ClientLevel level) {
@@ -253,7 +253,7 @@
          this.level = level;
          this.updateLevelInEngines(level);
      }
-@@ -2178,6 +_,7 @@
+@@ -2177,6 +_,7 @@
          IntegratedServer server = this.singleplayerServer;
          this.singleplayerServer = null;
          this.gameRenderer.resetData();
@@ -261,7 +261,7 @@
          this.gameMode = null;
          this.narrator.clear();
          this.gui.setClientLevelTeardownInProgress(true);
-@@ -2185,6 +_,7 @@
+@@ -2184,6 +_,7 @@
          try {
              if (this.level != null) {
                  this.gui.hud.onDisconnected();
@@ -269,7 +269,7 @@
              }
  
              this.level = null;
-@@ -2200,6 +_,7 @@
+@@ -2199,6 +_,7 @@
                  }
  
                  profiler.pop();
@@ -277,7 +277,7 @@
              }
  
              this.setScreenAndShow(screen);
-@@ -2436,6 +_,7 @@
+@@ -2435,6 +_,7 @@
  
      private void pickBlockOrEntity() {
          if (this.hitResult != null && this.hitResult.getType() != HitResult.Type.MISS) {

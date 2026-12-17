@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -1362,9 +_,10 @@
+@@ -1357,9 +_,10 @@
                      break;
                  case SWAP_ITEM_WITH_OFFHAND:
                      if (!this.player.isSpectator()) {
@@ -14,7 +14,7 @@
                          this.player.stopUsingItem();
                      }
                      break;
-@@ -1587,8 +_,9 @@
+@@ -1582,8 +_,9 @@
                  }
  
                  CompletableFuture<FilteredText> filteredFuture = this.filterTextPacket(signedMessage.signedContent());
