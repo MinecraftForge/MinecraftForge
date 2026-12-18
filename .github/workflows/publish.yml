@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: publish
+  cancel-in-progress: false
+  queue: max
+
 jobs:
   build:
     uses: MinecraftForge/SharedActions/.github/workflows/gradle.yml@main
