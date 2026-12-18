@@ -52,3 +52,6 @@ changelog.txt
 
 /ForgeRoot.ipr
 /ForgeRoot.iws
+
+# 100x tooling artifacts
+**/.100x
