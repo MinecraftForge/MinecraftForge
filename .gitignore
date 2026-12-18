@@ -57,3 +57,6 @@ src/*/generated/**/.cache/
 /runs/
 /forge.ipr
 /forge.iws
+
+# 100x tooling artifacts
+**/.100x

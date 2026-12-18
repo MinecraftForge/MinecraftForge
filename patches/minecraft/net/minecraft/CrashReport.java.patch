@@ -26,7 +26,7 @@
          this.systemReport.appendToCrashReportString(builder);
      }
  
-@@ -92,18 +_,7 @@
+@@ -92,21 +_,11 @@
              exception.setStackTrace(this.exception.getStackTrace());
          }
  
@@ -46,3 +46,7 @@
      }
  
      public String getFriendlyReport(final ReportType reportType, final List<String> extraComments) {
+         StringBuilder builder = new StringBuilder();
+         reportType.appendHeader(builder, extraComments);
++        net.minecraftforge.logging.CrashReportExtender.addCrashReportHeader(builder, this);
+         builder.append("Time: ");
