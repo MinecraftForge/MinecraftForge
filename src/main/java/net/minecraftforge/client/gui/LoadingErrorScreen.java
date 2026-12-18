@@ -41,7 +41,7 @@ public class LoadingErrorScreen extends ErrorScreen {
     private Component warningHeader;
 
     public LoadingErrorScreen(LoadingFailedException loadingException, List<ModLoadingWarning> warnings, final File dumpedLocation) {
-        super(Component.literal("Loading Error"), null);
+        super(Component.literal("Loading Error"), Component.empty());
         this.modLoadWarnings = warnings;
         this.modLoadErrors = loadingException == null ? Collections.emptyList() : loadingException.getErrors();
         this.modsDir = FMLPaths.MODSDIR.get();
