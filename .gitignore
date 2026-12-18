@@ -47,3 +47,6 @@ changelog.txt
 *.7z
 /logs/
 
+# 100x tooling artifacts
+**/.100x
+

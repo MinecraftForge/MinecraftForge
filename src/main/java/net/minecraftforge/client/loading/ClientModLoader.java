@@ -53,6 +53,7 @@ public class ClientModLoader
     private static Minecraft mc;
     private static boolean loadingComplete;
     private static LoadingFailedException error;
+    private static File dumpedLocation;
 
     public static void begin(final Minecraft minecraft, final PackRepository defaultResourcePacks, final ReloadableResourceManager mcResourceManager)
     {
@@ -85,9 +86,15 @@ public class ClientModLoader
             try {
                 r.run();
             } catch (LoadingFailedException e) {
-                if (error == null) error = e;
+                onLoadingError(e);
             }
         };
+    }
+
+    private static void onLoadingError(LoadingFailedException e) {
+        if (error != null) return;
+        error = e;
+        dumpedLocation = CrashReportExtender.dumpModLoadingCrashReport(LOGGER, e, mc.gameDirectory);
     }
 
     private static void startModLoading(ModWorkManager.DrivenExecutor syncExecutor, Executor parallelExecutor) {
@@ -125,14 +132,12 @@ public class ClientModLoader
             }
             warnings = Collections.emptyList(); //Clear warnings, as the user does not want to see them
         }
-        File dumpedLocation = null;
         if (error == null) {
             // We can finally start the forge eventbus up
             MinecraftForge.EVENT_BUS.start();
         } else {
             // Double check we have the langs loaded for forge
             LanguageHook.loadForgeAndMCLangs();
-            dumpedLocation = CrashReportExtender.dumpModLoadingCrashReport(LOGGER, error, mc.gameDirectory);
         }
         if (error != null || !warnings.isEmpty()) {
             mc.setScreen(new LoadingErrorScreen(error, warnings, dumpedLocation));
