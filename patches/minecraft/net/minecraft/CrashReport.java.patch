@@ -46,3 +46,10 @@
      }
  
      public String getFriendlyReport() {
+
+@@ -113,4 +_,5 @@
+         stringbuilder.append("// ");
+         stringbuilder.append(getErrorComment());
+         stringbuilder.append("\n\n");
++        net.minecraftforge.logging.CrashReportExtender.addCrashReportHeader(stringbuilder, this);
+         stringbuilder.append("Time: ");

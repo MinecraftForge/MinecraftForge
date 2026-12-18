@@ -12,16 +12,47 @@ import net.minecraft.SystemReport;
 import net.minecraftforge.fml.CrashReportCallables;
 import net.minecraftforge.fml.ISystemReportExtender;
 import net.minecraftforge.fml.LoadingFailedException;
+import net.minecraftforge.fml.ModLoadingException;
 import net.minecraftforge.forgespi.language.IModFileInfo;
 import net.minecraftforge.forgespi.language.IModInfo;
 import org.apache.logging.log4j.Logger;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
 public class CrashReportExtender {
     private static final String LINE_SEPARATOR = System.getProperty( "line.separator" );
+
+    private static volatile ModLoadingFailure modLoadingFailure;
+
+    public static void addCrashReportHeader(StringBuilder builder, CrashReport crashReport) {
+        addModLoadingFailureHeader(builder);
+    }
+
+    private static void addModLoadingFailureHeader(StringBuilder builder) {
+        var failure = modLoadingFailure;
+        if (failure == null)
+            return;
+        builder.append("// Mod loading had already failed before this crash happened, so this crash is most likely a side effect of that failure.\n");
+        builder.append("// These are the errors that actually stopped mod loading");
+        if (failure.crashReport() != null)
+            builder.append(" (full report: ").append(failure.crashReport().toAbsolutePath().normalize()).append(")");
+        builder.append(":\n");
+        for (var error : failure.errors())
+            builder.append("//   - ").append(describeError(error).replace("\n", "\n//     ")).append("\n");
+        builder.append("\n");
+    }
+
+    private static String describeError(ModLoadingException error) {
+        try {
+            return error.getCleanMessage();
+        } catch (Exception e) {
+            return error.getI18NMessage();
+        }
+    }
+
     public static void extendSystemReport(final SystemReport systemReport) {
         for (final ISystemReportExtender call : CrashReportCallables.allCrashCallables()) {
             if (call.isActive())
@@ -71,6 +102,9 @@ public class CrashReportExtender {
             logger.fatal("Failed to save crash report");
         }
         System.out.print(crashReport.getFriendlyReport());
+        modLoadingFailure = new ModLoadingFailure(file2.toPath(), List.copyOf(error.getErrors()));
         return file2;
     }
+
+    private record ModLoadingFailure(Path crashReport, List<ModLoadingException> errors) {}
 }
