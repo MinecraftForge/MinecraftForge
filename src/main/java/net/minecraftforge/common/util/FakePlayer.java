@@ -15,7 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundBlockEntityTagQuery;
 import net.minecraft.network.protocol.game.ServerboundChangeDifficultyPacket;
@@ -69,6 +68,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.stats.Stat;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.server.ServerLifecycleHooks;
@@ -86,12 +86,13 @@ public class FakePlayer extends ServerPlayer
     }
 
     @Override public void displayClientMessage(Component chatComponent, boolean actionBar) { }
-    @Override public void awardStat(Stat stat, int amount) { }
+    @Override public void awardStat(Stat<?> stat, int amount) { }
     @Override public boolean isInvulnerableTo(DamageSource source) { return true; }
     @Override public boolean canHarmPlayer(Player player) { return false; }
     @Override public void die(DamageSource source) { }
     @Override public void tick() { }
     @Override public void updateOptions(ServerboundClientInformationPacket packet) { }
+    @Override public boolean startRiding(Entity entityToRide, boolean force) { return false; }
     @Override @Nullable public MinecraftServer getServer() { return ServerLifecycleHooks.getCurrentServer(); }
 
     @ParametersAreNonnullByDefault
