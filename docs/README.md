@@ -61,6 +61,14 @@ If you wish to actually inspect Forge, submit PRs or otherwise work
 
 Please read the contributing guidelines found [here][Contributing] before making a pull request.
 
+### Releasing
+
+Each published sub-project is versioned independently from a git tag, and the root
+(installer) version moves whenever any of them changes so it stays a unique snapshot.
+See [RELEASING.md](./RELEASING.md) for the tag convention and what bumps what.
+
+To see the version every project would publish, run `./gradlew versionReport` (add `-PversionReportVerbose` for the full table with tags and offsets).
+
 ### Contributor License Agreement
 We require all contributors to acknowledge the [Forge Contributor License Agreement][CLA]. 
 Please ensure you have a valid email address associated with your GitHub account to do this. If you have previously 

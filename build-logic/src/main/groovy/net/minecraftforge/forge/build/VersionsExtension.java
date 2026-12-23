@@ -26,7 +26,7 @@ public abstract class VersionsExtension {
         minecraft     = get("minecraft");
         minecraftNext = get("minecraft.next");
         mcp           = get("mcp");
-        changelogBase = get("changelog.base");
+        changelogBase = gitversion.of(project).lastMajor().get();
         forge         = gitversion.of(project.getRootProject()).getVersion();
         forgeSpec     = forge.split("\\.")[0];
         project.setVersion(minecraft + '-' + gitversion.getVersion());

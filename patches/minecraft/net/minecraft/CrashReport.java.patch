@@ -43,9 +43,11 @@
      }
  
      private static Throwable copyProperties(final Throwable original, final Throwable copy) {
-@@ -127,4 +_,5 @@
+@@ -127,6 +_,7 @@
      public String getFriendlyReport(final ReportType reportType, final List<String> extraComments) {
          StringBuilder builder = new StringBuilder();
          reportType.appendHeader(builder, extraComments);
 +        net.minecraftforge.logging.CrashReportExtender.addCrashReportHeader(builder, this);
          builder.append("Time: ");
+         builder.append(DATE_TIME_FORMATTER.format(ZonedDateTime.now()));
+         builder.append("\n");

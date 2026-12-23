@@ -5,9 +5,9 @@ pluginManagement {
     includeBuild('build-logic')
 
     repositories {
+        // mavenLocal()
         gradlePluginPortal()
         maven { url = 'https://maven.minecraftforge.net/' }
-        //mavenLocal()
     }
 }
 

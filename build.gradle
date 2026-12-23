@@ -12,6 +12,8 @@ gradleutils.displayName = 'Forge'
 description = 'Modifications to Minecraft to enable mod developers.'
 
 jarSigner.autoDetect('forge')
+// Prints computed versions for all projects. Run: ./gradlew versionReport (add -PversionReportVerbose for the full table)
+gitversion.versionReport()
 
 // We have to tell ForgeDev to use the exact versions of tools we ship in the installer
 fdtools {
@@ -327,7 +329,6 @@ forgedev.installer {
 
     // Add extra libraries
     pack serverShim.jar // The Server executable jar IS needed to be packed, as the installer would need a spec bump in order to download it
-    pack universalJar // I don't think this is strictly needed to be packed anymore, will need to double check later
 
     launcherLibrary universalJar
     // We configure the launcher here to keep the order for easier diff, after publishing, move this to the LauncherJson configuration below
@@ -584,3 +585,5 @@ tasks.named('dependencyUpdates', com.github.benmanes.gradle.versions.updates.Dep
         force(earlyDisplayLibs.slf4j.jdk14) // Force slf4j implementation, its tied to the api from the manifest
     }
 }
+
+

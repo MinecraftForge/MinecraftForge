@@ -17,8 +17,14 @@ jobs:
     uses: MinecraftForge/SharedActions/.github/workflows/gradle.yml@main
     with:
       java: 21
-      gradle_setup: './gradlew setup'
-      gradle_tasks: 'build publish'
+      gradle_setup: |-
+        ./gradlew versionReport
+        ./gradlew setup
+        ./gradlew build publishReport
+        if [ -f build/reports/publish-report/published.txt ]; then
+          { echo "published_artifacts<<EOF"; cat build/reports/publish-report/published.txt; echo "EOF"; } >> "$GITHUB_OUTPUT"
+        fi
+      gradle_tasks: 'publish'
       artifact_name: 'forge'
     secrets:
       DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}

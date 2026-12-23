@@ -35,6 +35,23 @@ class ConventionPlugin implements Plugin<Project>, Meta {
                 apply pluginId('forgedev')
             }
 
+            // Repos must be set before gitversion reads version.
+            // NOTE: We are adding repositories to projects instead of through settings, so we don't have to apply forgedev in settings.
+            // Applying forgedev in settings will break IDE linting support, which makes it very hard to work with.
+            // We can reconsider this if/when JetBrains gets their shit together.
+            //   - I doubt they will ever fix their shit 8/28/2006 - Lex
+            repositories.with {
+                // Libraries has to be before maven central because Mojang hosts a classifer that central doesn't (org.lwjgl:lwjgl-freetype:3.3.3:natives-macos-patch)
+                maven { url = 'https://libraries.minecraft.net/' }
+                mavenCentral()
+                maven gradleutils.forgeMaven
+                project.pluginManager.withPlugin('net.minecraftforge.forgedev') {
+                    maven forgedev.mavenizer
+                }
+
+                mavenLocal()
+            }
+
             final versions = extensions.create("versions", VersionsExtension, project)
             final convention = extensions.create('convention', ConventionExtension, project)
 
@@ -42,8 +59,6 @@ class ConventionPlugin implements Plugin<Project>, Meta {
             forgedev.with {
                 validateDeprecations().configure { it.mcVersion.set(versions.minecraft) }
             }
-
-            logger.lifecycle(name + " " + version)
 
             gradleutils.with {
                 vendor.set('Forge Development LLC')
@@ -66,24 +81,9 @@ class ConventionPlugin implements Plugin<Project>, Meta {
                 it.options.with {
                     encoding = 'UTF-8'
                     compilerArgs << '-Xlint:-unchecked' // This is mainly for vanilla code, but just makes it quiet down outside the IDE
-                    compilerArgs << '-Xlint:-removal' // Vanilla has a bunch of stuff marked for removal
+                    compilerArgs << '-Xlint:-deprecation' // Quiet the deprecation + removal warnings; they are reviewed separately
+                    compilerArgs << '-Xlint:-removal'
                 }
-            }
-
-            // NOTE: We are adding dependencies to projects instead of through settings, so we don't have to apply forgedev in settings.
-            // Applying forgedev in settings will break IDE linting support, which makes it very hard to work with.
-            // We can reconsider this if/when JetBrains gets their shit together.
-            //   - I doubt they will ever fix their shit 8/28/2006 - Lex
-            repositories.with {
-                // Libraries has to be before maven central because Mojang hosts a classifer that central doesn't (org.lwjgl:lwjgl-freetype:3.3.3:natives-macos-patch)
-                maven { url = 'https://libraries.minecraft.net/' }
-                mavenCentral()
-                maven gradleutils.forgeMaven
-                project.pluginManager.withPlugin('net.minecraftforge.forgedev') {
-                    maven forgedev.mavenizer
-                }
-
-                mavenLocal()
             }
 
             changelog.with {
@@ -99,6 +99,13 @@ class ConventionPlugin implements Plugin<Project>, Meta {
             project.dependencies.with {
                 add('compileOnly', libs.findLibrary('jetbrains.annotations').get())
             }
+
+            forgedev.publishHelper().setCheckUrl("https://maven.minecraftforge.net/")
+            forgedev.publishHelper().allUnpublished()
+
+            // A single publishReport task on the root covering every project in the build.
+            if (project == rootProject)
+                forgedev.publishHelper().getReport()
         }
     }
 }

@@ -1,0 +1,27 @@
+[root]
+count_subprojects = true
+# Causes sub-projects to share the same un-prefixed tag.
+shared-tag = true
+# Extra files outside the sub-projects folders to include in their build number calculations
+shared-include = [ "build-logic", "settings.gradle", "minecraft.versions.toml", "LICENSE-header.txt" ]
+
+[fmlcore]
+
+# fmlloader embeds the forge (root) version in its build, so it must stay in step
+# with the root until VersionInfo is removed.
+# [fmlloader]
+
+[mclanguage]
+
+[javafmllanguage]
+
+[lowcodelanguage]
+
+[fmlearlydisplay]
+include = [ "gradle/earlyDisplayLibs.versions.toml", "gradle/earlyDisplayTestLibs.versions.toml" ]
+
+[forge-transformers]
+
+[forge-examiner]
+
+[forge-tests]
