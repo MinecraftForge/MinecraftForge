@@ -47,9 +47,10 @@ public class BakedQuadBuilder implements VertexConsumer {
 
     @Override
     public VertexConsumer addVertex(float x, float y, float z) {
-        if (vertexIndex++ == MAX_VERTICES)
+        if (vertexIndex + 1 == MAX_VERTICES)
             build();
 
+        vertexIndex++;
         var pos = this.positions[vertexIndex];
         pos.x = x;
         pos.y = y;
@@ -115,7 +116,7 @@ public class BakedQuadBuilder implements VertexConsumer {
     private void setup() {
         this.positions = new Vector3f[]{ new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f() };
         this.uvs = new long[4];
-        this.vertexIndex = 0;
+        this.vertexIndex = -1;
     }
 
     public BakedQuad build() {
@@ -168,7 +169,7 @@ public class BakedQuadBuilder implements VertexConsumer {
         }
 
         public BakedQuad getQuad() {
-            var quad = Preconditions.checkNotNull(output[0], "No quad has been emitted. Vertices in buffer: " + vertexIndex);
+            var quad = Preconditions.checkNotNull(output[0], "No quad has been emitted. Vertices in buffer: " + (vertexIndex + 1));
             output[0] = null;
             return quad;
         }
