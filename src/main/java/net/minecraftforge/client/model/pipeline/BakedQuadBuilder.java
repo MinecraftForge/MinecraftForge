@@ -47,10 +47,11 @@ public class BakedQuadBuilder implements VertexConsumer {
 
     @Override
     public VertexConsumer addVertex(float x, float y, float z) {
-        if (vertexIndex + 1 == MAX_VERTICES)
+        if (++vertexIndex == MAX_VERTICES) {
             build();
+            vertexIndex = 0; // build() resets it to -1, and this vertex is the first of the next quad
+        }
 
-        vertexIndex++;
         var pos = this.positions[vertexIndex];
         pos.x = x;
         pos.y = y;

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "forge:baked_quad_builder/full_quads_are_flushed",
+  "max_ticks": 100,
+  "structure": "forge:empty3x3x3"
+}
