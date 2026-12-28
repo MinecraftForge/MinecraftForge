@@ -51,6 +51,21 @@ public class BakedQuadBuilderTest extends BaseTestMod {
         helper.succeed();
     }
 
+    /** setUv before the first addVertex was tolerated before, and must stay that way. */
+    @GameTest
+    public static void uv_can_be_set_before_first_vertex(GameTestHelper helper) {
+        var builder = new BakedQuadBuilder.Single();
+        builder.setUv(7, 14);
+        builder.addVertex(0, 0, 0);
+        addVertices(builder, 1, 3);
+        builder.build();
+        var quad = builder.getQuad();
+        helper.assertValueEqual(quad.packedUV(0), UVPair.pack(7, 14), "uv set before first vertex");
+        for (int i = 0; i < BakedQuad.VERTEX_COUNT; i++)
+            helper.assertValueEqual(quad.position(i), new Vector3f(i, i * 10, i * 100), "position of vertex " + i);
+        helper.succeed();
+    }
+
     private static void addVertices(VertexConsumer consumer, int first, int count) {
         for (int i = first; i < first + count; i++)
             consumer.addVertex(i, i * 10, i * 100).setUv(i, i * 2);

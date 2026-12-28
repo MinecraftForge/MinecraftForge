@@ -15,6 +15,7 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraftforge.client.textures.UnitTextureAtlasSprite;
 
+import java.util.Arrays;
 import java.util.function.Consumer;
 
 import org.joml.Vector3f;
@@ -30,9 +31,9 @@ public class BakedQuadBuilder implements VertexConsumer {
     private static final int MAX_VERTICES = 4;
     private final Consumer<BakedQuad> quadConsumer;
 
-    int vertexIndex = -1;
-    private Vector3f[] positions;
-    private long[] uvs;
+    int vertexIndex;
+    private final Vector3f[] positions = new Vector3f[MAX_VERTICES];
+    private final long[] uvs = new long[MAX_VERTICES];
 
     private int tintIndex;
     private Direction direction = Direction.DOWN;
@@ -47,15 +48,12 @@ public class BakedQuadBuilder implements VertexConsumer {
 
     @Override
     public VertexConsumer addVertex(float x, float y, float z) {
-        if (++vertexIndex == MAX_VERTICES) {
+        // The first vertex after setup()/build() stays at index 0, so setUv() and
+        // friends apply to it. Later calls advance, flushing a full quad first.
+        if (this.positions[vertexIndex] != null && ++vertexIndex == MAX_VERTICES)
             build();
-            vertexIndex = 0; // build() resets it to -1, and this vertex is the first of the next quad
-        }
 
-        var pos = this.positions[vertexIndex];
-        pos.x = x;
-        pos.y = y;
-        pos.z = z;
+        this.positions[vertexIndex] = new Vector3f(x, y, z);
         return this;
     }
 
@@ -115,14 +113,14 @@ public class BakedQuadBuilder implements VertexConsumer {
     }
 
     private void setup() {
-        this.positions = new Vector3f[]{ new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f() };
-        this.uvs = new long[4];
-        this.vertexIndex = -1;
+        Arrays.fill(this.positions, null);
+        Arrays.fill(this.uvs, 0);
+        this.vertexIndex = 0;
     }
 
     public BakedQuad build() {
         BakedQuad quad = new BakedQuad(
-            this.positions[0], this.positions[1], this.positions[2], this.positions[3],
+            position(0), position(1), position(2), position(3),
             this.uvs[0],       this.uvs[1],       this.uvs[2],       this.uvs[3],
             direction,
             MaterialInfo.of(
@@ -135,6 +133,19 @@ public class BakedQuadBuilder implements VertexConsumer {
         // We have a full quad, pass it to the consumer and reset
         quadConsumer.accept(quad);
         return quad;
+    }
+
+    int vertexCount() {
+        int count = 0;
+        for (var pos : this.positions)
+            if (pos != null)
+                count++;
+        return count;
+    }
+
+    private Vector3f position(int index) {
+        var pos = this.positions[index];
+        return pos != null ? pos : new Vector3f();
     }
 
     public void setTintIndex(int tintIndex) {
@@ -170,7 +181,7 @@ public class BakedQuadBuilder implements VertexConsumer {
         }
 
         public BakedQuad getQuad() {
-            var quad = Preconditions.checkNotNull(output[0], "No quad has been emitted. Vertices in buffer: " + (vertexIndex + 1));
+            var quad = Preconditions.checkNotNull(output[0], "No quad has been emitted. Vertices in buffer: " + vertexCount());
             output[0] = null;
             return quad;
         }
