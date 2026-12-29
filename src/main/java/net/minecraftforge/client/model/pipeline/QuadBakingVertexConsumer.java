@@ -38,7 +38,7 @@ public class QuadBakingVertexConsumer implements VertexConsumer
 
     private final Consumer<BakedQuad> quadConsumer;
 
-    int vertexIndex = -1;
+    int vertexCount;
     private int[] quadData = new int[QUAD_DATA_SIZE];
 
     private int tintIndex;
@@ -55,20 +55,23 @@ public class QuadBakingVertexConsumer implements VertexConsumer
     @Override
     public VertexConsumer addVertex(float x, float y, float z)
     {
-        if (vertexIndex++ == MAX_VERTICES)
+        // The first vertex after build() stays at slot 0, so setUv() and friends apply to it.
+        // Later calls advance, flushing a full quad first.
+        if (vertexCount == MAX_VERTICES)
             build();
 
-        int offset = vertexIndex * IQuadTransformer.STRIDE + IQuadTransformer.POSITION;
+        int offset = vertexCount * IQuadTransformer.STRIDE + IQuadTransformer.POSITION;
         quadData[offset] = Float.floatToRawIntBits((float) x);
         quadData[offset + 1] = Float.floatToRawIntBits((float) y);
         quadData[offset + 2] = Float.floatToRawIntBits((float) z);
+        vertexCount++;
         return this;
     }
 
     @Override
     public VertexConsumer setNormal(float x, float y, float z)
     {
-        int offset = vertexIndex * IQuadTransformer.STRIDE + IQuadTransformer.NORMAL;
+        int offset = currentVertexOffset() + IQuadTransformer.NORMAL;
         quadData[offset] = ((int) (x * 127.0f) & 0xFF) |
                            (((int) (y * 127.0f) & 0xFF) << 8) |
                            (((int) (z * 127.0f) & 0xFF) << 16);
@@ -78,7 +81,7 @@ public class QuadBakingVertexConsumer implements VertexConsumer
     @Override
     public VertexConsumer setColor(int r, int g, int b, int a)
     {
-        int offset = vertexIndex * IQuadTransformer.STRIDE + IQuadTransformer.COLOR;
+        int offset = currentVertexOffset() + IQuadTransformer.COLOR;
         quadData[offset] = ((a & 0xFF) << 24) |
                            ((b & 0xFF) << 16) |
                            ((g & 0xFF) << 8) |
@@ -89,7 +92,7 @@ public class QuadBakingVertexConsumer implements VertexConsumer
     @Override
     public VertexConsumer setUv(float u, float v)
     {
-        int offset = vertexIndex * IQuadTransformer.STRIDE + IQuadTransformer.UV0;
+        int offset = currentVertexOffset() + IQuadTransformer.UV0;
         quadData[offset] = Float.floatToRawIntBits(u);
         quadData[offset + 1] = Float.floatToRawIntBits(v);
         return this;
@@ -100,7 +103,7 @@ public class QuadBakingVertexConsumer implements VertexConsumer
     {
         if (IQuadTransformer.UV1 >= 0) // Vanilla doesn't support this, but it may be added by a 3rd party
         {
-            int offset = vertexIndex * IQuadTransformer.STRIDE + IQuadTransformer.UV1;
+            int offset = currentVertexOffset() + IQuadTransformer.UV1;
             quadData[offset] = (u & 0xFFFF) | ((v & 0xFFFF) << 16);
         }
         return this;
@@ -109,7 +112,7 @@ public class QuadBakingVertexConsumer implements VertexConsumer
     @Override
     public VertexConsumer setUv2(int u, int v)
     {
-        int offset = vertexIndex * IQuadTransformer.STRIDE + IQuadTransformer.UV2;
+        int offset = currentVertexOffset() + IQuadTransformer.UV2;
         quadData[offset] = (u & 0xFFFF) | ((v & 0xFFFF) << 16);
         return this;
     }
@@ -120,10 +123,16 @@ public class QuadBakingVertexConsumer implements VertexConsumer
         Integer baseOffset = ELEMENT_OFFSETS.get(element);
         if (baseOffset != null)
         {
-            int offset = vertexIndex * IQuadTransformer.STRIDE + baseOffset;
+            int offset = currentVertexOffset() + baseOffset;
             System.arraycopy(rawData, 0, quadData, offset, rawData.length);
         }
         return this;
+    }
+
+    private int currentVertexOffset()
+    {
+        // Attribute calls apply to the current vertex, or the first one if no vertex has been added yet.
+        return Math.max(vertexCount - 1, 0) * IQuadTransformer.STRIDE;
     }
 
     public BakedQuad build()
@@ -131,7 +140,7 @@ public class QuadBakingVertexConsumer implements VertexConsumer
         BakedQuad quad = new BakedQuad(quadData, tintIndex, direction, sprite, shade, hasAmbientOcclusion);
         // We have a full quad, pass it to the consumer and reset
         quadConsumer.accept(quad);
-        vertexIndex = 0;
+        vertexCount = 0;
         quadData = new int[QUAD_DATA_SIZE];
         return quad;
     }
@@ -178,7 +187,7 @@ public class QuadBakingVertexConsumer implements VertexConsumer
 
         public BakedQuad getQuad()
         {
-            var quad = Preconditions.checkNotNull(output[0], "No quad has been emitted. Vertices in buffer: " + vertexIndex);
+            var quad = Preconditions.checkNotNull(output[0], "No quad has been emitted. Vertices in buffer: " + vertexCount);
             output[0] = null;
             return quad;
         }
