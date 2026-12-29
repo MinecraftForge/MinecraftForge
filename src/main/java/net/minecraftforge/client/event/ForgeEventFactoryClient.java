@@ -15,7 +15,6 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.ImmutableMap;
-import com.mojang.blaze3d.audio.Channel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Camera;
 import net.minecraft.client.ClientRecipeBook;
@@ -52,8 +51,6 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.ItemFrameRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.network.Connection;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Avatar;
@@ -63,8 +60,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.level.block.SkullBlock.Type;
-import net.minecraftforge.client.event.sound.PlaySoundSourceEvent;
-import net.minecraftforge.client.event.sound.PlayStreamingSourceEvent;
 
 @ApiStatus.Internal
 public final class ForgeEventFactoryClient {
@@ -130,14 +125,6 @@ public final class ForgeEventFactoryClient {
 
     public static void onScreenClose(Screen screen) {
         ScreenEvent.Closing.BUS.post(new ScreenEvent.Closing(screen));
-    }
-
-    public static void onPlaySoundSource(SoundEngine engine, SoundInstance sound, Channel channel) {
-        PlaySoundSourceEvent.BUS.post(new PlaySoundSourceEvent(engine, sound, channel));
-    }
-
-    public static void onPlayStreamingSource(SoundEngine engine, SoundInstance sound, Channel channel) {
-        PlayStreamingSourceEvent.BUS.post(new PlayStreamingSourceEvent(engine, sound, channel));
     }
 
     public static boolean onScreenKeyPressedPre(Screen screen, KeyEvent info) {

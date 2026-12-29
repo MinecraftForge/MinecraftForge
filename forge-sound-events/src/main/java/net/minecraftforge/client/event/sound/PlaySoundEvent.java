@@ -37,7 +37,8 @@ public final class PlaySoundEvent extends MutableEvent implements SoundEvent {
         this.manager = manager;
         this.originalSound = sound;
         this.name = sound.getIdentifier().getPath();
-        this.setSound(sound);
+        this.sound = sound;
+        super();
     }
 
     @Override

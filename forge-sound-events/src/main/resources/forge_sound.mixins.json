@@ -1,0 +1,11 @@
+{
+    "required": true,
+    "minVersion": "0.8.7",
+    "package": "net.minecraftforge.sound.mixin",
+    "client": [
+        "client.SoundEngineMixin"
+    ],
+    "injectors": {
+        "defaultRequire": 1
+    }
+}
