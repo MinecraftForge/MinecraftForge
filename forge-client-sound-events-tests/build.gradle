@@ -1,0 +1,16 @@
+plugins {
+    id 'net.minecraftforge.forge.build.convention'
+}
+
+gradleutils.displayName = 'Forge Client Sound Events Tests'
+description = 'Tests for Forge Client Sound Events, not meant for distribution'
+
+convention.manifest('net/minecraftforge/clientsoundevents/test/', [
+    'Automatic-Module-Name': 'net.minecraftforge.clientsoundevents.test'
+])
+
+convention.basicRuns()
+
+dependencies {
+    implementation projects.forgeClientSoundEvents
+}

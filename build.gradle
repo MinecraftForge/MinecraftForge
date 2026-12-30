@@ -82,6 +82,17 @@ configurations {
         extendsFrom(bootstrap)
     }
 
+    // Modular Forge API subprojects that depend on root Forge and are shipped via installer/userdev
+    register('forgeApiModule') {
+        transitive = false
+        canBeDeclared = true
+        canBeResolved = true
+    }
+
+    named('runtimeOnly') {
+        extendsFrom(forgeApiModule)
+    }
+
     named('api') {
         extendsFrom(installer)
         // Inherit vanilla Minecraft's dependencies, and let downstream access them
@@ -126,6 +137,8 @@ dependencies {
     installer projects.lowcodelanguage
     installer projects.mclanguage
     installer projects.forgeTransformers
+
+    forgeApiModule(projects.forgeClientSoundEvents) { transitive = false }
 
     runtimeOnly files(mcpBase.extra)
 
@@ -246,6 +259,7 @@ forgedev.userDev {
         universal universalJar
         sources sourcesJar
         addLibraries(configurations.installer)
+        addLibraries(configurations.forgeApiModule)
         // TODO [ForgeDev][UserDev] Split API/Runtime elements in userdev config
         //      so we don't gotta keep making exceptions for MixinExtras
         addCompileDependency(libs.mixinextras.common)
@@ -338,6 +352,7 @@ forgedev.installer {
     }
 
     launcherLibraries configurations.installer
+    launcherLibraries configurations.forgeApiModule
 
     final launcherId = "${versions.minecraft}-${project.name}-${versions.forge}"
     final installertools = tool(buildLibs.installertools)

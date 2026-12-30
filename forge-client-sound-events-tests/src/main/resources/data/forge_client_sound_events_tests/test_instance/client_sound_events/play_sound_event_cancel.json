@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "forge_client_sound_events_tests:client_sound_events/play_sound_event_cancel",
+  "max_ticks": 100,
+  "structure": "forge:empty3x3x3"
+}

@@ -24,4 +24,7 @@ include = [ "gradle/earlyDisplayLibs.versions.toml", "gradle/earlyDisplayTestLib
 
 [forge-examiner]
 
+[forge-client-sound-events]
+tag = "forge-client-sound-events"
+
 [forge-tests]

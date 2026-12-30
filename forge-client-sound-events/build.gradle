@@ -1,0 +1,35 @@
+import org.apache.tools.ant.filters.ReplaceTokens
+
+plugins {
+    id 'net.minecraftforge.forge.build.convention'
+}
+
+gradleutils.displayName = 'Forge Client Sound Events'
+description = 'Forge API module for client-side sound events'
+
+convention.manifest('net/minecraftforge/client/event/sound/', [
+    'Automatic-Module-Name' : 'net.minecraftforge.client.soundevents',
+    'Implementation-Version': gitversion.version,
+    'MixinConfigs'          : 'forge_client_sound_events.mixins.json'
+])
+
+convention.publish()
+
+convention.basicRuns()
+
+tasks.named('processResources', ProcessResources) {
+    final replaceProperties = [
+        MC_VERSION     : versions.minecraft,
+        MC_NEXT_VERSION: versions.minecraftNext,
+        MOD_VERSION    : gitversion.version
+    ]
+    inputs.properties replaceProperties
+    filesMatching('META-INF/mods.toml') {
+        filter(ReplaceTokens, tokens: replaceProperties)
+    }
+}
+
+dependencies {
+    compileOnly libs.mixinextras.common
+    annotationProcessor libs.eventbus.validator
+}

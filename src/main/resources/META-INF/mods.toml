@@ -1,5 +1,5 @@
 modLoader="javafml"
-loaderVersion="[24,]"
+loaderVersion="*"
 issueTrackerURL="https://minecraftforge.net/"
 logoFile="forge_logo.png"
 license="LGPL v2.1"
