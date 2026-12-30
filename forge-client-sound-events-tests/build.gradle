@@ -13,5 +13,4 @@ convention.basicRuns()
 
 dependencies {
     implementation projects.forgeClientSoundEvents
-    implementation projects.forgeTests
 }

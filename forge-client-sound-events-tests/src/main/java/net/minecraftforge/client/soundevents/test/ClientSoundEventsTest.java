@@ -8,6 +8,7 @@ package net.minecraftforge.client.soundevents.test;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -17,9 +18,10 @@ import net.minecraftforge.client.event.sound.PlayStreamingSourceEvent;
 import net.minecraftforge.client.event.sound.SoundEngineLoadEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTest;
 import net.minecraftforge.gametest.GameTestPrefix;
-import net.minecraftforge.test.BaseTestMod;
+import net.minecraftforge.registries.RegisterEvent;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -27,17 +29,25 @@ import java.util.concurrent.atomic.AtomicReference;
 
 @GameTestPrefix("client_sound_events")
 @Mod(ClientSoundEventsTest.MODID)
-public final class ClientSoundEventsTest extends BaseTestMod {
+public final class ClientSoundEventsTest {
     public static final String MODID = "forge_client_sound_events_tests";
 
     private static final AtomicInteger INIT_LOAD_COUNT = new AtomicInteger();
     private static final AtomicReference<SoundEngine> LAST_LOADED_ENGINE = new AtomicReference<>();
 
     public ClientSoundEventsTest(FMLJavaModLoadingContext context) {
-        super(context, false, false);
         SoundEngineLoadEvent.BUS.addListener(event -> {
             INIT_LOAD_COUNT.incrementAndGet();
             LAST_LOADED_ENGINE.set(event.getEngine());
+        });
+
+        var tests = ForgeGameTestHooks.gatherTests(getClass(), this);
+        RegisterEvent.getBus(context.getModBusGroup()).addListener(event -> {
+            if (event.getRegistryKey() != Registries.TEST_FUNCTION)
+                return;
+
+            for (var entry : tests.entrySet())
+                event.register(Registries.TEST_FUNCTION, entry.getKey(), entry.getValue()::consumer);
         });
     }
 
