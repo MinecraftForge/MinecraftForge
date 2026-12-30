@@ -138,7 +138,7 @@ dependencies {
     installer projects.mclanguage
     installer projects.forgeTransformers
 
-    forgeApiModule(projects.forgeSoundEvents) { transitive = false }
+    forgeApiModule(projects.forgeClientSoundEvents) { transitive = false }
 
     runtimeOnly files(mcpBase.extra)
 

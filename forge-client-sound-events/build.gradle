@@ -4,13 +4,13 @@ plugins {
     id 'net.minecraftforge.forge.build.convention'
 }
 
-gradleutils.displayName = 'Forge Sound Events'
+gradleutils.displayName = 'Forge Client Sound Events'
 description = 'Forge API module for client-side sound events'
 
-convention.manifest('net/minecraftforge/sound/', [
-    'Automatic-Module-Name' : 'net.minecraftforge.soundevents',
+convention.manifest('net/minecraftforge/client/event/sound/', [
+    'Automatic-Module-Name' : 'net.minecraftforge.client.soundevents',
     'Implementation-Version': gitversion.version,
-    'MixinConfigs'          : 'forge_sound.mixins.json'
+    'MixinConfigs'          : 'forge_client_sound_events.mixins.json'
 ])
 
 convention.publish()

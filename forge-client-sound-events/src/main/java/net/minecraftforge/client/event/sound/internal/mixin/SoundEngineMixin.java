@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-package net.minecraftforge.sound.mixin.client;
+package net.minecraftforge.client.event.sound.internal.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
@@ -26,12 +26,12 @@ import java.util.function.Consumer;
 @Mixin(SoundEngine.class)
 abstract class SoundEngineMixin {
     @Inject(method = {"<init>", "reload"}, at = @At("TAIL"))
-    private void forgeSound$onLoad(CallbackInfo ci) {
+    private void forgeClientSoundEvents$onLoad(CallbackInfo ci) {
         SoundEngineLoadEvent.BUS.post(new SoundEngineLoadEvent((SoundEngine) (Object) this));
     }
 
     @Inject(method = "play", at = @At("HEAD"), cancellable = true)
-    private void forgeSound$firePlaySound(CallbackInfoReturnable<SoundEngine.PlayResult> cir,
+    private void forgeClientSoundEvents$firePlaySound(CallbackInfoReturnable<SoundEngine.PlayResult> cir,
                                           @Local(argsOnly = true) LocalRef<SoundInstance> instanceRef) {
         var instance = instanceRef.get();
         if (!instance.canPlaySound())
@@ -47,7 +47,7 @@ abstract class SoundEngineMixin {
     }
 
     @ModifyArg(method = "play", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/CompletableFuture;thenAccept(Ljava/util/function/Consumer;)Ljava/util/concurrent/CompletableFuture;", ordinal = 0))
-    private <T> Consumer<T> forgeSound$onPlaySoundSource(Consumer<T> action,
+    private <T> Consumer<T> forgeClientSoundEvents$onPlaySoundSource(Consumer<T> action,
                                                          @Local(argsOnly = true) SoundInstance instance,
                                                          @Local(name = "handle") ChannelAccess.ChannelHandle handle) {
         var engine = (SoundEngine) (Object) this;
@@ -55,7 +55,7 @@ abstract class SoundEngineMixin {
     }
 
     @ModifyArg(method = "play", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/CompletableFuture;thenAccept(Ljava/util/function/Consumer;)Ljava/util/concurrent/CompletableFuture;", ordinal = 1))
-    private <T> Consumer<T> forgeSound$onPlayStreamingSource(Consumer<T> action,
+    private <T> Consumer<T> forgeClientSoundEvents$onPlayStreamingSource(Consumer<T> action,
                                                              @Local(argsOnly = true) SoundInstance instance,
                                                              @Local(name = "handle") ChannelAccess.ChannelHandle handle) {
         var engine = (SoundEngine) (Object) this;

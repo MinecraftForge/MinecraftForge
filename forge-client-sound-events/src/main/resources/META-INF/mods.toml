@@ -5,16 +5,16 @@ license="LGPL v2.1"
 clientSideOnly=true
 
 [[mods]]
-modId="forge_sound_events"
+modId="forge_client_sound_events"
 version="@MOD_VERSION@"
-displayName="Forge API - Sound Events"
+displayName="Forge API - Client Sound Events"
 description='''
 MinecraftForge's API module for client-side sound events.
 
 This is split off into its own module but bundled with Forge. Modularising this allows us to skip loading it entirely on dedicated servers and allows other mods to explicitly depend on this module, making it easier for mod devs to port to future Minecraft versions by making it more fine-grained and clearer which parts of Forge and MC had breaking changes.
 '''
 
-[[dependencies.forge_sound_events]]
+[[dependencies.forge_client_sound_events]]
     modId="minecraft"
     mandatory=true
     versionRange="[@MC_VERSION@,@MC_NEXT_VERSION@)"
