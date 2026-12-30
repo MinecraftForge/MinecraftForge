@@ -3,6 +3,7 @@ loaderVersion="*"
 issueTrackerURL="https://minecraftforge.net/"
 license="LGPL v2.1"
 clientSideOnly=true
+accessTransformers=[]
 
 [[mods]]
 modId="forge_client_sound_events"

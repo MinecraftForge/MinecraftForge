@@ -27,6 +27,7 @@ include 'fmlearlydisplay'
 include 'forge-transformers'
 include 'forge-examiner'
 include 'forge-client-sound-events'
+include 'forge-client-sound-events-tests'
 include 'forge-tests'
 include 'forge-mdk'
 

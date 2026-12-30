@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="*"
+license="LGPL v2.1"
+clientSideOnly=true
+accessTransformers=[]
+
+[[mods]]
+modId="forge_client_sound_events_tests"
+version="1.0.0"
+displayName="Forge API - Client Sound Events Tests"
+description='''
+Tests for the Forge Client Sound Events API module.
+'''
+
+[[dependencies.forge_client_sound_events_tests]]
+    modId="forge_client_sound_events"
+    mandatory=true
+    versionRange="*"
+    ordering="AFTER"
+    side="CLIENT"
